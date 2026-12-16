@@ -162,16 +162,20 @@ cd apps/web && npx next dev -p 5174
 | 資源 | 2026-12-06 | 2026-12-17 現況 |
 |---|---|---|
 | D1 資料庫 | 0 個 | **`aura-flowing`** `247cb291-6f42-4082-8529-e150004a3d67`（34 張表，initial migration 已套用） |
-| Workers | 0 個 | **`aura-web` 已部署**：https://aura-web.saome.workers.dev（`/`、`/api/projects`、`/admin` 皆 200） |
+| Workers | 0 個 | **`aura-flowing` 已部署**：https://aura-flowing.com（apex custom domain；選擇性：`/`、`/api/projects`、`/admin` 皆 200），`www.aura-flowing.com` 301 → apex |
 | R2 | 尚未啟用（403） | **已啟用**：bucket `aura-flowing`（put / get / delete 已驗證） |
-| GitHub repo | 存在，但 repository is empty | `main` 已有第一個 commit `04bd22a` |
+| GitHub repo | 存在，但 repository is empty | `main` 已有 commit；Workers Builds 綁定此 repo，push 即自動建置部署 |
 | 本機 git | 尚未 `git init` | 已 `git init`，remote `origin` 指向 `josh1989213/aura-flowing` |
 
-Workers 的 `workers.dev` 子網域是 **`saome`**（帳號層設定），
-不是帳號名稱 `aura-flowing`；Worker 網址為
-`https://<worker-name>.saome.workers.dev`。
+Workers 的 `workers.dev` 子網域是 **`saome`**。`aura-flowing` Worker 的
+`workers.dev` 子網域已關閉（`enabled: false`），正式入口是 custom domain
+`aura-flowing.com`。`www.aura-flowing.com` 也用 custom domain 綁到同一個
+Worker，並由 zone 層 Redirect Rule（`http.host eq "www.aura-flowing.com"`）
+301 導向 `https://aura-flowing.com`。`aura-web` 是先前手動部署時誤建的
+第二顆 Worker（未綁 GitHub），已刪除。
 
-D1 與 R2 的名稱都是 `aura-flowing`，與 Worker 名稱 `aura-web` 不同：
+D1 與 R2 的名稱都是 `aura-flowing`，與 Worker 名稱 `aura-flowing` 相同，
+但概念不同：
 資源名是帳號層的辨識名，Worker 名是部署單元。binding 由
 `apps/web/wrangler.jsonc` 的 `DB` 與 `MEDIA` 指定。
 
