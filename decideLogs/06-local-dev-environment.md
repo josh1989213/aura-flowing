@@ -162,10 +162,14 @@ cd apps/web && npx next dev -p 5174
 | 資源 | 2026-12-06 | 2026-12-17 現況 |
 |---|---|---|
 | D1 資料庫 | 0 個 | **`aura-flowing`** `247cb291-6f42-4082-8529-e150004a3d67`（34 張表，initial migration 已套用） |
-| Workers | 0 個 | 0 個（尚未首次部署） |
+| Workers | 0 個 | **`aura-web` 已部署**：https://aura-web.saome.workers.dev（`/`、`/api/projects`、`/admin` 皆 200） |
 | R2 | 尚未啟用（403） | **已啟用**：bucket `aura-flowing`（put / get / delete 已驗證） |
-| GitHub repo | 存在，但 repository is empty | 仍為空（本機尚未 commit / push） |
-| 本機 git | 尚未 `git init` | 尚未 `git init` |
+| GitHub repo | 存在，但 repository is empty | `main` 已有第一個 commit `04bd22a` |
+| 本機 git | 尚未 `git init` | 已 `git init`，remote `origin` 指向 `josh1989213/aura-flowing` |
+
+Workers 的 `workers.dev` 子網域是 **`saome`**（帳號層設定），
+不是帳號名稱 `aura-flowing`；Worker 網址為
+`https://<worker-name>.saome.workers.dev`。
 
 D1 與 R2 的名稱都是 `aura-flowing`，與 Worker 名稱 `aura-web` 不同：
 資源名是帳號層的辨識名，Worker 名是部署單元。binding 由
