@@ -1,0 +1,138 @@
+---
+description: Cloudflare Workers 平台約束：Next.js on Workers 設定（無 Edge runtime）、D1 單執行緒與 transactions 關閉、R2 custom domain 與 CORS、Payload on Workers 已知陷阱（fs.write、SSRF、GraphQL）、Workers 額度限制、wrangler 指令與 observability。改動 wrangler.jsonc、payload.config.ts、collections 或部署流程時必讀。
+alwaysApply: false
+globs:
+  - "apps/web/wrangler.jsonc"
+  - "apps/web/open-next.config.ts"
+  - "apps/web/next.config.mjs"
+  - "apps/web/payload.config.ts"
+  - "apps/web/app/(payload)/**/*"
+  - "apps/web/collections/**/*"
+  - "apps/web/lib/**/*"
+  - "scripts/**/*"
+---
+
+# Cloudflare 平台規則
+
+本檔整理 `decideLogs/01-deployment.md` 與 `decideLogs/02-tech-stack.md`
+的已查證事實。
+
+**動手前先讀**：`decideLogs/01-deployment.md`（含完整額度表與官方查證出處）、
+`decideLogs/02-tech-stack.md`（含 Payload 版本相容性與套件清單）。
+
+> ⚠️ 本專案所有 Cloudflare 決策皆為 2026-12 查證官方文件後的狀態。
+> 若懷疑數字過期，重新查證 https://developers.cloudflare.com/workers/ 並更新
+> `decideLogs/01-deployment.md`，不要直接改程式碼。
+
+---
+
+## 一、Next.js on Workers
+
+### 1.1 強制設定
+
+| 項目 | 規則 | 理由 |
+|---|---|---|
+| Edge runtime | **禁止** `export const runtime = "edge"` | Workers 上尚不支援 Edge runtime |
+| 本機開發 | `next.config` 呼叫 `initOpenNextCloudflareForDev()` | 否則 `next dev` 拿不到 D1 / R2 bindings |
+| 型別產生 | 改 `wrangler.jsonc` 後跑 `wrangler types --env-interface CloudflareEnv` | bindings 與型別需同步 |
+| bindings 取用 | `await getCloudflareContext()`，**是 async** | OpenNext 的取得方式 |
+| 預覽 | `npm run preview` | 以真實 Workers runtime 啟動，不是 `next dev` |
+| 靜態資產快取 | 需要 `public/_headers` | 設定 Static Assets 的快取標頭 |
+| `next.config` | 必須是 ESM，`"type": "module"` 或副檔名 `.mjs` | Payload 的 `withPayload` 插件要求 |
+
+### 1.2 `wrangler.jsonc` 必備項目
+
+```jsonc
+{
+  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_date": "<當日日期>",
+  "observability": {
+    "enabled": true,
+    "traces": { "enabled": true }   // 頂層 enabled 不會自動開啟 traces
+  }
+}
+```
+
+> `observability.enabled` 與 `observability.traces.enabled` **都要開**。
+> 只開頂層不會啟用 traces。
+
+---
+
+## 二、已知陷阱對照表
+
+這是本專案最容易踩到的坑，每一項都有官方來源：
+
+| 症狀 | 成因 | 解方 |
+|---|---|---|
+| `fs.write is not implemented` | Payload 預設的 `pino-pretty` 需要 `fs.write` | 自訂 logger，production 用 JSON 格式輸出到 observability |
+| 媒體上傳失敗（被 SSRF 擋） | Workers 的 SSRF 保護阻擋 `undici` 的安全取回 | Media collection 加 `skipSafeFetch: true` |
+| GraphQL 查詢失敗 | Workers 上不保證可用（上游 `workerd#5175`） | 只用 REST API 與 Local API |
+| 多步驟寫入部分成功 | SQLite adapter 預設 `transactionOptions: false` | 設計成單步驟寫入；不要假設有 rollback |
+| 部署後型別錯誤 | 未重跑 `wrangler types` | 每次改 `wrangler.jsonc` 後重跑 |
+| 本機 `next dev` 拿不到 D1/R2 | 缺 `initOpenNextCloudflareForDev()` | 補上該呼叫 |
+
+---
+
+## 三、額度與限制
+
+| 項目 | Free | Paid |
+|---|---|---|
+| 請求數 | 100,000 / 日 | 無上限 |
+| CPU 時間 | 10 ms | 5 分鐘（預設 30 秒） |
+| Memory | 128 MB | 128 MB |
+| Subrequests | 50 | 10,000 |
+| Static Asset 檔案數 | 20,000 | 100,000 |
+| 單一 Static Asset 大小 | 25 MiB | 25 MiB |
+| Worker size（未壓縮） | 64 MiB | 64 MiB |
+
+**必須使用 Workers Paid**：Free 的 10 ms CPU 限制撐不住 Payload 的認證與 SSR。
+
+### 其他平台限制
+
+- **D1 是單執行緒**（單一 Durable Object 支援）。查詢 1 ms 對應約 1000 qps 上限，
+  寫入需數毫秒。單一 Worker invocation 內最多 50 次查詢（Free）/ 1000（Paid）。
+  查詢結果大小上限 50 MB。需在 Dashboard 啟用 read replicas 以降低 P50 延遲。
+- **R2 公開讀取需 custom domain**（網域須在同一帳號的 zone）。
+  `r2.dev` 僅供開發，**不得用於正式環境**。跨來源存取需設 CORS policy；
+  custom domain 會自動回傳 CORS 標頭。
+- **Worker size 64 MiB**：Payload + Lexical + sharp 會逼近此上限，
+  不要在 Worker 內做影像處理。
+
+---
+
+## 四、常用指令
+
+| 指令 | 用途 |
+|---|---|
+| `npx wrangler types --env-interface CloudflareEnv` | 產生 bindings 型別（改設定後必跑） |
+| `npx wrangler dev` | 本機 Workers 開發 |
+| `npx wrangler deploy` | 部署 |
+| `npx wrangler d1 migrations apply <DB> --remote` | 遠端 D1 migrations（走 remote bindings，不需額外 token） |
+
+---
+
+## 五、部署檢查清單
+
+部署前逐項確認：
+
+- [ ] `wrangler types --env-interface CloudflareEnv` 已重跑，無型別錯誤
+- [ ] `observability.enabled` 與 `observability.traces.enabled` 皆為 `true`
+- [ ] Payload 的 logger 是 Workers 相容版本（不依賴 `fs.write`）
+- [ ] Media collection 有 `skipSafeFetch: true`
+- [ ] 沒有任何 `export const runtime = "edge"`
+- [ ] 沒有任何 `r2.dev` 網址
+- [ ] `public/_headers` 存在且快取標頭正確
+- [ ] 只有 REST / Local API，無 GraphQL 依賴
+- [ ] 寫入操作是單步驟，未依賴 transaction
+- [ ] Cloudflare Access 已保護 `/admin/*`
+- [ ] 確認使用 Workers Paid 帳戶
+
+---
+
+## 六、部署後
+
+- [ ] `/admin` 可登入且僅本人可登入
+- [ ] 媒體上傳成功（測 R2 custom domain，不是 `r2.dev`）
+- [ ] 文章可發佈並在前台顯示
+- [ ] Workers Logs 與 Traces 有資料
+- [ ] 展示專案在 `/demos/<slug>/` 可正常載入

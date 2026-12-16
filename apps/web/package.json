@@ -1,0 +1,48 @@
+{
+  "name": "web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 5174",
+    "dev:worker": "wrangler dev --port 8789",
+    "build": "pnpm generate:importmap && next build",
+    "build:worker": "opennextjs-cloudflare build",
+    "preview": "opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare deploy",
+    "start": "next start -p 5174",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "generate:importmap": "payload generate:importmap",
+    "generate:types": "payload generate:types",
+    "db:migrate:local": "wrangler d1 migrations apply aura-flowing --local",
+    "db:migrate:remote": "wrangler d1 migrations apply aura-flowing --remote"
+  },
+  "dependencies": {
+    "@payloadcms/db-d1-sqlite": "^3.96.0",
+    "@payloadcms/next": "^3.96.0",
+    "@payloadcms/richtext-lexical": "^3.96.0",
+    "@payloadcms/storage-r2": "^3.96.0",
+    "next": "15.4.11",
+    "payload": "^3.96.0",
+    "pino": "^10.4.0",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3",
+    "@opennextjs/cloudflare": "^1.21.0",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "dotenv": "^18.0.10",
+    "eslint": "^9",
+    "eslint-config-next": "15.4.11",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.1"
+  }
+}

@@ -1,0 +1,101 @@
+/*
+ * AURA FLOWING design tokens.
+ *
+ * Single source: design-system/MASTER.md (3.1 palette, 4.2 type scale,
+ * 5.2 spacing ladder). This file is the only place raw hex values are
+ * allowed to live; every component references these variables.
+ */
+
+:root {
+  /* Dark canvas (MASTER.md 3.1) */
+  --sumi-900: #0a0a0a;
+  --sumi-800: #141414;
+  --sumi-700: #1e1e1e;
+  --sumi-600: #262626;
+  --sumi-500: #2e2e2e;
+
+  /* Light canvas */
+  --paper: #fafafa;
+  --washi: #f5f2ec;
+  --border-on-light: #e5e1d8;
+
+  /* Text */
+  --ink-100: #fafafa;
+  --ink-300: #b4b4b4;
+  --ink-500: #8a8a8a;
+  --sumi-text: #0a0a0a;
+  --sumi-secondary: #5a5750;
+
+  /* Indigo (primary) */
+  --indigo-900: #14294b;
+  --indigo-800: #1b3a6b;
+  --indigo-700: #24487e;
+  --indigo-500: #4a6fa5;
+  --indigo-300: #6e93c9;
+  --indigo-200: #8fb0dc;
+
+  /* Vermilion (accent, whitelisted) */
+  --vermilion: #ff3d00;
+  --vermilion-deep: #d63300;
+
+  /* Gold (award marks only) */
+  --gold: #c8a96a;
+
+  /* Shape: zero radius, no shadow (MASTER.md 5.3) */
+  --radius: 0px;
+  --shadow: none;
+
+  /* Type scale (MASTER.md 4.2) */
+  --type-display: clamp(3rem, 9vw, 7.5rem);
+  --type-h1: clamp(2.25rem, 5.5vw, 4rem);
+  --type-h2: clamp(1.5rem, 3vw, 2.25rem);
+  --type-h3: 1.25rem;
+  --type-body: 1rem;
+  --type-lead: 1.125rem;
+  --type-label: 0.75rem;
+
+  /* Spacing ladder (MASTER.md 5.2) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --space-32: 128px;
+  --space-48: 192px;
+
+  /* Motion (MASTER.md 6.1) */
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.55, 0.085, 0.68, 0.53);
+  --duration-enter: 600ms;
+  --duration-exit: 250ms;
+}
+
+/* Tailwind 4 theme mapping: expose the tokens as utility names. */
+@theme inline {
+  --color-sumi-900: var(--sumi-900);
+  --color-sumi-800: var(--sumi-800);
+  --color-sumi-700: var(--sumi-700);
+  --color-sumi-600: var(--sumi-600);
+  --color-sumi-500: var(--sumi-500);
+  --color-paper: var(--paper);
+  --color-washi: var(--washi);
+  --color-border-on-light: var(--border-on-light);
+  --color-ink-100: var(--ink-100);
+  --color-ink-300: var(--ink-300);
+  --color-ink-500: var(--ink-500);
+  --color-sumi-text: var(--sumi-text);
+  --color-sumi-secondary: var(--sumi-secondary);
+  --color-indigo-900: var(--indigo-900);
+  --color-indigo-800: var(--indigo-800);
+  --color-indigo-700: var(--indigo-700);
+  --color-indigo-500: var(--indigo-500);
+  --color-indigo-300: var(--indigo-300);
+  --color-indigo-200: var(--indigo-200);
+  --color-vermilion: var(--vermilion);
+  --color-vermilion-deep: var(--vermilion-deep);
+  --color-gold: var(--gold);
+}

@@ -1,0 +1,182 @@
+---
+description: 完工前驗證鐵律 — 任何宣稱完成、修復、通過的任務，必須先跑驗證指令並看到輸出。含驗證指令清單、改檔前檢查、commit message 格式要求。
+alwaysApply: true
+---
+
+# 完工前驗證（MANDATORY）
+
+> 觸發：「完成了」「修好了」「跑過了」「可以部署了」「可以 push 了」
+
+## 一、鐵律
+
+**不準在沒看到驗證輸出前說完成。**
+
+「應該好了」不等於「確認好了」。每個指令都要親眼看到輸出與 exit code。
+
+## 二、驗證指令清單
+
+依本次改動範圍選用，**全部都改到就要全跑**：
+
+| 驗證項 | 指令 | 通過條件 |
+|---|---|---|
+| TypeScript | `pnpm typecheck` | exit 0，無錯誤 |
+| Lint | `pnpm lint` | exit 0 |
+| 單元測試 | `pnpm test` | 全綠 |
+| 對比驗證 | `pnpm check:contrast` | 無失敗列 |
+| Token 合規 | `pnpm check:tokens` | 0 違規 |
+| 規則索引 | `pnpm check:rules` | 索引與磁碟一致 |
+| 頁面規格 | `pnpm check:pages` | 路由 ↔ 規格 ↔ collection 一致 |
+| MCP 呼叫 | `pnpm check:mcp` | 無違規 |
+| 埠號一致性 | `pnpm check:ports` | 埠號一致且已接線 |
+| 建置 | `pnpm build` | exit 0 |
+
+### 直接呼叫腳本
+
+套件管理尚未初始化（P1）前，或不想經過 pnpm 時，用 node 直接跑：
+
+```bash
+node scripts/check-all.mjs
+```
+
+一次跑完六支 gate。或個別執行：
+
+```bash
+node scripts/check-contrast.mjs
+node scripts/check-visual-tokens.mjs
+node scripts/check-rules-index.mjs
+node scripts/check-page-specs.mjs
+node scripts/check-mcp-calls.mjs
+node scripts/check-dev-ports.mjs
+```
+
+`check-contrast.mjs` 在 `apps/web` 還不存在時仍可執行，
+它只讀 `design-system/MASTER.md` 與 `.cursor/rules/010-visual-system.mdc`。
+
+`check-visual-tokens.mjs` 與 `check-mcp-calls.mjs` 在 `apps/web` 與 `apps/demos`
+都不存在時會輸出提示並以 exit code 2 結束（代表「無可掃描內容」，非失敗）。
+
+`check-rules-index.mjs` 檢查 `AGENTS.md` 的規則索引與磁碟實體是否一致，
+這是 SAOME-REBUILD 誤刪 rules 事故的預防手段。**改了規則檔就必須跑。**
+
+`check-page-specs.mjs` 檢查「路由表 ↔ 頁面規格 ↔ Payload collection」
+三方對應，防止新增頁面時漏寫規格、或規格寫了不存在的欄位。
+**改了 `decideLogs/03` 路由表、`design-system/pages/` 或
+`decideLogs/08-content-model.md` 就必須跑。**
+
+## 三、修 bug 流程
+
+1. 確認根因（不是症狀）
+2. 寫 failing test 驗證 repro
+3. 改 code
+4. 重跑該測試 → 綠
+5. 跑全部測試確認沒 regression
+6. 再跑 typecheck + lint
+
+## 四、改檔前檢查
+
+任何「修改既有檔案」前**必須**執行：
+
+| 動作 | 檢查 | 為什麼 |
+|---|---|---|
+| 既有檔案 | 先 `Read` 再 `StrReplace` | `Write` 會無聲覆蓋整檔 |
+| 改 `package.json` | 跑 `pnpm install` 重新產生 lockfile | 避免 lockfile 與 manifest 不同步 |
+| 改 `wrangler.jsonc` | 跑 `wrangler types --env-interface CloudflareEnv` | bindings 型別需同步 |
+| 改 tsconfig | 確認所有 `*.config.ts` 都在 `include` | CI 與 IDE 行為會分裂 |
+| 改 Tailwind / token | 跑 `pnpm check:tokens` | 避免產生不合規的樣式值 |
+| 改 `AGENTS.md` / rules / skills | 跑 `pnpm check:rules` | 避免索引指向不存在的檔案 |
+
+**覆蓋既有檔案一律用 `Read` + `StrReplace`**。`Write` 僅限新建檔案。
+
+## 五、Windows 環境寫檔紀律
+
+本專案在 Windows + PowerShell 環境。PowerShell 預設 console code page
+會把中文寫成 U+FFFD 亂碼（單檔最高觀察到 1268 個 U+FFFD）。
+
+- **一律用 Cursor `Write` / `StrReplace` 工具**建立與修改檔案
+- 禁止 `Set-Content` / `Out-File` / `Add-Content` / here-string / pipeline 重導寫檔
+- 讀檔可用 PowerShell，但印非 ASCII 內容改用
+  `node -e "console.log(require('fs').readFileSync(p,'utf8'))"`
+
+## 六、commit message 格式
+
+每條 commit 的 footer 必須附驗證輸出截錄：
+
+```
+feat(ui): add Seal component
+
+- Implement Seal per design-system/MASTER.md section 5.4
+- Vertical stack layout, rotate(-3deg), 44px
+
+Verification:
+- typecheck: exit 0
+- lint: exit 0
+- test: 12/12 passed across 3 test files
+- check:contrast: OK (30 table rows verified)
+- check:tokens: OK (8 files scanned, 0 violations)
+- check:rules: OK (15 indexed paths, 8 rules, 3 skills)
+- check:pages: OK (16 routes, 8 specs, 7 collections)
+- check:mcp: OK (0 violations)
+
+Refs: specs/001-seal-component/spec.md
+```
+
+## 七、禁止
+
+- ❌ 「應該好了」→ 必須「確認好了」
+- ❌ 只跑單一測試就聲稱完成
+- ❌ 跳過覆蓋率檢查
+- ❌ 沒跑驗證就 commit
+- ❌ 用 `Write` 覆蓋既有檔案
+- ❌ commit 訊息沒列驗證輸出
+- ❌ 改了 rules / skills / `AGENTS.md` 但沒跑 `check:rules`
+- ❌ 驗證輸出含非 ASCII 內容時，未確認編碼無損就貼回紀錄
+- ❌ 宣告了門檻常數卻沒用負向探針驗證它真的會擋
+
+## 八、門檻常數必須用負向探針驗證接線
+
+**一個門檻被宣告出來，不等於它被實作。**
+
+腳本裡出現 `const MIN_CONTRAST = 3.0;` 這樣的常數，
+只代表有人打算用它。若沒有任何輸入會觸發它，
+這條規則就是裝飾性的——而檔案看起來完全正常。
+
+**每個新門檻都必須用一個會踩到它的輸入驗證過。**
+
+做法：寫一個暫時的違規樣式或暫時的壞檔案，跑 gate，
+確認它 **fail 且 exit code 非 0**，然後刪除探針。
+
+| 探針類型 | 驗證的門檻 |
+|---|---|
+| 違規 CSS/TSX（只寫一種違規） | 對應的那一條規則會命中 |
+| 合規 CSS/TSX | 0 違規，證明不是無差別攔截 |
+| 壞掉的 rule 檔（缺 frontmatter） | frontmatter 解析會報錯 |
+
+**合規樣本與違規樣本都要測。** 只測違規樣本會漏掉「規則無差別攔截」
+這種更難察覺的失效——那會讓所有人都習慣性忽略 gate 輸出。
+
+**探針要先確認自己動到了檔案。** 用字串片段當錨點時，
+CRLF vs LF、表格對齊、空白都可能讓比對失敗，而失敗是**靜默**的：
+檔案沒變，gate 當然通過，探針卻宣稱測過了。
+做法：先 `.split(/\r?\n/).find(...)` 找出目標整行再取代，
+取代後比對前後是否不同。
+
+**斷言不能只看 exit code。** 探針要同時檢查 gate 的輸出是否為
+預期的那個原因（用 regex 匹配錯誤訊息）。
+只看 exit code 的探針，會把「因為 A 原因失敗」誤判成「因為 B 原因通過」，
+讓 gate 的真實覆蓋率變得不可知。
+
+**gate 對壞掉的輸入要報錯，不要跳過。**
+解析不出來的列若被 `continue` 掉，等於宣告「這個資料不存在」，
+但資料其實存在，只是壞了。壞掉的資料和遺失的資料需要不同的處理。
+
+參照實例：`runs/feedback/20261206-declared-but-unwired-thresholds.md`
+記錄了 `NON_TEXT_MIN` 宣告兩輪卻從未接線的過程。
+`runs/feedback/20261207-probe-mutation-silent-failure.md`
+記錄了探針沒改到檔案卻看起來像 gate 失效的過程。
+
+## 參照
+
+- `.cursor/rules/040-methodology.mdc` — 級距分流
+- `.cursor/rules/041-tdd.mdc` — TDD 流程
+- `.cursor/rules/043-uiux-gate.mdc` — 視覺合規 gate
+- `scripts/check-rules-index.mjs` — 規則索引一致性 gate

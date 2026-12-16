@@ -1,0 +1,17 @@
+packages:
+  - apps/web
+
+# Windows without Developer Mode cannot create symlinks, and Next's file
+# tracing copies node_modules symlinks into .next/standalone (EPERM).
+# A hoisted layout is a flat copy, so nothing needs to be symlinked.
+nodeLinker: hoisted
+
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+  - workerd
+  - unrs-resolver
+allowBuilds:
+  esbuild: true
+  sharp: true
+  workerd: true

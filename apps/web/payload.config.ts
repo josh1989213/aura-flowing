@@ -1,0 +1,78 @@
+import { sqliteD1Adapter } from '@payloadcms/db-d1-sqlite'
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { r2Storage } from '@payloadcms/storage-r2'
+import { getCloudflareContext } from '@opennextjs/cloudflare'
+import { buildConfig } from 'payload'
+import pino from 'pino'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import { Categories } from './collections/Categories'
+import { Media } from './collections/Media'
+import { Posts } from './collections/Posts'
+import { Projects } from './collections/Projects'
+import { Tags } from './collections/Tags'
+import { Users } from './collections/Users'
+import { Settings } from './globals/Settings'
+
+const filename = fileURLToPath(import.meta.url)
+const dirname = path.dirname(filename)
+
+/**
+ * Cloudflare bindings.
+ *
+ * Next.js and wrangler provide the context synchronously during a request.
+ * The Payload CLI (generate:importmap, migrate:create) runs in plain Node
+ * with no request context, so it falls back to undefined bindings: those
+ * commands only inspect the schema and never touch D1 or R2.
+ */
+function getBindings(): Partial<CloudflareEnv> {
+  try {
+    return getCloudflareContext().env
+  } catch {
+    return {}
+  }
+}
+
+const bindings = getBindings()
+
+/**
+ * Workers have no fs.write, so Payload's default pino-pretty transport throws
+ * "fs.write is not implemented". A plain pino logger writes JSON to stdout,
+ * which Workers observability collects (decideLogs/01-deployment.md).
+ */
+const workersLogger = pino({
+  level: process.env.NODE_ENV === 'production' ? 'info' : 'debug',
+  browser: { asObject: true },
+})
+
+export default buildConfig({
+  admin: {
+    user: Users.slug,
+    importMap: {
+      baseDir: path.resolve(dirname),
+    },
+  },
+  collections: [Users, Media, Posts, Projects, Categories, Tags],
+  globals: [Settings],
+  editor: lexicalEditor(),
+  secret: process.env.PAYLOAD_SECRET || '',
+  typescript: {
+    outputFile: path.resolve(dirname, 'payload-types.ts'),
+  },
+  db: sqliteD1Adapter({
+    binding: bindings.DB as D1Database,
+  }),
+  logger: workersLogger,
+  localization: {
+    locales: ['en', 'zh-TW'],
+    defaultLocale: 'en',
+    fallback: true,
+  },
+  plugins: [
+    r2Storage({
+      bucket: bindings.MEDIA as R2Bucket,
+      collections: { media: true },
+    }),
+  ],
+})

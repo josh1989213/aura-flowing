@@ -1,0 +1,155 @@
+---
+description: 工作方法論 — Task Router 四級分流（L1 Trivial / L2 Standard / L3 Heavy / L3 Escape Hatch）、每級必走流程、SDD 三階段觸發時機、動效與 Worker runtime 的自動升級條件。收到任何新任務時必讀。
+alwaysApply: true
+---
+
+# 工作方法論（MANDATORY）
+
+> 任何 session 開頭或收到新任務時，**必須先 invoke `aura-task-router`** 判斷任務級距。
+
+## 一、四級分流
+
+| 等級 | 觸發條件 | 必走流程 |
+|---|---|---|
+| **L1 Trivial** | 改文案 / 調 token 值 / 修 typo / 改樣式數值 | 直接做 → typecheck → 檢查清單 |
+| **L2 Standard** | 新增 L1 元件 / 修 bug / 加 Payload 欄位 / 小 refactor | TDD → 驗證 |
+| **L3 Heavy** | 新頁面 / 動效模組 / 跨層改動 / Payload collection 變更 / 新資料模型 | Brainstorming → Decision Log → TDD → Review → 視覺回歸 |
+| **L3 Escape Hatch** | 需求含糊 / 技術棧變更 / Breaking change / 跨系統整合 | L3 Heavy + 完整 SDD 三階段 |
+
+## 二、流程圖
+
+```mermaid
+flowchart TD
+    A[User Request] --> B[aura-task-router]
+    B --> C{級距}
+
+    C -->|L1| D[直接實作]
+    D --> E[typecheck]
+    E --> F[檢查清單]
+
+    C -->|L2| G[寫 failing test]
+    G --> H[Verify RED]
+    H --> I[最小實作]
+    I --> J[Verify GREEN]
+    J --> K[完工前驗證]
+
+    C -->|L3| L[brainstorming]
+    L --> M[Decision Log]
+    M --> N[specs/plan.md + tasks.md]
+    N --> O[TDD]
+    O --> P[Review]
+    P --> Q[視覺回歸]
+    Q --> R[完工前驗證]
+
+    C -->|EscapeHatch| L
+    C -->|EscapeHatch| S[specs/spec.md 完整三階段]
+
+    F --> T[完成]
+    K --> T
+    R --> T
+    S --> L
+```
+
+## 三、SDD 三階段觸發時機
+
+SDD 體系說明見 [`specs/README.md`](../../specs/README.md)。
+
+| 等級 | 需要的檔案 |
+|---|---|
+| L1 Trivial | 不需要 |
+| L2 Standard | 不需要檔案，但 commit 說明須寫驗收方式 |
+| L3 Heavy | `specs/00N-<slug>/plan.md` + `tasks.md` |
+| L3 Escape Hatch | `specs/00N-<slug>/spec.md` + `plan.md` + `tasks.md` |
+
+## 四、升級條件
+
+### 4.1 腦霧檢查（L1/L2 也適用）
+
+出現以下訊號時**升級到 L3**：
+
+- 任務描述含糊（「做個好看的 hero」）
+- 涉及多個假設（「假設使用者會喜歡」）
+- 涉及資料模型或 Payload collection 變更
+- 預估超過 30 分鐘
+
+### 4.2 aura-flowing 特有升級（自動升 L3）
+
+| 表面級距 | 所在領域 | 實際走 |
+|---|---|---|
+| L1/L2 | 純文案、純樣式數值 | 維持原級距 |
+| L1/L2 | **動效、GSAP、three.js、Canvas** | **自動升 L3** |
+| L1/L2 | **Worker runtime、Payload 寫入路徑、D1 查詢** | **自動升 L3** |
+
+理由：動效與 Worker runtime 的錯誤只有執行才暴露，code review 抓不到。
+Payload 寫入路徑涉及 D1 單執行緒導致的非原子性。
+
+## 五、Decision Log 規範（L3 必填）
+
+L3 任務**必須**寫 `runs/decisions/YYYY-MM-DD-<topic>.md`，三段式：
+
+```markdown
+# Decision：<主題>
+
+## 背景
+為什麼要做這個決定
+
+## 選項與決定
+- 選項 A：...
+- **決定**：選項 B（理由）
+
+## 影響
+這個決定影響哪些現有系統
+```
+
+`runs/decisions/` 是工作期紀錄，記「這個任務當下做了什麼選擇」。
+若這個決定會改變專案的長期架構，**同時**要寫進 `decideLogs/0X-*.md`。
+兩者的差別見 `runs/decisions/README.md`。
+
+**強制進 Decision Log 的情境**（無論級距）：
+
+- 改 Payload collection 結構或新增欄位
+- 改既有 REST endpoint 的 method 或路徑
+- 新增 D1 migration
+- 變更色票、字體或版面階梯
+- 變更展示專案的技術棧
+- 廢除既有功能
+
+## 六、標記級距
+
+分流後在回覆開頭明確標記：
+
+```
+[Task Level: L2 Standard]
+```
+
+**未標記不得開始實作。**
+
+## 七、觸發關鍵字
+
+| 關鍵字 | 級距 |
+|---|---|
+| 改文案、修 typo、調 token | L1 Trivial |
+| 新增元件、修 bug、加欄位 | L2 Standard |
+| 新頁面、新功能、做 demo | L3 Heavy |
+| 重構、換技術棧、整合 | L3 Escape Hatch |
+| deploy、部署、上線 | L3 Heavy + 視覺回歸 |
+| 動效、GSAP、three.js、shader | L3 Heavy（自動升級） |
+| D1、migration、Payload 寫入 | L3 Heavy（自動升級） |
+
+## 八、禁止
+
+- ❌ 未分流就開始實作
+- ❌ L1 任務跑完整 SDD 三階段（浪費 token）
+- ❌ L3 任務用 L1 的 shallow 處理（累積技術債）
+- ❌ 架構改動只寫在 DEV LOG，沒進 Decision Log
+- ❌ 動效或 Worker runtime 改動未升 L3 就直接實作
+
+## 參照
+
+- `.cursor/skills/aura-task-router/SKILL.md` — 分流器詳細步驟
+- `.cursor/skills/aura-spec-workflow/SKILL.md` — SDD 三階段
+- `.cursor/skills/aura-self-improvement/SKILL.md` — 教訓閉環
+- `.cursor/rules/041-tdd.mdc` — TDD 流程
+- `.cursor/rules/042-verification.mdc` — 完工前驗證
+- `specs/README.md` — 規格檔撰寫規範
+- `runs/decisions/README.md` — 工作期決策記錄

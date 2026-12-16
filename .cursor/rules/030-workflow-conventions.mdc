@@ -1,0 +1,172 @@
+---
+description: AURA 專案開發慣例：目錄結構與套件管理、命名規則、Payload collection 結構、決策紀錄維護方式、提交前檢查清單、新功能的落地流程。撰寫任何 TypeScript、TSX 或建置腳本時必讀。
+alwaysApply: false
+globs:
+  - "**/*.ts"
+  - "**/*.tsx"
+  - "**/*.mjs"
+  - "**/*.json"
+  - "**/*.jsonc"
+---
+
+# AURA 專案開發慣例
+
+**動手前先讀**：`AGENTS.md`（紅線與文件索引）、`decideLogs/02-tech-stack.md`
+（技術棧與目錄結構依據）。
+
+---
+
+## 一、目錄結構
+
+```
+aura-flowing/
+├─ apps/
+│  ├─ web/                      # Next.js 主站 + Payload
+│  │  ├─ app/
+│  │  │  ├─ (payload)/          # Payload 自動產生，不要手改
+│  │  │  ├─ (frontend)/         # 自訂前端路由群組
+│  │  │  ├─ demo/[slug]/        # 全螢幕體驗頁
+│  │  │  └─ sitemap.ts
+│  │  ├─ components/
+│  │  │  ├─ three/              # Hero 場景
+│  │  │  ├─ gsap/               # ScrollTrigger 動畫模組
+│  │  │  └─ ui/                 # 設計系統元件
+│  │  ├─ public/demos/          # 建置產出，不要手改
+│  │  ├─ payload.config.ts
+│  │  ├─ open-next.config.ts
+│  │  └─ wrangler.jsonc
+│  ├─ demos/                    # 展示專案原始碼（獨立 Vite app，各自品牌宇宙）
+│  │  ├─ architecture-studio/
+│  │  ├─ coffee-roastery/
+│  │  ├─ saas-product/
+│  │  └─ skincare-brand/
+│  └─ scripts/
+│     └─ build-demos.mjs        # 打包所有 demo 到 web/public/demos/
+├─ scripts/                     # 專案層檢查腳本（六支 gate）
+│  ├─ check-contrast.mjs        # 重算 MASTER.md 對比表與跨檔配色組合
+│  ├─ check-visual-tokens.mjs   # 掃描 token 違規
+│  ├─ check-rules-index.mjs     # AGENTS.md 索引與磁碟實體一致性
+│  ├─ check-page-specs.mjs      # 路由表 ↔ 頁面規格 ↔ collection 三方對應
+│  ├─ check-mcp-calls.mjs       # MCP 工具呼叫方式
+│  ├─ check-dev-ports.mjs       # 埠號一致且已接線
+│  ├─ dev-servers.ps1           # 本機開發伺服器控制（開/停/重啟/狀態/健康檢查）
+│  └─ dev-servers.cmd           # 上述腳本的 cmd 包裝層
+├─ logs/                        # 開發伺服器日誌（web.log / worker.log），由 dev-servers.ps1 產生
+├─ specs/                       # SDD 規格體系（spec → plan → tasks）
+│  ├─ README.md
+│  ├─ 000-template/
+│  └─ 00N-<slug>/
+├─ runs/                        # 工作期紀錄
+│  ├─ decisions/                # L3 任務的決策（三段式）
+│  ├─ feedback/                 # session 教訓（四段式）
+│  └─ DEV/                      # 逐日開發流水帳
+├─ decideLogs/                  # 架構層決策
+├─ design-system/               # 介面層規格
+├─ .cursor/                     # rules/ 與 skills/
+└─ AGENTS.md
+```
+
+**不可手改的目錄**：
+
+- `apps/web/app/(payload)/` — Payload 自動產生
+- `apps/web/public/demos/` — `build-demos.mjs` 的建置產出
+
+---
+
+## 二、套件管理
+
+- monorepo，用 **pnpm workspace**
+- `apps/demos/*` 各自是**獨立的 Vite app**，不是 workspace 套件
+- 展示專案的 Vite `base` 設為 `'./'`，才能在 `/demos/<slug>/` 子路徑運作
+- 新增相依套件前先確認 Cloudflare Workers 相容性
+  （`nodejs_compat` 已啟用，但不代表所有 Node API 都可用）
+
+---
+
+## 三、命名規則
+
+| 對象 | 規則 | 範例 |
+|---|---|---|
+| 展示專案 slug | 小寫、連字號 | `architecture-studio`、`saas-product` |
+| Payload collection | 複數小寫 | `posts`、`projects`、`media` |
+| 顯示用 collection 名 | 首字母大寫 | `Posts`、`Projects`、`Media` |
+| Payload locale 欄位 | 原生 `localized: true`（預設語系 `en` 無前綴，`zh-TW` 有前綴） | 見 `decideLogs/07-i18n-routing.md` |
+| 設計系統元件 | PascalCase，檔名同名 | `Seal.tsx`、`VerticalLabel.tsx` |
+| 動畫模組 | 描述行為的 camelCase | `useScrollReveal.ts` |
+| 決策檔 | `0X-主題.md` | `01-deployment.md` |
+| 介面決策編號 | `UX-0xx` | `UX-003` |
+
+---
+
+## 四、Payload 結構
+
+- collections 放在 `apps/web/collections/`
+- Media collection 必須加 `skipSafeFetch: true`（見平台規則）
+- 只用 REST API 與 Local API，不依賴 GraphQL
+- 寫入操作設計成單步驟（SQLite adapter 預設關閉 transactions）
+- 所有 UI 字串走 locale 欄位，不在元件裡硬編碼
+
+---
+
+## 五、決策紀錄維護
+
+| 決策類型 | 寫到哪 | 格式 |
+|---|---|---|
+| 介面層（色彩、版面、動效、元件） | `design-system/DECISIONS.md` | `UX-0xx` 條目：決策 / 理由 / 捨棄的選項 / 影響 |
+| 單頁覆寫 | `design-system/pages/<頁面>.md` | 該頁專屬規則 |
+| 架構層（部署、技術棧、頁面結構） | `decideLogs/0X-*.md` | 決策內容 / 理由 / 已確認事實 / 取捨 |
+| 工作期決策（單次任務內的選擇） | `runs/decisions/YYYY-MM-DD-<topic>.md` | 背景 / 選項與決定 / 影響 |
+| session 教訓 | `runs/feedback/YYYYMMDD-<topic>.md` | 背景 / 根因 / 修法 / 學習 |
+| 開發流水帳 | `runs/DEV/<MM>-YYYY/<DD>-dev.md` | 做了什麼 / 驗證輸出 / 留下的問題 |
+| 可實作的數值與 token | `design-system/MASTER.md` | 章節內的表格與程式碼塊 |
+
+**判準**：只對這個任務有效的選擇寫進 `runs/decisions/`；
+會改變專案長期架構的寫進 `decideLogs/`（用下一個 `0X` 編號）。
+
+**規則**：
+
+- 改了設計值就**同步更新** `MASTER.md`，不要只改程式碼
+- 新的介面決策追加到 `DECISIONS.md` 並更新其索引表
+- 新的架構決策在 `decideLogs/` 開新檔並更新 `decideLogs/README.md` 索引
+
+---
+
+## 六、新功能落地流程
+
+1. **查既有決策** — 依 `AGENTS.md` 第 3 節的索引找到對應文件
+2. **判斷是否需要新決策** — 若既有文件無法回答，或答案會與既有衝突，先寫決策
+3. **實作** — 依 `design-system/MASTER.md` 的規格
+4. **更新文件** — 同步 `MASTER.md` / `DECISIONS.md` / `decideLogs/`
+5. **驗收** — 通過下方的提交前檢查清單
+
+---
+
+## 七、提交前檢查清單
+
+- [ ] 型別檢查通過
+- [ ] 無硬編碼的顏色值（全部走 token）
+- [ ] 無硬編碼的 UI 字串（走 locale 欄位或 next-intl）
+- [ ] 對比值符合 `design-system/MASTER.md` 3.2 節的表
+- [ ] `prefers-reduced-motion` 已處理
+- [ ] 動畫只動 `transform` / `opacity`
+- [ ] 同一視窗動畫元素 ≤ 2 個
+- [ ] 無殘留 `console.log`
+- [ ] 沒有硬編碼密鑰或 token
+- [ ] 改動 `wrangler.jsonc` 時已重跑 `wrangler types`
+- [ ] 改動 `.cursor/rules/` 或 `.cursor/skills/` 時已更新 `AGENTS.md` 索引
+- [ ] 改過本機埠號時已跑 `check:ports`（埠號要同步五處，不只改文件）
+- [ ] 對應文件已同步更新
+- [ ] 能在本機跑起來（不只看 code review）
+
+**專案層 gate（P0 階段起即適用）**
+
+| 指令 | 適用範圍 |
+|---|---|
+| `node scripts/check-contrast.mjs` | 動過 `MASTER.md` 色彩或跨檔配色組合 |
+| `node scripts/check-visual-tokens.mjs` | 動過任何 UI 樣式 |
+| `node scripts/check-rules-index.mjs` | 動過 `AGENTS.md`、`.cursor/rules/`、`.cursor/skills/` |
+| `node scripts/check-page-specs.mjs` | 動過 `decideLogs/03` 路由表、`design-system/pages/`、`decideLogs/08` |
+| `node scripts/check-mcp-calls.mjs` | 動過任何 MCP 工具呼叫 |
+| `node scripts/check-dev-ports.mjs` | 動過本機埠號或開發伺服器腳本 |
+
+或一次跑完：`node scripts/check-all.mjs`（P1 後為 `pnpm check`）。

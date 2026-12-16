@@ -1,0 +1,345 @@
+---
+description: AURA 視覺系統規則：藍主朱輔的色彩階層與階階限制、字體三件式、零圓角零陰影、縦書き直排側標、AF 朱印、間距格線、動效參數、reduced-motion 降級。改動任何 UI 樣式、色彩或動效時必讀。
+alwaysApply: false
+globs:
+  - "apps/web/**/*.tsx"
+  - "apps/web/**/*.css"
+  - "apps/web/app/**/*.tsx"
+---
+
+# AURA 視覺系統規則
+
+本檔把 `design-system/DECISIONS.md` 的 19 條介面層決策轉成可執行規則。
+
+**動手前先讀**：`design-system/MASTER.md`（token 與數值的單一真實來源）
+與 `design-system/pages/<頁面>.md`（該頁覆寫規則，優先於 MASTER）。
+
+所有對比值皆為腳本實測，非估算。數值表見 `MASTER.md` 3.2 節。
+
+---
+
+## 零、適用範圍：本站 vs 產業 demo
+
+本規則只約束**本站**（`apps/web/**`）。
+
+`apps/demos/*` 底下的四個產業 demo（`architecture-studio`、`coffee-roastery`、
+`saas-product`、`skincare-brand`）各自是**獨立品牌宇宙**：它們可以使用自己的
+色票、圓角、陰影、字體與版面語言。這是刻意的 —— 展示專案的目的是證明同一套
+技術能長成完全不同的品牌，套用 AURA 的色彩與形狀規則就失去意義。
+見 `design-system/DECISIONS.md` UX-024。
+
+但以下仍然適用於所有 demo，因為它們不是品牌風格而是品質底線：
+
+| 面向 | 要求 |
+|---|---|
+| 無障礙 | 正文對比 ≥ 4.5:1、focus 可見、`alt` 必填 |
+| 動效預算 | 每視窗 ≤ 2 個動畫元素，只動 `transform` / `opacity` |
+| 降級 | `prefers-reduced-motion: reduce` 時不載入 three.js、停用磁吸與視差 |
+| 資源釋放 | 離開頁面時 `renderer.dispose()` + `cancelAnimationFrame()` |
+| 效能 | three.js 動態 `import()`、`setPixelRatio` 上限 2（行動端 1.5） |
+
+`aura-flowing` 這個 demo 就是本站本身，因此完整受本規則約束。
+
+`scripts/check-visual-tokens.mjs` 的掃描範圍同步收斂到 `apps/web`，
+產業 demo 的品牌色不會被誤判為違規。
+
+---
+
+## 一、色彩階層：藍主朱輔
+
+四層結構，全站只有兩個彩色角色加一個備用：
+
+| 層級 | 角色 | 色 | 面積 |
+|---|---|---|---|
+| 底 | 墨與紙 | `#0A0A0A` ~ `#FAFAFA` | — |
+| **主** | **藍染 indigo** | `#1B3A6B` ~ `#8FB0DC` | 承載所有互動狀態 |
+| **輔** | **朱 vermilion** | `#FF3D00` | **< 3%**（白名單限定） |
+| 備 | 金 gold | `#C8A96A` | **< 1%**（僅獲獎標記） |
+
+### 1.1 藍色階階限制（硬性）
+
+藍色必須依底色選階，**不是依美觀挑選**：
+
+| 底色 | 可用 | 對比 | 禁止 |
+|---|---|---|---|
+| 墨底 `#0A0A0A` / `#141414` / `#1E1E1E` | `--indigo-300` `#6E93C9`（6.30 AA）、`--indigo-200` `#8FB0DC`（8.87 AAA） | ≥ 4.5 | `--indigo-900` `#14294B`、`--indigo-800` `#1B3A6B`（1.76）、`--indigo-700` `#24487E`（2.17） |
+| 淺底 `--paper` / `--washi` | `--indigo-800` `#1B3A6B`（10.79）、`--indigo-700` `#24487E`（8.74）、`--indigo-500` `#4A6FA5`（4.90） | ≥ 4.5 | `--indigo-300` `#6E93C9`（和紙底 2.81）、`--indigo-200` `#8FB0DC`（紙底 2.14） |
+| 深藍底 `--indigo-800` | `--ink-100` `#FAFAFA`（10.79）、`--ink-300` `#B4B4B4`（5.43） | ≥ 4.5 | `--ink-300` 以外的灰色皆不合格 |
+
+### 1.2 朱色白名單（硬性）
+
+朱色**只允許**出現在這五處：
+
+1. **AF 朱印** — 導覽列、文章文末、About 頁（3 處）
+2. **卡片 hover 掃光** — 縮圖上的暖光，峰值 20%
+3. **部落格引用左側直線** — 2px
+4. **Demo 載入環** — 1px 圓環
+5. **語系切換「非當前語系」提示** — 極細下劃線
+
+除此之外任何位置都不得使用朱色。特別禁止：
+
+- ❌ 朱色 CTA 按鈕（已改藍）
+- ❌ 朱色 focus ring（已改藍）
+- ❌ 朱色底的大面積區塊
+- ❌ 朱色大面積背景或漸層
+- ❌ 朱色壓在藍底上（3.18，不合格）
+- ❌ 淺底上的朱色正文（`#FF3D00` on `#FAFAFA` = 3.40；`#D63300` on `#F5F2EC` = 4.34 也不達 AA）
+- ❌ 金色與朱色出現在同一元件
+
+### 1.3 常見錯誤對照表
+
+| 錯誤寫法 | 實測對比 | 正確寫法 |
+|---|---|---|
+| `color: #1B3A6B` 放在墨底 | 1.76 | `color: #6E93C9` |
+| `color: #6E93C9` 放在和紙底 | 2.81 | `color: #1B3A6B` |
+| `color: #FF3D00` 放在藍底 | 3.18 | 改用 `#6E93C9` 或 `#FAFAFA` |
+| `color: #B4B4B4` 放在 `#6E93C9` 底 | 1.52 | `color: #FAFAFA` 或 `#0A0A0A` |
+| `color: #C8A96A` 放在紙底 | 2.15 | 金只在墨底使用 |
+
+### 1.4 按鈕
+
+**暗底**（墨底上的主要按鈕）：
+
+```css
+.btn-primary {
+  background: var(--indigo-800);   /* #1B3A6B */
+  color: var(--ink-100);           /* #FAFAFA — 對比 10.79，AAA */
+  border-radius: 0;
+}
+.btn-primary:hover { background: var(--indigo-700); color: var(--ink-100); }
+```
+
+**淺底**：同組 token 成立（`--indigo-800` 底 + `--ink-100` 字，在紙底對比 10.79）。
+
+> ⚠️ 藍底不可配墨字（1.76）。藍底一律配白字。
+
+**次要按鈕**邊框依底色切換：
+
+- 暗底 → `1px solid var(--indigo-300)`（6.30）
+- 淺底 → `1px solid var(--indigo-800)`（10.79）
+
+> ⚠️ 暗底次要按鈕**不可**用 `--sumi-600` `#262626` 當邊框（對墨底僅 1.31，
+> 不足以界定元件邊界，WCAG 1.4.11 需 3:1）。
+
+**focus ring**：
+
+```css
+:focus-visible {
+  outline: 2px solid var(--indigo-300);   /* 暗底 */
+  outline-offset: 2px;
+}
+[data-surface="light"] :focus-visible { outline-color: var(--indigo-800); }
+```
+
+用 `outline` 不用 `box-shadow`（全站零陰影）。
+
+---
+
+## 二、形狀與層次
+
+```css
+--radius: 0px;      /* 所有元件：卡片、按鈕、輸入框、modal、iframe */
+--shadow: none;     /* 一律不用，focus ring 除外（用 outline） */
+```
+
+深度階梯：背景 `#0A0A0A` → 卡片 `#141414` → hover `#1E1E1E`；
+或用顏色反轉製造對比。
+
+區塊之間用 1px 線分隔，不用陰影。
+
+**禁止**：`backdrop-filter` 玻璃模糊（與「深度靠明度差」衝突）。
+唯一例外是導覽列與 demo 工具列，它們是浮層不是卡片。
+
+---
+
+## 三、字體
+
+| 角色 | 字體 | 字重 | 用途 |
+|---|---|---|---|
+| Display | **Noto Serif JP** | 500–700 | H1–H3、hero、數字 |
+| Body / UI | **Noto Sans JP** | 300–500 | 內文、說明框、導覽 |
+| Mono / Label | **JetBrains Mono** | 400 | 技術標籤、日期、分類、編號 |
+
+用 `next/font` 自架，不走 Google Fonts（台灣連線不穩）。
+每個語系只載入需要的子集（Latin / TC / JP）。
+
+### 3.1 語系差異
+
+| 項目 | en | zh-TW / ja |
+|---|---|---|
+| 行高 | 1.6 | 1.85 |
+| 單行字數上限 | 65ch | 40ch |
+| 內文字級 | 16px | 16–17px |
+| 斷行 | `hyphens: auto` | `line-break: strict` + `overflow-wrap: anywhere` |
+| 日期 | `2026-12-05` | `2026.12.05` 或民國紀年 |
+
+---
+
+## 四、三個東亞版面裝置
+
+### 4.1 縦書き直排側標
+
+每個 section 左緣一個直排標籤（`01 / Selected Works`）。
+桌機 sticky 左緣，手機改水平置於標題上方。
+
+```css
+.vertical-label {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+.vertical-label .index { color: var(--indigo-300); }   /* 編號用藍 */
+```
+
+編號是導覽資訊，歸主色職責。
+
+### 4.2 AF 朱印
+
+內容 **AF**（Aura Flowing 首字母），**縱向堆疊**（A 上 F 下），
+符合真實二字方印排法，並呼應全站縦書き字向。
+
+```css
+.seal {
+  width: 44px; height: 44px;
+  background: var(--vermilion);
+  color: var(--sumi-900);          /* 對比 5.58 AA */
+  display: flex;
+  flex-direction: column;          /* 縱排 */
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  transform: rotate(-3deg);        /* 真實印章不會是正的 */
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.8125rem;
+}
+```
+
+- 尺寸：導覽列與 About 頁 44px，文章文末簽名 52px
+- **全站只三處**：導覽列 logo、文章文末、About 頁
+
+### 4.3 墨流し Hero 場景
+
+three.js 渲染**單色**墨水擴散（噪聲驅動的滲透邊界）。
+不做多色漸層、不加 bloom 炫光。
+
+---
+
+## 五、格線與間距
+
+```
+12 欄 · gap 24px（桌機）/ 16px（平板）/ 12px（手機）
+容器最大寬度 1440px，頁邊距 clamp(20px, 5vw, 80px)
+```
+
+間距階梯（8px 基準）：
+`4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 · 96 · 128 · 192`
+
+- 區塊之間 **96–192px**（這就是「間」，不要壓縮）
+- 區塊內元素 16–32px，卡片內 24px
+
+---
+
+## 六、動效
+
+| 項目 | 值 |
+|---|---|
+| 進場 easing | `expo.out` = `cubic-bezier(0.16, 1, 0.3, 1)` |
+| 離場 easing | `power1.in` = `cubic-bezier(0.55, 0.085, 0.68, 0.53)` |
+| 進場長度 | 400–700ms |
+| 離場長度 | 200–300ms（**永遠比進場快**） |
+| 位移量 | 8–24px（超過就變成「滑」而不是「浮」） |
+| stagger | 0.02–0.06s |
+| 微互動 | 150–300ms |
+
+### 6.0 兩個動詞：滲與流
+
+全站動效只允許兩種動詞，實作時以 `data-motion` 宣告：
+
+| | 滲 `permeate` | 流 `current` |
+|---|---|---|
+| 語意 | 墨滴進紙：無方向，由邊界向外擴，濃度先起 | 水流過石：有方向、具慣性，可被拖曳或隨捲動推進 |
+| 時長 | 進場 400–700ms / 離場 200–300ms | 進場 400–700ms / 離場 200–300ms |
+| 位移 | 8–24px，方向由原點向外 | 8–24px，方向跟隨捲動或游標 |
+| 手法 | 透明度先行 | `scrub`、`lerp` 阻尼、stagger 0.02–0.06 |
+| 用在 | 文字遮罩、淡入、hover、卡片掃光、印記微動 | 視差、流程線繪、磁吸游標、頁面轉場、工具列滑入 |
+
+**功能性循環例外**：載入指示（demo 的朱色 1px 圓環）是回饋不是裝飾，允許循環；
+裝飾性無限循環禁止。
+
+強制規則：
+
+- **每個視窗最多 2 個動畫元素**
+- 動畫只用 `transform` / `opacity`，禁止動 `top` `left` `width` `height`
+- **禁止 scroll-jacking**，只允許被動視差
+- 離場永遠比進場快
+- **每個動效必須宣告為滲或流**（`data-motion`），且「流」只在元素進視窗後啟動
+- reduced-motion 降級要降到底：**滲**改為直接顯示、**流**改為靜止
+
+### 6.1 GSAP 寫法
+
+用 `@gsap/react` 的 `useGSAP()`，**不要**在 `useEffect` 裡直接用
+`gsap.context()`（React StrictMode 下容易重複執行或中斷）。
+
+```js
+useGSAP(() => {
+  gsap.from('.title', { y: 16, opacity: 0, duration: 0.6, ease: 'expo.out' })
+}, { scope: containerRef })
+```
+
+- 用 `gsap.matchMedia()` 區分桌機 / 行動；行動端刪除磁吸游標與視差
+- 動畫模組要標 `data-motion`，並在 reduced-motion 分支分別處理滲與流
+- unmount 時 `revert()`，避免記憶體洩漏
+
+### 6.2 SplitText 與中文
+
+```js
+SplitText.create('.headline', {
+  type: 'words, chars',
+  autoSplit: true,            // 必開，否則字體載入後版面錯位
+  mask: 'lines',
+  prepareText: (text) => text.replace(/([\u4E00-\u9FFF])(?=[\u4E00-\u9FFF])/g, '$1\u200B'),
+  onSplit(self) { return gsap.from(self.chars, { yPercent: 100, opacity: 0, stagger: 0.02, ease: 'expo.out', duration: 0.6 }) },
+})
+```
+
+必要設定：`aria: 'auto'`（預設）、`font-kerning: none`、
+`text-rendering: optimizeSpeed`。
+**不要**對 SplitText 元素使用 `text-wrap: balance`。
+
+動畫必須建立在 `onSplit()` 回調內。
+
+### 6.3 reduced-motion 降級
+
+`prefers-reduced-motion: reduce` 時：
+
+- 全部動畫停用
+- **three.js 不載入**，改顯示靜態墨暈 PNG
+- 取消磁吸游標與視差
+
+---
+
+## 七、檢查清單
+
+寫完 UI 後逐項確認：
+
+- [ ] 沒有硬編碼的顏色值，全部走 token
+- [ ] 藍色階階符合「暗底用淺階、淺底用深階」
+- [ ] 朱色只在白名單五處，且總面積 < 3%
+- [ ] 沒有朱色壓藍底
+- [ ] 所有元件 `border-radius: 0`、無 `box-shadow`
+- [ ] focus ring 用 `outline` + 藍色
+- [ ] 次要按鈕邊框對比 ≥ 3:1
+- [ ] 正文對比 ≥ 4.5:1（查 `MASTER.md` 3.2 節的表，不要估算）
+- [ ] `prefers-reduced-motion` 已處理，three.js 在此模式下不載入
+- [ ] 動畫只動 `transform` / `opacity`
+- [ ] 離場比進場短
+- [ ] 同一視窗動畫元素 ≤ 2 個
+- [ ] 每個動效已宣告為滲或流
+- [ ] reduced-motion 下滲不位移、流不隨捲動
+- [ ] 中文語系行高 1.85、行寬 ≤ 40ch、`line-break: strict`
+- [ ] SplitText 有 `autoSplit: true` 與 `prepareText`

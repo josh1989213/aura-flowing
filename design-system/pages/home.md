@@ -1,0 +1,108 @@
+# 覆寫：首頁 `/`
+
+> 繼承 [MASTER.md](../MASTER.md)。本頁規則優先。
+> 路由：`/`（en）與 `/zh-TW`（zh-TW）。見
+> [`decideLogs/07-i18n-routing.md`](../../decideLogs/07-i18n-routing.md)。
+
+## 區段順序與背景
+
+| # | 區段 | 背景 | 直排標籤 |
+|---|---|---|---|
+| 01 | Hero | `--sumi-900`（three.js 墨暈場景） | `00 / Portfolio` |
+| 02 | 精選展示專案 | `--sumi-900` | `01 / Selected Works` |
+| 03 | 能力 | `--sumi-900` → `--sumi-800` 分界 | `02 / Capabilities` |
+| 04 | 合作流程 | `--sumi-900` | `03 / Process` |
+| 05 | 最新文章 | `--paper`（淺色區，與暗色形成呼吸） | `04 / Journal` |
+| 06 | CTA | `--ink-100` 反轉為白底黑字區塊 | `05 / Contact` |
+
+第 05 區是全站**唯一**的淺色區塊（首頁），與第 06 區的強烈反轉形成收尾。
+其餘頁面各自的淺色區規則見各頁覆寫。
+
+## Hero
+
+```
+┌──────────────────────────────────────────────────────────┐
+│  ■ AURA        Work   Blog   About   Contact   [WhatsApp]│
+│                                                          │
+│  00                        ██ three.js 墨暈場景 ██        │
+│  / Portfolio                                             │
+│                    FRONTEND                               │
+│                    MOTION                                 │
+│                    ENGINEERING        ← Noto Serif 500   │
+│                    變成                             │
+│                                                          │
+│                    GSAP × three.js for the web           │
+│                    台北 · 遠端接案                         │
+│                                                          │
+│                    [ 查看展示專案 ]  [ WhatsApp 聊聊 ]     │
+└──────────────────────────────────────────────────────────┘
+```
+
+- 主文案佔 **左 7 欄**，右 5 欄留白（這就是「間」的結構，不是置中）
+- 字級 `--type-display`，`tracking -0.03em`，`line-height 0.95`
+- 場景在右 5 欄區域內，或全幅但只在前 7 欄有文字
+- 場景**不疊加漸層遮罩**，靠文字本身的對比（18.97）勝出
+- 底部一行 `台北 · 遠端接案` 用 mono label 12px，`--ink-500`
+
+## 精選展示專案（3 個）
+
+- 卡片規格與 `/works` 相同：hero 影片 + hover scrub + 設計構想（見 `works.md`）
+- 錯位網格：第一列 2 個大卡（各 6 欄），第二列 1 個大卡（8 欄）偏右
+- 卡片 hover：縮圖 `scale(1.04)` + 朱色掃光由左至右 400ms（峰值 20%，白名單第 2 項）
+- 右下角 `[ 體驗 → ]` 以 `--indigo-300` 呈現，hover 轉藍底白字
+- 「看全部 →」放區段右上角，mono label
+
+## 能力
+
+- 不用卡片，用**分隔線 + 標籤列**（更接近排版語言）
+- 技術名稱用 Noto Serif 24px，下面小字說明你用在哪
+- hover 標籤時轉為藍底白字（`--indigo-800` 底 + `--ink-100` 字）
+
+## 合作流程
+
+- 4 步：需求 → 報價 → 製作 → 交付維護
+- SVG 線條由上而下繪製（`scrub: true`），步驟文字依序淡入
+- 步驟編號用 mono，`01 02 03 04`
+
+## CTA
+
+- 背景 `--ink-100`（白），文字 `--sumi-900` → 與前面的暗色形成強烈反轉
+- 大標語 + WhatsApp 主按鈕（藍底白字 `--indigo-800` + `--ink-100`）
+  + email 純文字連結
+- 底部 1px `--sumi-600` 的頁尾列：版權、語系切換、社交連結
+
+## 動效注意
+
+每個動效依 `MASTER.md` 6.0 標上動詞（滲 `permeate` / 流 `current`）：
+
+- Hero 標題字元遮罩上升 → **滲**
+- Hero 場景滑鼠視差 → **流**；只做**一次**進場動畫，不要持續旋轉到訪客離開
+- 精選區的 ScrollTrigger `batch` stagger 0.06 → **滲**
+- 能力標籤磁吸 → **流**
+- 合作流程 SVG 線繪（`scrub`）→ **流**
+- 頁面轉場 → **流**（進場 400ms、離場 250ms，離場更快）
+- 能力區、流程區每個視窗只保留一個動畫元素
+
+## 語系
+
+- 導覽列右側的語系切換器（EN / 中文）在**兩個語系下都在**，
+  位置固定：導覽列右側，WhatsApp 按鈕左邊
+- 頁尾列也有一個語系切換器，兩者行為一致（切換保留當前路徑）
+- 本頁是 `/` → `/zh-TW`，切換是首頁對首頁，不涉及路徑保留
+
+## 內容來源
+
+| 區塊 | 內容來源 | 欄位用途 |
+|---|---|---|
+| Hero | `Settings.siteName` `Settings.tagline` | 站名與副標 |
+| 精選展示專案 | `Projects.title` `Projects.designConcept` `Projects.cardVideo` `Projects.cardPoster` `Projects.techTags` | 取 `featured = true` 者，依 `order` 排序取 3 個 |
+| 能力 | 靜態 | 走 next-intl message 檔 |
+| 合作流程 | `Settings.processSteps` | 陣列，每項的 `title` / `note` 對應一步 |
+| 最新文章 | `Posts.title` `Posts.excerpt` `Posts.cover` `Posts.publishedAt` `Posts.readingTime` | 取已發佈（`_status = published`）最新 3 篇 |
+| CTA | `Settings.email` `Settings.whatsappNumber` | email 與 WhatsApp 連結的號碼 |
+
+- `readingTime` 是 derived 值（由 `content` 字數推導），不存資料
+- 本頁**不讀** `Categories`（分類篩選是部落格列表頁的事）
+- 社交連結取 `Settings.socialLinks`，顯示在頁尾列
+- collection 的欄位定義見
+  [`decideLogs/08-content-model.md`](../../decideLogs/08-content-model.md)

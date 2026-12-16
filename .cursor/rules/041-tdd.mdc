@@ -1,0 +1,117 @@
+---
+description: TDD 測試驅動開發 — Red-Green-Refactor 循環、測試分層與覆蓋率門檻、動效不做單元測試的替代驗證方式。實作任何功能前必讀。
+alwaysApply: false
+globs:
+  - "**/*.test.ts"
+  - "**/*.test.tsx"
+  - "**/*.spec.ts"
+  - "**/*.spec.tsx"
+---
+
+# TDD 整合（MANDATORY）
+
+> 實作任何功能前都必須先寫失敗測試。沒有失敗測試就沒有實作。
+> 適用級距：L2 Standard 以上。
+
+## 一、測試分層
+
+依 aura-flowing 的實際可測性分層，不追求形式一致：
+
+| 層 | 對象 | 工具 | 門檻 |
+|---|---|---|---|
+| 單元 | 純函式：token 換算、日期格式、slug 產生、contrast 計算 | Vitest | ≥ 80% |
+| 元件 | `ui/` 元件渲染、`Seal` / `VerticalLabel` 結構 | Vitest + RTL | ≥ 70% |
+| 視覺 | 色彩階層、字級、間距是否符合 MASTER.md | `scripts/check-visual-tokens.mjs` | 0 違規 |
+| 整合 | Payload REST API、部署後 smoke | Playwright | 關鍵路徑全綠 |
+
+## 二、Red-Green-Refactor
+
+```
+RED          寫 failing test
+Verify RED  確認失敗原因是「功能不存在」，不是「測試寫錯」
+GREEN        寫最少量程式碼通過
+Verify GREEN  確認測試通過
+REFACTOR     重構程式碼
+Repeat       下一個 failing test
+```
+
+### RED — 寫失敗測試
+
+```tsx
+import { render, screen } from '@testing-library/react';
+import { Seal } from '@/components/ui/Seal';
+
+test('AF 印記直排呈現 A 與 F', () => {
+  render(<Seal />);
+  const seal = screen.getByTestId('seal');
+  expect(seal).toHaveTextContent('A');
+  expect(seal).toHaveTextContent('F');
+  expect(seal).toHaveStyle({ flexDirection: 'column' });
+});
+```
+
+### Verify RED
+
+```bash
+pnpm test src/components/ui/Seal.test.tsx
+# 預期：FAIL — 測試因 Seal 元件不存在而失敗
+```
+
+若失敗原因是測試寫錯（例如 import 路徑、型別），先修測試再繼續。
+
+### GREEN — 最少量程式碼
+
+只寫讓當前測試通過的程式碼。不要預先加入尚未被測試要求的行為。
+
+### Verify GREEN
+
+```bash
+pnpm test src/components/ui/Seal.test.tsx
+# 預期：PASS
+```
+
+## 三、動效與視覺的替代驗證（重要）
+
+**three.js 場景、GSAP 動畫、shader 效果不做單元測試。**
+
+理由：動畫的正確性取決於視覺結果與瀏覽器行為。
+單元測試只能驗證「呼叫了哪些 API」，驗證不了「看起來對不對」。
+硬寫測試只會產出對毫無意義的 mock 斷言。
+
+這類改動的驗證方式：
+
+| 驗證面向 | 方式 |
+|---|---|
+| 視覺正確 | 視覺回歸（Playwright 截圖比對，P4 建置）＋人工驗收 |
+| 資源釋放 | 確認 `renderer.dispose()` + `cancelAnimationFrame()` 存在（可靜態掃描） |
+| 無障礙降級 | 確認 `prefers-reduced-motion` 分支存在且不載入 three.js |
+| 動畫預算 | 確認同一視窗動畫元素 ≤ 2 個 |
+
+**在 commit 說明中記錄截圖證據**，取代測試輸出。
+
+## 四、覆蓋率門檻
+
+| 類型 | 門檻 |
+|---|---|
+| 專案整體 | ≥ 80% |
+| 純函式與業務邏輯 | ≥ 90% |
+| UI 元件 | ≥ 70% |
+
+## 五、禁止
+
+- ❌ 沒寫 failing test 就實作（L2 以上）
+- ❌ 測試通過後刪除測試
+- ❌ 先寫完 code 再補 test
+- ❌ 對動效寫只有 mock 斷言的無意義測試
+- ❌ 覆蓋率低於門檻就宣稱完成
+- ❌ 只跑單一測試就宣稱完成（必須跑全部）
+
+## 六、觸發關鍵字
+
+「實作」、「新增」、「修 bug」、「加功能」**必須**引用此 rule。
+
+## 參照
+
+- `.cursor/rules/040-methodology.mdc` — 級距分流
+- `.cursor/rules/042-verification.mdc` — 完工前驗證指令
+- `.cursor/rules/043-uiux-gate.mdc` — 視覺合規 gate

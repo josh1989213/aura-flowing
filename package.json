@@ -1,0 +1,28 @@
+{
+  "name": "aura-flowing",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AURA FLOWING — 以互動展示專案為核心的接案作品集網站",
+  "scripts": {
+    "check:contrast": "node scripts/check-contrast.mjs",
+    "check:tokens": "node scripts/check-visual-tokens.mjs",
+    "check:rules": "node scripts/check-rules-index.mjs",
+    "check:pages": "node scripts/check-page-specs.mjs",
+    "check:mcp": "node scripts/check-mcp-calls.mjs",
+    "check:ports": "node scripts/check-dev-ports.mjs",
+    "check": "node scripts/check-all.mjs",
+    "dev": "pnpm --filter web dev",
+    "dev:worker": "pnpm --filter web dev:worker",
+    "build": "pnpm --filter web build",
+    "preview": "pnpm --filter web preview",
+    "typecheck": "pnpm --filter web typecheck",
+    "lint": "pnpm --filter web lint",
+    "test": "pnpm --filter web test",
+    "db:migrate:local": "pnpm --filter web db:migrate:local",
+    "db:migrate:remote": "pnpm --filter web db:migrate:remote"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
