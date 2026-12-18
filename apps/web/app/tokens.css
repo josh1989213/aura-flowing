@@ -72,6 +72,11 @@
   --ease-exit: cubic-bezier(0.55, 0.085, 0.68, 0.53);
   --duration-enter: 600ms;
   --duration-exit: 250ms;
+
+  /* Layering scale: never write a literal z-index in a component. */
+  --z-nav: 40;
+  --z-menu: 50;
+  --z-overlay: 60;
 }
 
 /* Tailwind 4 theme mapping: expose the tokens as utility names. */
@@ -98,4 +103,23 @@
   --color-vermilion: var(--vermilion);
   --color-vermilion-deep: var(--vermilion-deep);
   --color-gold: var(--gold);
+
+  /* Type families (MASTER.md 4.1). The actual font files are wired in
+     app/(frontend)/layout.tsx through next/font, which sets these variables. */
+  --font-serif: var(--font-noto-serif), 'Noto Serif JP', serif;
+  --font-sans: var(--font-noto-sans), 'Noto Sans JP', sans-serif;
+  --font-mono: var(--font-jetbrains-mono), 'JetBrains Mono', monospace;
+
+  /* Spacing ladder (MASTER.md 5.2), exposed as p-1 / mt-24 / gap-6 etc. */
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-6: 24px;
+  --spacing-8: 32px;
+  --spacing-12: 48px;
+  --spacing-16: 64px;
+  --spacing-24: 96px;
+  --spacing-32: 128px;
+  --spacing-48: 192px;
 }

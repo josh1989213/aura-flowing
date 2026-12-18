@@ -102,6 +102,9 @@ const CODE_EXTENSIONS = new Set([
 
 const SKIP_DIRS = new Set([
   'node_modules', '.git', 'dist', '.next', '.turbo', 'coverage', '.open-next',
+  // wrangler dev writes bundled output here; it embeds framework defaults
+  // (e.g. 3000, 9999) that are not our configuration.
+  '.wrangler',
 ]);
 
 /**

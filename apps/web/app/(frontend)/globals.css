@@ -4,6 +4,38 @@
 body {
   background: var(--sumi-900);
   color: var(--ink-100);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+}
+
+/* Light reading surfaces (blog article, About, Contact). MASTER.md 3.1. */
+[data-surface='light'] {
+  background: var(--paper);
+  color: var(--sumi-text);
+}
+
+[data-surface='washi'] {
+  background: var(--washi);
+  color: var(--sumi-text);
+}
+
+/* East Asian typography defaults (MASTER.md 4.3): taller leading,
+   narrower measure, strict line breaking. English keeps the relaxed values. */
+:lang(zh-TW),
+:lang(ja) {
+  line-height: 1.85;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+
+:lang(zh-TW) p,
+:lang(ja) p {
+  max-width: 40ch;
+}
+
+:lang(en) p {
+  max-width: 65ch;
+  hyphens: auto;
 }
 
 :focus-visible {

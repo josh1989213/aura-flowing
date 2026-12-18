@@ -1,0 +1,165 @@
+import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
+
+import type { Locale } from '@/i18n/routing'
+import { Link } from '@/i18n/navigation'
+import { getAdjacentPosts, getPostBySlug, getSettings } from '@/lib/queries'
+import { alternates } from '@/lib/seo'
+import { populated } from '@/lib/payload'
+import { whatsappHref } from '@/lib/whatsapp'
+import type { Category, Media, Tag as TagDoc } from '@/payload-types'
+
+import { RichText } from '@/components/blog/RichText'
+import { ReadingTime } from '@/components/ui/ReadingTime'
+import { Seal } from '@/components/ui/Seal'
+
+/**
+ * /blog/[slug] (design-system/pages/blog.md).
+ *
+ * --washi background: softer than the list's --paper, better for long reads.
+ * Body measure is capped at 40ch for CJK; 1.85 leading comes from
+ * :lang(zh-TW) in globals.css. No drop cap, no layout motion.
+ */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>
+}): Promise<Metadata> {
+  const { locale, slug } = await params
+  const post = await getPostBySlug(locale as Locale, decodeURIComponent(slug))
+  if (!post) return {}
+  return {
+    title: post.title,
+    description: post.excerpt,
+    alternates: alternates(locale as Locale, `/blog/${post.slug}`),
+    openGraph: { title: post.title, description: post.excerpt, type: 'article' },
+  }
+}
+
+export default async function PostPage({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>
+}) {
+  const { locale, slug } = await params
+  setRequestLocale(locale as Locale)
+
+  const post = await getPostBySlug(locale as Locale, decodeURIComponent(slug))
+  if (!post) notFound()
+
+  const [t, { prev, next }, settings] = await Promise.all([
+    getTranslations('blog'),
+    getAdjacentPosts(locale as Locale, post.publishedAt),
+    getSettings(locale as Locale),
+  ])
+
+  const cover = populated<Media>(post.cover)
+  const category = populated<Category>(post.category)
+  const whatsapp = settings.whatsappNumber
+    ? whatsappHref(settings.whatsappNumber, post.title)
+    : null
+  const date = new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(
+    new Date(post.publishedAt),
+  )
+
+  return (
+    <article data-surface="washi" className="px-4 pb-24 pt-12 md:px-12">
+      <div className="mx-auto max-w-[1440px]">
+        <Link
+          href="/blog"
+          className="font-mono text-[0.75rem] uppercase tracking-[0.16em] text-sumi-secondary hover:text-indigo-800"
+        >
+          ← {t('back')}
+        </Link>
+
+        <header className="mt-8 max-w-[40ch]">
+          <div className="flex flex-wrap items-center gap-3 font-mono text-[0.75rem] text-sumi-secondary">
+            {category ? <span className="text-indigo-800">{category.title}</span> : null}
+            <time dateTime={post.publishedAt}>{date}</time>
+            <span aria-hidden="true">·</span>
+            <ReadingTime content={post.content} template={(m) => t('minRead', { minutes: m })} />
+          </div>
+          <h1 className="mt-4 font-serif text-[clamp(2rem,4vw,3.25rem)] leading-[1.1] tracking-[-0.01em] text-sumi-text">
+            {post.title}
+          </h1>
+          <p className="mt-4 text-[1.125rem] leading-[1.85] text-sumi-secondary">{post.excerpt}</p>
+        </header>
+
+        {cover?.url ? (
+          <figure className="mt-12">
+            <div className="aspect-[21/9] overflow-hidden border border-border-on-light">
+              {/* eslint-disable-next-line @next/next/no-img-element -- Payload media on R2 */}
+              <img src={cover.url} alt={cover.alt} className="h-full w-full object-cover" />
+            </div>
+            {cover.caption ? (
+              <figcaption className="mt-2 font-mono text-[0.6875rem] text-sumi-secondary">
+                {cover.caption}
+              </figcaption>
+            ) : null}
+          </figure>
+        ) : null}
+
+        <div className="mt-12 max-w-[40ch] text-[1rem] leading-[1.85] text-sumi-text">
+          <RichText data={post.content} />
+        </div>
+
+        {post.tags && post.tags.length > 0 ? (
+          <ul className="mt-12 flex max-w-[40ch] flex-wrap gap-x-4 gap-y-2 border-t border-border-on-light pt-6">
+            {post.tags.map((tag) =>
+              typeof tag === 'object' ? (
+                <li key={(tag as TagDoc).id}>
+                  <span className="font-mono text-[0.75rem] text-indigo-800">
+                    #{(tag as TagDoc).title}
+                  </span>
+                </li>
+              ) : null,
+            )}
+          </ul>
+        ) : null}
+
+        {whatsapp ? (
+          <div className="mt-12 max-w-[40ch] border border-border-on-light bg-paper p-6">
+            <a
+              href={whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-between gap-4 text-[0.9375rem] text-sumi-text"
+            >
+              {t('whatsapp')}
+              <span aria-hidden="true" className="text-indigo-800">
+                →
+              </span>
+            </a>
+          </div>
+        ) : null}
+
+        <div className="mt-12 flex max-w-[40ch] items-end justify-between border-t border-border-on-light pt-8">
+          <nav aria-label="Adjacent articles" className="flex flex-1 justify-between gap-4">
+            {prev ? (
+              <Link
+                href={`/blog/${prev.slug}`}
+                className="border border-border-on-light px-4 py-3 font-mono text-[0.75rem] text-sumi-secondary hover:border-indigo-800 hover:text-indigo-800"
+              >
+                ← {t('prev')}
+              </Link>
+            ) : (
+              <span />
+            )}
+            {next ? (
+              <Link
+                href={`/blog/${next.slug}`}
+                className="border border-border-on-light px-4 py-3 font-mono text-[0.75rem] text-sumi-secondary hover:border-indigo-800 hover:text-indigo-800"
+              >
+                {t('next')} →
+              </Link>
+            ) : null}
+          </nav>
+          <div className="ml-6 shrink-0">
+            <Seal size={52} />
+          </div>
+        </div>
+      </div>
+    </article>
+  )
+}

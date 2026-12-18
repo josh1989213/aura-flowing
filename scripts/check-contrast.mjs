@@ -192,7 +192,18 @@ function pass(message) {
 function collectFiles(dir, out = []) {
   if (!existsSync(dir)) return out;
   for (const entry of readdirSync(dir)) {
-    if (entry === 'node_modules' || entry === '.git' || entry === 'dist') continue;
+    // Build outputs are not sources: .next/.open-next/.wrangler contain
+    // compiled CSS where unrelated utilities (e.g. hover background and
+    // focus outline) share a block, producing pairings no source wrote.
+    if (
+      entry === 'node_modules' ||
+      entry === '.git' ||
+      entry === 'dist' ||
+      entry === '.next' ||
+      entry === '.open-next' ||
+      entry === '.wrangler'
+    )
+      continue;
     const full = join(dir, entry);
     const st = statSync(full);
     if (st.isDirectory()) collectFiles(full, out);

@@ -55,17 +55,21 @@
 
 ### 語系偵測
 
-順序（先到先贏）：
+**P3 定案（2026-12-18）**：URL 是唯一依據。
 
 1. **URL 前綴** — 有 `/zh-TW` 就是 zh-TW，無前綴就是 en
-2. **Cookie** — `NEXT_LOCALE`（使用者上次選的語系）
-3. **`Accept-Language` 標頭** — 只在第一次造訪且沒有 cookie 時生效
-4. 都不是 → `en`
+2. **只有 `/`（首頁）**才看 `NEXT_LOCALE` cookie：值為 `zh-TW` 時 307 導向 `/zh-TW`
+3. `Accept-Language` **不再**用於導向
+4. 都沒有 → `en`
 
-> 語系偵測**只在首頁與無語系前綴的入口**生效。
 > 帶前綴的 URL 永遠以 URL 為準，不被 cookie 或標頭覆蓋。
 > 這是為了避免「分享 `/zh-TW/works` 連結，收件人卻看到英文版」
 > 這種難以除錯的問題。
+
+Cookie 只有在訪客於同意橫條按下「接受」後才會被寫入（`NEXT_LOCALE`，
+一年有效期，`SameSite=Lax`）。同意狀態本身存在 `localStorage`，
+所以做出選擇前沒有任何 cookie。「只用必要 cookie」不寫語系 cookie，
+`/` 一律顯示英文。
 
 ### hreflang 與 canonical
 
@@ -209,9 +213,9 @@ Local API 與 REST 皆支援 `locale` 參數。
 ### Next.js 與 locale 前綴
 
 Next.js App Router 的 `middleware.ts` 可在請求階段做前綴正規化
-（`/en/*` → 308 → 無前綴）與語系偵測（讀 cookie 與 `Accept-Language`），
-不需要為 `/en` 實際建頁面。`app/[locale]/` 的動態 segment
-在 `generateStaticParams` 回傳兩個 locale 即可產出兩份靜態路徑。
+（`/en/*` → 308 → 無前綴）與語系解析，不需要為 `/en` 實際建頁面。
+`app/[locale]/` 的動態 segment 在 `generateStaticParams` 回傳兩個 locale
+即可產出兩份靜態路徑。P3 定案後不再依 `Accept-Language` 導向。
 
 ---
 
@@ -237,6 +241,13 @@ Next.js App Router 的 `middleware.ts` 可在請求階段做前綴正規化
    首次造訪的瀏覽器若偏好 zh-TW，是否要自動導向 `/zh-TW`。
    目前決策是**不導向**，只記 cookie（避免用戶在英文站被強迫跳轉）。
    需在 P3 實作時用真人測試確認體感。
+   **P3 定案（2026-12-18）**：不導向，且不寫 cookie。`localeDetection`
+   與 `localeCookie` 皆關閉；只有 `/` 會讀已同意寫入的 `NEXT_LOCALE`。
+   決策紀錄見 `runs/decisions/2026-12-18-locale-cookie-consent.md`。
 3. **語系切換在 SSG 頁面的行為**：兩種語系的 SSG 頁面之間切換時，
    是做 client-side 導航（保留預載）還是整頁重導。
    需在 P3 驗證 SSG 路徑的預載行為後決定。
+   **P3 定案（2026-12-18）**：整頁導航。切換語系會換掉整份 document
+   （messages、`lang` 屬性），且兩種語系是各自獨立的靜態產物，預載幫不上忙。
+   實作見 `apps/web/components/layout/LocaleSwitch.tsx`，
+   決策紀錄見 `runs/decisions/2026-12-18-static-layout.md`。

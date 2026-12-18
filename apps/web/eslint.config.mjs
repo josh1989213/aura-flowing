@@ -10,6 +10,19 @@ const compat = new FlatCompat({
 });
 
 const eslintConfig = [
+  {
+    ignores: [
+      '.next/**',
+      '.open-next/**',
+      '.wrangler/**',
+      'node_modules/**',
+      'migrations/**',
+      'payload-types.ts',
+      'worker-configuration.d.ts',
+      'next-env.d.ts',
+      'tsconfig.tsbuildinfo',
+    ],
+  },
   ...compat.extends("next/core-web-vitals", "next/typescript"),
 ];
 

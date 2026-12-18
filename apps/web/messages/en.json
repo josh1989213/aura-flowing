@@ -1,0 +1,153 @@
+{
+  "nav": {
+    "work": "Work",
+    "blog": "Blog",
+    "about": "About",
+    "contact": "Contact",
+    "home": "AURA FLOWING home",
+    "menu": "Menu",
+    "primary": "Primary"
+  },
+  "locale": {
+    "label": "Language",
+    "en": "EN",
+    "zh-TW": "中文",
+    "unavailable": "This content is only available in English."
+  },
+  "home": {
+    "heroLabel": "Portfolio",
+    "heroTitle": "Ink, indigo, flow, space",
+    "heroLead": "A freelance portfolio built around interactive demo projects: frontend motion engineering with GSAP and three.js for the web.",
+    "heroLocation": "Taipei · remote",
+    "heroCta": "View demos",
+    "heroWhatsapp": "Chat on WhatsApp",
+    "works": "Selected works",
+    "worksAll": "See all",
+    "capabilities": "Capabilities",
+    "process": "Process",
+    "journal": "Journal",
+    "ctaTitle": "Have a project in mind?",
+    "ctaBody": "Tell me what you want to build and I will reply with an approach and a quote.",
+    "ctaButton": "Talk on WhatsApp"
+  },
+  "capabilities": {
+    "motion": {
+      "name": "Motion engineering",
+      "note": "Scroll-driven stories, hover interactions, page transitions"
+    },
+    "webgl": {
+      "name": "Real-time 3D",
+      "note": "Ink-wash scenes, particles and geometry in the browser"
+    },
+    "frontend": {
+      "name": "Frontend systems",
+      "note": "App Router, Payload CMS, typed data end to end"
+    },
+    "performance": {
+      "name": "Performance",
+      "note": "60fps budgets, adaptive pixel ratio, reduced-motion paths"
+    }
+  },
+  "works": {
+    "title": "Selected works",
+    "lead": "Interactive demos, each with its own brand universe.",
+    "filterAll": "All",
+    "industry": {
+      "portfolio": "Portfolio",
+      "architecture": "Architecture",
+      "coffee": "Coffee",
+      "saas": "SaaS",
+      "skincare": "Skincare"
+    },
+    "viewDemo": "View demo",
+    "back": "Back to works",
+    "whatIsIt": "What it is",
+    "techBreakdown": "Under the hood",
+    "experience": "How to use it",
+    "results": "Results",
+    "tryIt": "Try this demo",
+    "next": "Next project",
+    "whatsapp": "Discuss a similar project",
+    "empty": "No projects yet."
+  },
+  "blog": {
+    "title": "Journal",
+    "lead": "Notes from the build: what broke, and what actually made it faster.",
+    "all": "All",
+    "readMore": "Read article",
+    "minRead": "{minutes} min read",
+    "back": "Journal",
+    "published": "Published {date}",
+    "prev": "Previous",
+    "next": "Next",
+    "whatsapp": "Questions? Discuss your project on WhatsApp",
+    "empty": "No articles yet."
+  },
+  "about": {
+    "label": "About",
+    "skills": "Skills",
+    "collaboration": "Ways to work together",
+    "whatsapp": "Start a conversation on WhatsApp",
+    "collaborationItems": {
+      "fullSite": {
+        "title": "Full site commission",
+        "note": "Design and build the whole site: pages, CMS, motion, deployment."
+      },
+      "motionModule": {
+        "title": "Motion module",
+        "note": "A single hero scene, scroll story or transition added to an existing site."
+      },
+      "consulting": {
+        "title": "Project consulting",
+        "note": "Review of an existing frontend: performance, structure, accessibility."
+      },
+      "retainer": {
+        "title": "Technical retainer",
+        "note": "Ongoing support for a product team that ships continuously."
+      }
+    }
+  },
+  "contact": {
+    "label": "Contact",
+    "title": "Let's make something that moves.",
+    "lead": "No forms here. Message me and we will talk it through.",
+    "whatsapp": "Message on WhatsApp",
+    "email": "Email",
+    "copy": "© {year} AURA FLOWING. All rights reserved."
+  },
+  "demo": {
+    "back": "Back",
+    "fullscreen": "Fullscreen",
+    "openTab": "Open in new tab",
+    "loading": "Loading demo",
+    "unavailable": "This demo is not published yet. The showcase page has the full write-up.",
+    "viewShowcase": "View project details"
+  },
+  "notFound": {
+    "label": "Not Found",
+    "code": "404",
+    "title": "Page not found",
+    "body": "The page you are looking for may have moved, been renamed, or never existed.",
+    "home": "Back to home",
+    "works": "Browse works"
+  },
+  "error": {
+    "label": "Error",
+    "code": "500",
+    "title": "Something went wrong",
+    "body": "Please try again in a moment. If it keeps happening, tell me through the contact page.",
+    "home": "Back to home",
+    "back": "Go back"
+  },
+  "footer": {
+    "copyright": "© {year} AURA FLOWING",
+    "links": "Social",
+    "langSwitch": "Language"
+  },
+  "consent": {
+    "label": "Cookie notice",
+    "body": "This site uses one small cookie to remember your language. Nothing is stored until you choose.",
+    "accept": "Accept",
+    "necessary": "Necessary only"
+  }
+}

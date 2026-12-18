@@ -1,0 +1,153 @@
+{
+  "nav": {
+    "work": "作品",
+    "blog": "部落格",
+    "about": "關於",
+    "contact": "聯絡",
+    "home": "AURA FLOWING 首頁",
+    "menu": "選單",
+    "primary": "主導覽"
+  },
+  "locale": {
+    "label": "語系",
+    "en": "EN",
+    "zh-TW": "中文",
+    "unavailable": "此內容僅有英文版本。"
+  },
+  "home": {
+    "heroLabel": "作品集",
+    "heroTitle": "墨、藍、流、間",
+    "heroLead": "以互動展示專案為核心的接案作品集：用 GSAP 與 three.js 做網頁前端動效工程。",
+    "heroLocation": "台北 · 遠端接案",
+    "heroCta": "查看展示專案",
+    "heroWhatsapp": "WhatsApp 聊聊",
+    "works": "精選作品",
+    "worksAll": "看全部",
+    "capabilities": "能力",
+    "process": "合作流程",
+    "journal": "最新文章",
+    "ctaTitle": "有專案想聊？",
+    "ctaBody": "告訴我你想做什麼，我會回覆做法與報價。",
+    "ctaButton": "WhatsApp 立即聊聊"
+  },
+  "capabilities": {
+    "motion": {
+      "name": "動效工程",
+      "note": "滾動敘事、hover 互動、頁面轉場"
+    },
+    "webgl": {
+      "name": "即時 3D",
+      "note": "瀏覽器中的墨暈場景、粒子與幾何"
+    },
+    "frontend": {
+      "name": "前端系統",
+      "note": "App Router、Payload CMS、端到端型別"
+    },
+    "performance": {
+      "name": "效能",
+      "note": "60fps 預算、自適應像素比、reduced-motion 降級路徑"
+    }
+  },
+  "works": {
+    "title": "精選作品",
+    "lead": "每個展示專案都是一個獨立的品牌宇宙。",
+    "filterAll": "全部",
+    "industry": {
+      "portfolio": "作品集",
+      "architecture": "建築",
+      "coffee": "咖啡",
+      "saas": "SaaS",
+      "skincare": "保養品"
+    },
+    "viewDemo": "體驗",
+    "back": "返回作品列表",
+    "whatIsIt": "這是什麼",
+    "techBreakdown": "技術拆解",
+    "experience": "使用體驗",
+    "results": "成果",
+    "tryIt": "實際體驗這個展示專案",
+    "next": "換一個看看",
+    "whatsapp": "WhatsApp 聊聊類似需求",
+    "empty": "目前還沒有作品。"
+  },
+  "blog": {
+    "title": "部落格",
+    "lead": "寫下實作時踩過的坑，和真正有效的效能優化做法。",
+    "all": "全部",
+    "readMore": "閱讀文章",
+    "minRead": "{minutes} 分鐘閱讀",
+    "back": "部落格",
+    "published": "發佈於 {date}",
+    "prev": "上一篇",
+    "next": "下一篇",
+    "whatsapp": "有問題？用 WhatsApp 討論你的專案",
+    "empty": "目前還沒有文章。"
+  },
+  "about": {
+    "label": "關於",
+    "skills": "技能",
+    "collaboration": "合作方式",
+    "whatsapp": "用 WhatsApp 開始對話",
+    "collaborationItems": {
+      "fullSite": {
+        "title": "完整網站委託",
+        "note": "從設計到實作整個網站：頁面、CMS、動效、部署。"
+      },
+      "motionModule": {
+        "title": "動效模組開發",
+        "note": "為既有網站加入單一 hero 場景、滾動敘事或轉場。"
+      },
+      "consulting": {
+        "title": "既有專案諮詢",
+        "note": "健檢現有前端：效能、結構、無障礙。"
+      },
+      "retainer": {
+        "title": "技術顧問",
+        "note": "為持續交付的產品團隊提供長期技術支援。"
+      }
+    }
+  },
+  "contact": {
+    "label": "聯絡",
+    "title": "來做點會動的東西。",
+    "lead": "這裡沒有表單。直接訊息給我，我們聊清楚。",
+    "whatsapp": "用 WhatsApp 聯絡",
+    "email": "Email",
+    "copy": "© {year} AURA FLOWING 版權所有"
+  },
+  "demo": {
+    "back": "返回",
+    "fullscreen": "全螢幕",
+    "openTab": "新分頁",
+    "loading": "載入展示專案",
+    "unavailable": "這個展示專案尚未發佈。說明頁有完整介紹。",
+    "viewShowcase": "查看專案說明"
+  },
+  "notFound": {
+    "label": "找不到頁面",
+    "code": "404",
+    "title": "找不到這個頁面",
+    "body": "你要找的頁面可能已被移動、重新命名，或者從來沒有存在過。",
+    "home": "返回首頁",
+    "works": "查看作品"
+  },
+  "error": {
+    "label": "錯誤",
+    "code": "500",
+    "title": "發生了一些問題",
+    "body": "請稍後再試一次。如果持續發生，請透過聯絡頁告訴我。",
+    "home": "返回首頁",
+    "back": "回到上一頁"
+  },
+  "footer": {
+    "copyright": "© {year} AURA FLOWING",
+    "links": "社群",
+    "langSwitch": "語系"
+  },
+  "consent": {
+    "label": "Cookie 說明",
+    "body": "本站只用一個小 cookie 記住你選的語系。在你做出選擇前，不會儲存任何東西。",
+    "accept": "接受",
+    "necessary": "只用必要 cookie"
+  }
+}
