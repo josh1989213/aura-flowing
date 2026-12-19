@@ -18,7 +18,7 @@ export function FilterBar({ options, selected, basePath }: FilterBarProps) {
   const chip = (active: boolean) =>
     [
       'inline-flex min-h-[44px] items-center px-4 font-mono text-[0.75rem] uppercase tracking-[0.16em]',
-      'transition-colors duration-200',
+      'transition-colors duration-200 ease-[var(--ease-enter)] motion-permeate',
       active
         ? 'bg-indigo-800 text-ink-100'
         : 'text-ink-300 hover:text-indigo-300',

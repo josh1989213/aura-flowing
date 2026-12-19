@@ -38,10 +38,10 @@ export async function ProjectCard({
   const href = project.demoKind === 'site' ? '/' : `/demo/${project.slug}`
 
   return (
-    <article className="group flex h-full flex-col border border-sumi-600">
+    <article className="group flex h-full flex-col border border-sumi-600" data-motion="permeate">
       <Link
         href={href}
-        className="relative block aspect-[16/10] overflow-hidden border-b border-sumi-600 bg-sumi-800"
+        className="card-hover-sweep relative block aspect-[16/10] overflow-hidden border-b border-sumi-600 bg-sumi-800"
         aria-label={`${project.title} — ${t('viewDemo')}`}
       >
         {poster?.url ? (

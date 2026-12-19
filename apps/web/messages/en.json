@@ -28,7 +28,8 @@
     "journal": "Journal",
     "ctaTitle": "Have a project in mind?",
     "ctaBody": "Tell me what you want to build and I will reply with an approach and a quote.",
-    "ctaButton": "Talk on WhatsApp"
+    "ctaButton": "Talk on WhatsApp",
+    "sealLink": "Contact AURA FLOWING on WhatsApp"
   },
   "capabilities": {
     "motion": {

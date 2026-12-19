@@ -6,6 +6,7 @@ import { whatsappHref } from '@/lib/whatsapp'
 
 import { Footer } from '@/components/layout/Footer'
 import { Nav } from '@/components/layout/Nav'
+import { MotionProvider } from '@/components/motion/MotionProvider'
 
 /**
  * Site chrome: nav, main landmark and footer for every public page except
@@ -27,9 +28,11 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         Skip to content
       </a>
       <Nav whatsappHref={whatsapp} />
-      <main id="main" className="min-h-dvh pt-16">
-        {children}
-      </main>
+      <MotionProvider>
+        <main id="main" className="min-h-dvh pt-16">
+          {children}
+        </main>
+      </MotionProvider>
       <Footer settings={settings} />
     </>
   )

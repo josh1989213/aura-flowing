@@ -63,7 +63,7 @@ export default async function WorksPage({
         {projects.length === 0 ? (
           <p className="mt-16 text-ink-500">{t('empty')}</p>
         ) : (
-          <ul className="mt-16 grid grid-cols-1 gap-8 md:grid-cols-12">
+          <ul data-motion="permeate" className="mt-16 grid grid-cols-1 gap-8 md:grid-cols-12">
             {projects.map((project, i) => (
               <li
                 key={project.id}

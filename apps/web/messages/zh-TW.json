@@ -28,7 +28,8 @@
     "journal": "最新文章",
     "ctaTitle": "有專案想聊？",
     "ctaBody": "告訴我你想做什麼，我會回覆做法與報價。",
-    "ctaButton": "WhatsApp 立即聊聊"
+    "ctaButton": "WhatsApp 立即聊聊",
+    "sealLink": "用 WhatsApp 聯絡 AURA FLOWING"
   },
   "capabilities": {
     "motion": {

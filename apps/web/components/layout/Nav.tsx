@@ -46,7 +46,7 @@ export function Nav({ whatsappHref }: { whatsappHref?: string }) {
             <Link
               key={item.href}
               href={item.href}
-              className="font-mono text-[0.75rem] uppercase tracking-[0.16em] text-ink-300 transition-colors duration-200 hover:text-indigo-300"
+              className="font-mono text-[0.75rem] uppercase tracking-[0.16em] text-ink-300 transition-colors duration-200 ease-[var(--ease-enter)] hover:text-indigo-300"
             >
               {t(item.key)}
             </Link>

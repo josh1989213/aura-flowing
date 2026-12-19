@@ -8,11 +8,14 @@ import { alternates } from '@/lib/seo'
 import { whatsappHref } from '@/lib/whatsapp'
 
 import { Button } from '@/components/ui/Button'
+import { SealStamp } from '@/components/ui/SealStamp'
 import { VerticalLabel } from '@/components/ui/VerticalLabel'
 import { ProjectCard } from '@/components/ui/ProjectCard'
 import { PostCard } from '@/components/ui/PostCard'
 import { ProcessSteps } from '@/components/home/ProcessSteps'
 import { Capabilities } from '@/components/home/Capabilities'
+import { MaskHeading } from '@/components/hero/MaskHeading'
+import { InkScene } from '@/components/hero/InkScene'
 
 export async function generateMetadata({
   params,
@@ -54,9 +57,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-12 md:grid-cols-12">
           <div className="md:col-span-7">
             <VerticalLabel index="00" text={t('heroLabel')} />
-            <h1 className="mt-8 font-serif text-[length:var(--type-display)] leading-[0.95] tracking-[-0.03em] text-ink-100">
-              {settings.tagline || t('heroTitle')}
-            </h1>
+            <MaskHeading
+              text={settings.tagline || t('heroTitle')}
+              className="mt-8 font-serif text-[length:var(--type-display)] leading-[0.95] tracking-[-0.03em] text-ink-100"
+            />
             <p className="mt-8 max-w-[65ch] text-[length:var(--type-lead)] leading-relaxed text-ink-300">
               {t('heroLead')}
             </p>
@@ -83,15 +87,16 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </div>
           </div>
 
-          {/* Right five columns: reserved for the ink scene (P4). */}
-          <div className="relative hidden md:col-span-5 md:block" aria-hidden="true">
-            <InkWash />
+          {/* Right five columns: the ink scene (three.js on wide screens,
+              static SVG under reduced motion or on small ones). */}
+          <div className="relative hidden md:col-span-5 md:block">
+            <InkScene />
           </div>
         </div>
       </section>
 
       {/* 02 Featured works */}
-      <section className="border-t border-sumi-600 px-4 py-24 md:px-12">
+      <section data-motion="permeate" className="border-t border-sumi-600 px-4 py-24 md:px-12">
         <div className="mx-auto max-w-[1440px]">
           <div className="flex items-end justify-between gap-6">
             <h2 className="flex items-baseline gap-4 font-serif text-[length:var(--type-h2)] leading-[1.15] text-ink-100">
@@ -130,7 +135,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </section>
 
       {/* 03 Capabilities */}
-      <section className="border-t border-sumi-600 bg-sumi-800 px-4 py-24 md:px-12">
+      <section data-motion="permeate" className="border-t border-sumi-600 bg-sumi-800 px-4 py-24 md:px-12">
         <div className="mx-auto max-w-[1440px]">
           <h2 className="flex items-baseline gap-4 font-serif text-[length:var(--type-h2)] leading-[1.15] text-ink-100">
             <span className="font-mono text-[0.75rem] uppercase tracking-[0.28em] text-indigo-300">
@@ -143,7 +148,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </section>
 
       {/* 04 Process */}
-      <section className="border-t border-sumi-600 px-4 py-24 md:px-12">
+      <section data-motion="permeate" className="border-t border-sumi-600 px-4 py-24 md:px-12">
         <div className="mx-auto max-w-[1440px]">
           <h2 className="flex items-baseline gap-4 font-serif text-[length:var(--type-h2)] leading-[1.15] text-ink-100">
             <span className="font-mono text-[0.75rem] uppercase tracking-[0.28em] text-indigo-300">
@@ -156,7 +161,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </section>
 
       {/* 05 Latest posts: the only light block on the home page */}
-      <section data-surface="light" className="px-4 py-24 md:px-12">
+      <section data-motion="permeate" data-surface="light" className="px-4 py-24 md:px-12">
         <div className="mx-auto max-w-[1440px]">
           <h2 className="flex items-baseline gap-4 font-serif text-[length:var(--type-h2)] leading-[1.15]">
             <span className="font-mono text-[0.75rem] uppercase tracking-[0.28em] text-indigo-800">
@@ -178,22 +183,24 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      {/* 06 CTA: inverted, ink-100 background with sumi-900 text */}
-      <section className="bg-ink-100 px-4 py-24 text-sumi-900 md:px-12">
-        <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-8 md:flex-row md:items-end">
-          <div>
-            <h2 className="max-w-[20ch] font-serif text-[length:var(--type-h1)] leading-[1.05] tracking-[-0.02em]">
-              {t('ctaTitle')}
-            </h2>
-            <p className="mt-6 max-w-[52ch] text-[1.125rem] leading-relaxed text-sumi-secondary">
-              {t('ctaBody')}
-            </p>
-          </div>
-          <div className="flex flex-col items-start gap-3">
+      {/* 06 CTA: no background of its own, so the fixed ink layer shows
+          through; the ink gathers around the seal above the WhatsApp button. */}
+      <section data-motion="permeate" className="px-4 py-24 md:px-12">
+        <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-start gap-x-4 gap-y-8 md:grid-cols-12 md:gap-12">
+          <h2 className="col-span-1 max-w-[20ch] font-serif text-[length:var(--type-h1)] leading-[1.05] tracking-[-0.02em] text-ink-100 md:col-span-7">
+            {t('ctaTitle')}
+          </h2>
+          <p className="col-span-1 max-w-[52ch] text-[1.125rem] leading-relaxed text-ink-300 md:col-span-7 md:col-start-1">
+            {t('ctaBody')}
+          </p>
+          <div className="col-span-1 flex flex-col items-center gap-3 md:col-span-4 md:col-start-9">
+            {whatsapp ? (
+              <SealStamp href={whatsapp} label={t('sealLink')} />
+            ) : null}
             {whatsapp ? (
               <Button
                 variant="primary"
-                surface="light"
+                surface="dark"
                 href={whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -204,7 +211,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             {settings.email ? (
               <a
                 href={`mailto:${settings.email}`}
-                className="font-mono text-[0.8125rem] text-indigo-800 underline underline-offset-4"
+                className="font-mono text-[0.8125rem] text-indigo-300 underline underline-offset-4"
               >
                 {settings.email}
               </a>
@@ -213,33 +220,5 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
     </>
-  )
-}
-
-/**
- * Static ink-wash placeholder for the hero's right columns.
- *
- * Concentric ink rings fading out, drawn with the token palette. It sits
- * exactly where the three.js scene will be so the hero does not reflow in P4.
- */
-function InkWash() {
-  return (
-    <div className="flex h-full min-h-[320px] items-center justify-center">
-      <svg viewBox="0 0 400 400" className="h-auto w-full max-w-[420px]" role="presentation">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <circle
-            key={i}
-            cx="200"
-            cy="200"
-            r={40 + i * 34}
-            fill="none"
-            stroke="var(--indigo-300)"
-            strokeWidth={i === 0 ? 1.5 : 0.75}
-            opacity={0.55 - i * 0.1}
-          />
-        ))}
-        <circle cx="200" cy="200" r="3" fill="var(--indigo-200)" opacity="0.9" />
-      </svg>
-    </div>
   )
 }

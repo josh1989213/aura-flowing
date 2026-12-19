@@ -1,4 +1,5 @@
 export { Seal } from './Seal'
+export { SealStamp } from './SealStamp'
 export { VerticalLabel } from './VerticalLabel'
 export { Button } from './Button'
 export type { ButtonSurface, ButtonVariant } from './Button'

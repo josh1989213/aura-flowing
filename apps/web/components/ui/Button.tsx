@@ -32,7 +32,7 @@ type LinkProps = CommonProps &
 const BASE = [
   'inline-flex min-h-[44px] items-center justify-center px-6 py-3',
   'font-mono text-[0.8125rem] uppercase tracking-[0.08em]',
-  'transition-[background-color,color,transform] duration-200',
+  'transition-[background-color,color,transform] duration-200 ease-[var(--ease-enter)]',
   'focus-visible:outline-2 focus-visible:outline-offset-2',
   'disabled:pointer-events-none disabled:opacity-50',
 ].join(' ')

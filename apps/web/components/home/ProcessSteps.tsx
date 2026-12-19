@@ -2,10 +2,12 @@ import { getTranslations } from 'next-intl/server'
 
 import type { Setting } from '@/payload-types'
 
+import { ProcessLine } from './ProcessLine'
+
 /**
  * Process: four steps from Settings.processSteps (home.md section 04).
- * The SVG line draw on scroll is P4; here the steps render with a 1px
- * vertical rule so the reading order is already clear.
+ * The 1px vertical rule is drawn on scroll by ProcessLine (P4);
+ * reduced motion shows the plain rule.
  */
 export async function ProcessSteps({ steps }: { steps: NonNullable<Setting['processSteps']> }) {
   const t = await getTranslations('home')
@@ -15,7 +17,8 @@ export async function ProcessSteps({ steps }: { steps: NonNullable<Setting['proc
   }
 
   return (
-    <ol className="relative mt-12 border-l border-sumi-600 pl-8 md:pl-12">
+    <ol data-motion="current" className="relative mt-12 border-l border-sumi-600 pl-8 md:pl-12">
+      <ProcessLine />
       {steps.map((step, i) => (
         <li key={step.id ?? i} className="relative pb-16 last:pb-0">
           <span

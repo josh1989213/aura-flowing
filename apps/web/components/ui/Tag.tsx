@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 export function Tag({ children, as = 'span' }: { children: ReactNode; as?: 'span' | 'li' }) {
   const TagName = as
   return (
-    <TagName className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-ink-500">
+    <TagName className="motion-permeate font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-ink-500 transition-colors hover:text-indigo-300">
       {children}
     </TagName>
   )
