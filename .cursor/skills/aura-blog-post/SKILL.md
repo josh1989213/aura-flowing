@@ -23,21 +23,32 @@ description: 端到端部落格文章流程 — 選級距、寫 content/posts/*.
 
 ## Step 2：生成封面
 
+先回答「這篇的圖該長什麼樣」：封面是**該篇主題的視覺化 + 朱印**，
+不是預設一張墨。翻 `.cursor/rules/048-blog-media.mdc` 的母題表：
+
+- 有合適的既有母題 → 在 `THEMES` 加該 slug 的一筆（含 `motif`）
+- 沒有 → 直接改 `make-cover.mjs`，在 `coverSvg()` 新增繪製分支
+
 ```powershell
 cd apps/web
-node scripts/make-cover.mjs --slug <slug>
+node scripts/make-cover.mjs --slug <slug> --theme <slug>
 ```
 
-- 新 slug 會自動由 `hash(slug)` 選一個主題，避免與既有文章撞圖
-- 想指定構圖：`--theme <theme>`，或在 `THEMES` 加自己的 slug
+- 新 slug 必須在 `THEMES` 顯式加一筆；沒加時 hash 會挑一個既有主題，
+  等於又拿到別的母題，這只是保底，不是流程
+- 改了 `make-cover.mjs` 的共用碼 → 先跑 `node scripts/check-visual-tokens.mjs`，
+  再生成一篇既有文章的圖，確認舊母題輸出沒被改壞
 - 三個 preset（cover / card / og）會一次寫入 `content/media/`
 - 超過大小上限時品質會自動下調；仍超過則**報錯**，需要簡化構圖
 
-檢查輸出：
+檢查輸出與圖片：
 
 ```powershell
 Get-ChildItem ../../content/media/<slug>-*.webp | Select-Object Name, Length
 ```
+
+打開圖目視：母題是否表達文章主題、朱印是否在。不符就改圖重生成，
+不要接受默認輸出。
 
 ## Step 3：補 coverAlt
 
@@ -93,6 +104,7 @@ pnpm --filter web seed
 ## 檢查清單
 
 - [ ] frontmatter 必填欄位齊全（047）
+- [ ] 封面母題表達文章主題、朱印存在，且已在 `THEMES` 顯式登記（048）
 - [ ] 三個 preset 都生成且在上限內（048）
 - [ ] `coverAlt` 與實際構圖一致、每篇不同
 - [ ] 本機頁面目視通過

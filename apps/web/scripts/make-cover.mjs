@@ -1,6 +1,11 @@
 /**
- * Draw a blog cover: an ink wash with a vermilion seal, as SVG, then hand it
- * to the optimiser so the same source yields the 21:9, 16:10 and OG crops.
+ * Draw a blog cover for a post, as SVG, then hand it to the optimiser so the
+ * same source yields the 21:9, 16:10 and OG crops.
+ *
+ * A cover is the post's subject made visual, plus the vermilion seal (always
+ * present). Each theme names a drawing motif - `ink` is the wash-and-rings
+ * branch, `line` is the process diagram - and a new subject should get a new
+ * branch here rather than another set of ink parameters.
  *
  * Why draw it instead of screenshotting the hero: the shader needs a browser,
  * a GPU and eight seconds of animation to reach a good frame, and the result
@@ -91,7 +96,12 @@ const SAFE_X0 = (W - SAFE_W) / 2
  * the previous one's look.
  */
 const THEMES = {
+  // Every theme names its drawing motif. `ink` is the wash-and-rings branch;
+  // a post whose subject is not ink should get its own branch (see `line`)
+  // rather than another set of ink parameters. The seal is drawn for every
+  // motif: a cover always carries it.
   'ink-ring-to-seal': {
+    motif: 'ink',
     blots: 4,
     rings: 7,
     spreadX: 0.24,
@@ -101,6 +111,7 @@ const THEMES = {
     seal: 'top-right',
   },
   'payload-on-workers': {
+    motif: 'ink',
     blots: 9,
     rings: 2,
     spreadX: 0.34,
@@ -110,6 +121,7 @@ const THEMES = {
     seal: 'bottom-right',
   },
   'ink-scene-threejs': {
+    motif: 'ink',
     blots: 14,
     rings: 4,
     spreadX: 0.4,
@@ -119,6 +131,7 @@ const THEMES = {
     seal: 'center-right',
   },
   'scroll-driven-motion': {
+    motif: 'ink',
     blots: 5,
     rings: 3,
     spreadX: 0.42,
@@ -126,6 +139,31 @@ const THEMES = {
     radius: [0.14, 0.26],
     squish: [0.35, 0.55],
     seal: 'bottom-left',
+  },
+  // A menu is a curtain: wide, flat ink bands stacked top to bottom, with a
+  // single ring hinting at the trigger, seal anchored bottom-right like the
+  // closed panel's corner.
+  'mobile-menu-motion': {
+    motif: 'ink',
+    blots: 6,
+    rings: 2,
+    spreadX: 0.46,
+    spreadY: 0.3,
+    radius: [0.16, 0.28],
+    squish: [0.18, 0.32],
+    seal: 'bottom-right',
+  },
+  // The post is about one 1px line drawn on scroll, so the cover is the same
+  // diagram the home page shows: a vertical spine, ticks, four numbered
+  // nodes. Not ink - the subject is the line itself.
+  'process-line-draw': {
+    motif: 'line',
+    steps: 4,
+    ticks: 5,
+    spineX: 0.44,
+    spineTop: 0.16,
+    spineBottom: 0.84,
+    seal: 'bottom-right',
   },
 }
 
@@ -169,15 +207,9 @@ function inkBlobs(rand, theme) {
   return blobs
 }
 
-export function coverSvg({ slug, seed = 0, theme: themeOverride }) {
-  const rand = prng(hash(slug) ^ (seed * 2654435761))
-  const theme = themeOverride
-    ? { name: themeOverride, ...(THEMES[themeOverride] ?? themeFor(slug)) }
-    : themeFor(slug)
+/** The ink motif: overlapping wash blots plus distance-field rings. */
+function inkLayers(theme, rand) {
   const blobs = inkBlobs(rand, theme)
-
-  const sealSize = 300
-  const { x: sealX, y: sealY } = sealOrigin(theme.seal, sealSize)
 
   const blobEls = blobs
     .map(
@@ -201,39 +233,129 @@ export function coverSvg({ slug, seed = 0, theme: themeOverride }) {
     })
     .join('')
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-  <defs>
-    <radialGradient id="ink" cx="50%" cy="50%" r="50%">
+  return `  <g>${blobEls}
+  </g>
+  <g>${rings}
+  </g>`
+}
+
+/**
+ * The line motif: the home page's process diagram, flattened.
+ *
+ * A vertical spine with ticks and numbered nodes. The opacity of the spine
+ * fades toward the top, echoing a stroke that has been drawn only part of
+ * the way - the post is about stroke-dashoffset, so the image is a line
+ * caught mid-draw rather than a finished rule.
+ */
+function lineLayers(theme, rand) {
+  const spineX = SAFE_X0 + SAFE_W * theme.spineX
+  const y0 = H * theme.spineTop
+  const y1 = H * theme.spineBottom
+  const span = y1 - y0
+
+  const ticks = Array.from({ length: theme.ticks }, (_, i) => {
+    const t = (i + 0.5) / theme.ticks
+    const y = y0 + span * t
+    const len = 70 + rand() * 40
+    return `<line x1="${spineX.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(spineX + len).toFixed(1)}" y2="${y.toFixed(1)}"
+      stroke="${TOKEN.indigo800}" stroke-width="2" opacity="${(0.35 - t * 0.2).toFixed(3)}" filter="url(#raggedFine)"/>`
+  }).join('\n    ')
+
+  const nodes = Array.from({ length: theme.steps }, (_, i) => {
+    const t = theme.steps === 1 ? 0 : i / (theme.steps - 1)
+    const y = y0 + span * t
+    const n = String(i + 1).padStart(2, '0')
+    return `<g filter="url(#raggedFine)">
+      <rect x="${(spineX - 9).toFixed(1)}" y="${(y - 9).toFixed(1)}" width="18" height="18" fill="${TOKEN.indigo800}"/>
+      <text x="${(spineX + 52).toFixed(1)}" y="${(y + 10).toFixed(1)}"
+        font-family="Consolas, 'Courier New', monospace" font-size="34"
+        letter-spacing="6" fill="${TOKEN.indigo800}" opacity="0.75">${n}</text>
+    </g>`
+  }).join('\n    ')
+
+  // The spine is drawn as a gradient so the top is faint and the bottom
+  // solid: a partially drawn stroke, not a full rule.
+  return `  <defs>
+    <linearGradient id="spine" x1="0" y1="${y0.toFixed(1)}" x2="0" y2="${y1.toFixed(1)}" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="${TOKEN.indigo800}" stop-opacity="0.12"/>
+      <stop offset="55%" stop-color="${TOKEN.indigo800}" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="${TOKEN.indigo800}" stop-opacity="0.9"/>
+    </linearGradient>
+  </defs>
+  <g>
+    <line x1="${spineX.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${spineX.toFixed(1)}" y2="${y1.toFixed(1)}"
+      stroke="url(#spine)" stroke-width="3" filter="url(#raggedFine)"/>
+    ${ticks}
+    ${nodes}
+  </g>`
+}
+
+export function coverSvg({ slug, seed = 0, theme: themeOverride }) {
+  const rand = prng(hash(slug) ^ (seed * 2654435761))
+  const theme = themeOverride
+    ? { name: themeOverride, ...(THEMES[themeOverride] ?? themeFor(slug)) }
+    : themeFor(slug)
+  const motif = theme.motif ?? 'ink'
+
+  const sealSize = 300
+  const { x: sealX, y: sealY } = sealOrigin(theme.seal, sealSize)
+
+  // Shared wash gradient; the line motif keeps it faint so the diagram reads.
+  const washDef = `<radialGradient id="wash" cx="38%" cy="46%" r="62%">
+      <stop offset="0%" stop-color="${TOKEN.indigo900}" stop-opacity="0.5"/>
+      <stop offset="70%" stop-color="${TOKEN.washi}" stop-opacity="0"/>
+    </radialGradient>`
+  const grainDef = `<filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="${seed + 11}"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.06"/></feComponentTransfer>
+    </filter>`
+  const sealEdgeDef = `<filter id="sealEdge" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="3" seed="${seed + 5}" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>`
+
+  let defs
+  let subject
+  let washOpacity = 1
+
+  if (motif === 'line') {
+    // Hairline displacement: enough to look hand-drawn, far from the 70 the
+    // ink wash uses (that scale would tear a 3px stroke apart).
+    defs = `${washDef}
+    <filter id="raggedFine" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" seed="${seed + 3}" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="8" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    ${grainDef}
+    ${sealEdgeDef}`
+    subject = lineLayers(theme, rand)
+    washOpacity = 0.25
+  } else {
+    defs = `<radialGradient id="ink" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="${TOKEN.sumi}" stop-opacity="0.95"/>
       <stop offset="55%" stop-color="${TOKEN.indigo900}" stop-opacity="0.7"/>
       <stop offset="100%" stop-color="${TOKEN.indigo800}" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="wash" cx="38%" cy="46%" r="62%">
-      <stop offset="0%" stop-color="${TOKEN.indigo900}" stop-opacity="0.5"/>
-      <stop offset="70%" stop-color="${TOKEN.washi}" stop-opacity="0"/>
-    </radialGradient>
+    ${washDef}
     <filter id="ragged" x="-30%" y="-30%" width="160%" height="160%">
       <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="4" seed="${seed + 3}" result="n"/>
       <feDisplacementMap in="SourceGraphic" in2="n" scale="70" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
-    <filter id="grain" x="0" y="0" width="100%" height="100%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="${seed + 11}"/>
-      <feColorMatrix type="saturate" values="0"/>
-      <feComponentTransfer><feFuncA type="linear" slope="0.06"/></feComponentTransfer>
-    </filter>
-    <filter id="sealEdge" x="-20%" y="-20%" width="140%" height="140%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="3" seed="${seed + 5}" result="n"/>
-      <feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
+    ${grainDef}
+    ${sealEdgeDef}`
+    subject = inkLayers(theme, rand)
+  }
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <defs>
+    ${defs}
   </defs>
 
   <rect width="${W}" height="${H}" fill="${TOKEN.washi}"/>
-  <rect width="${W}" height="${H}" fill="url(#wash)"/>
+  <rect width="${W}" height="${H}" fill="url(#wash)"${washOpacity === 1 ? '' : ` opacity="${washOpacity}"`}/>
 
-  <g>${blobEls}
-  </g>
-  <g>${rings}
-  </g>
+${subject}
 
   <g transform="translate(${sealX} ${sealY}) rotate(-3 ${sealSize / 2} ${sealSize / 2})" filter="url(#sealEdge)">
     <rect width="${sealSize}" height="${sealSize}" fill="${TOKEN.vermilion}" opacity="0.94"/>

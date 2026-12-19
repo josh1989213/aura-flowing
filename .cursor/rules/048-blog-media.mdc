@@ -38,22 +38,43 @@ node scripts/make-cover.mjs --slug <slug> [--seed N] [--theme <theme>]
 node scripts/optimize-media.mjs <input> --prefix <slug>
 ```
 
-## 三、構圖主題
+## 三、構圖母題
 
-`make-cover.mjs` 的 `THEMES` 表以 slug 為 key，決定墨團數量、
-同心環數量、散佈範圍、墨團大小與朱印位置。
-**不同文章必須有不同構圖**，否則四篇長得一模一樣。
+**每張封面 = 該篇文章主題的視覺化 + 朱印（必要元素）。**
 
-- 新增文章：預設由 `hash(slug)` 選主題，保證不撞圖
-- 想要特定構圖：在 `THEMES` 加一筆自己的 slug，或 CLI 帶 `--theme`
-- `--seed` 只做同主題內的再變化，不改變構圖
+朱印每個母題都要放，位置依構圖調整。墨只是目前實作過的母題之一，
+**不是預設答案**：不得因為「墨很好看」就直接用墨。
 
-| slug | 構圖 |
+主題由 `THEMES`（以 slug 為 key）的 `motif` 決定：
+
+| motif | 內容 |
 |---|---|
-| `ink-ring-to-seal` | 密集同心環＋單一濃墨團，朱印右上 |
-| `payload-on-workers` | 多而小的深色墨塊，朱印右下 |
-| `ink-scene-threejs` | 大量小墨點飛散，朱印中央偏右 |
-| `scroll-driven-motion` | 橫向拉長的墨帶，朱印左下 |
+| `ink` | 墨團、同心環、wash 漸層 |
+| `line` | 垂直脊線、刻度、編號節點（流程示意圖） |
+
+`make-cover.mjs` 是起點不是牢籠。現有 `THEMES` 沒有合適母題時，
+**agent 應該直接修改 `make-cover.mjs`**，在 `coverSvg()` 新增繪製分支
+（例如 `motif: 'grid'`、`motif: 'wave'`），而不是把新主題硬塞進墨的參數裡。
+
+修改腳本時的約束：
+
+- 顏色只能從 `tokens.css` 讀取（token gate 會掃 `scripts/`，寫死 hex 會 fail）
+- 輸出仍走 `optimizePresets()`，三種 preset 都要有
+- 朱印 group 不可省略
+- 改完要同時生成一篇既有文章的圖，確認舊母題輸出沒有被改壞
+
+**新文章必須在 `THEMES` 顯式加一筆**（含 motif），不依賴 `hash(slug)` 自動選；
+hash 只是忘記加時的保底，commit 前要發現並補上。
+`--seed` 只做同主題內的再變化，不改變構圖。
+
+| slug | 母題與構圖 |
+|---|---|
+| `ink-ring-to-seal` | ink：密集同心環＋單一濃墨團，朱印右上 |
+| `payload-on-workers` | ink：多而小的深色墨塊，朱印右下 |
+| `ink-scene-threejs` | ink：大量小墨點飛散，朱印中央偏右 |
+| `scroll-driven-motion` | ink：橫向拉長的墨帶，朱印左下 |
+| `mobile-menu-motion` | ink：扁平橫墨帶層層堆疊（menu 像布幕），朱印右下 |
+| `process-line-draw` | line：垂直脊線＋刻度＋01–04 節點，上淡下濃（畫到一半的線），朱印右下 |
 
 ## 四、顏色
 
@@ -62,10 +83,12 @@ node scripts/optimize-media.mjs <input> --prefix <slug>
 
 ## 五、生成後必做
 
-1. 更新該篇 frontmatter 的 `coverAlt`，描述新構圖
+1. **打開圖確認**：母題與文章主題相符、朱印存在，不是只看檔案大小
+2. 更新該篇 frontmatter 的 `coverAlt`，描述新構圖
    （見 `.cursor/rules/047-blog-authoring.mdc`）
-2. 本機 seed 並目視卡片與文章頁
-3. 同步正式站（見 `.cursor/rules/046-content-publishing.mdc`）
+3. 本機 seed 並目視卡片與文章頁
+4. 同步正式站（見 `.cursor/rules/046-content-publishing.mdc`）。
+   `media()` 以檔名去重，同名新圖不會自動覆蓋：要換圖必須先在後台刪除舊 media 再 seed
 
 ## 參照
 
