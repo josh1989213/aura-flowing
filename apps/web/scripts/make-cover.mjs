@@ -140,17 +140,17 @@ const THEMES = {
     squish: [0.35, 0.55],
     seal: 'bottom-left',
   },
-  // A menu is a curtain: wide, flat ink bands stacked top to bottom, with a
-  // single ring hinting at the trigger, seal anchored bottom-right like the
-  // closed panel's corner.
+  // The post is about a hamburger menu that toggles, so the cover is the
+  // icon itself in ink - three ragged bars over a ghost X - with a light wash
+  // behind it and the seal bottom-right like the closed panel's corner.
   'mobile-menu-motion': {
-    motif: 'ink',
-    blots: 6,
-    rings: 2,
+    motif: 'menu',
+    blots: 2,
+    rings: 1,
     spreadX: 0.46,
     spreadY: 0.3,
-    radius: [0.16, 0.28],
-    squish: [0.18, 0.32],
+    radius: [0.12, 0.2],
+    squish: [0.3, 0.45],
     seal: 'bottom-right',
   },
   // The post is about one 1px line drawn on scroll, so the cover is the same
@@ -163,6 +163,9 @@ const THEMES = {
     spineX: 0.44,
     spineTop: 0.16,
     spineBottom: 0.84,
+    // How far down the spine has been drawn: the cover is the scroll state
+    // mid-way, not a finished rule.
+    progress: 0.6,
     seal: 'bottom-right',
   },
 }
@@ -242,20 +245,22 @@ function inkLayers(theme, rand) {
 /**
  * The line motif: the home page's process diagram, flattened.
  *
- * A vertical spine with ticks and numbered nodes. The opacity of the spine
- * fades toward the top, echoing a stroke that has been drawn only part of
- * the way - the post is about stroke-dashoffset, so the image is a line
- * caught mid-draw rather than a finished rule.
+ * A vertical spine with ticks and numbered nodes, drawn only part of the way
+ * down (theme.progress). The post is about stroke-dashoffset, so the cover is
+ * the line caught mid-draw: solid above the front, faint nodes below it.
  */
 function lineLayers(theme, rand) {
   const spineX = SAFE_X0 + SAFE_W * theme.spineX
   const y0 = H * theme.spineTop
   const y1 = H * theme.spineBottom
   const span = y1 - y0
+  const progress = theme.progress ?? 1
+  const front = y0 + span * progress
 
   const ticks = Array.from({ length: theme.ticks }, (_, i) => {
     const t = (i + 0.5) / theme.ticks
     const y = y0 + span * t
+    if (y > front) return ''
     const len = 70 + rand() * 40
     return `<line x1="${spineX.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(spineX + len).toFixed(1)}" y2="${y.toFixed(1)}"
       stroke="${TOKEN.indigo800}" stroke-width="2" opacity="${(0.35 - t * 0.2).toFixed(3)}" filter="url(#raggedFine)"/>`
@@ -265,7 +270,11 @@ function lineLayers(theme, rand) {
     const t = theme.steps === 1 ? 0 : i / (theme.steps - 1)
     const y = y0 + span * t
     const n = String(i + 1).padStart(2, '0')
-    return `<g filter="url(#raggedFine)">
+    // Steps the front has not reached yet stay visible but faint: the list
+    // exists, the line just has not drawn to them.
+    const reached = y <= front
+    const opacity = reached ? 1 : 0.25
+    return `<g filter="url(#raggedFine)" opacity="${opacity}">
       <rect x="${(spineX - 9).toFixed(1)}" y="${(y - 9).toFixed(1)}" width="18" height="18" fill="${TOKEN.indigo800}"/>
       <text x="${(spineX + 52).toFixed(1)}" y="${(y + 10).toFixed(1)}"
         font-family="Consolas, 'Courier New', monospace" font-size="34"
@@ -273,20 +282,62 @@ function lineLayers(theme, rand) {
     </g>`
   }).join('\n    ')
 
-  // The spine is drawn as a gradient so the top is faint and the bottom
-  // solid: a partially drawn stroke, not a full rule.
+  // Solid above the front, fading out over the last few pixels: the wet edge
+  // of a stroke still being drawn.
   return `  <defs>
-    <linearGradient id="spine" x1="0" y1="${y0.toFixed(1)}" x2="0" y2="${y1.toFixed(1)}" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="${TOKEN.indigo800}" stop-opacity="0.12"/>
-      <stop offset="55%" stop-color="${TOKEN.indigo800}" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="${TOKEN.indigo800}" stop-opacity="0.9"/>
+    <linearGradient id="spine" x1="0" y1="${y0.toFixed(1)}" x2="0" y2="${front.toFixed(1)}" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="${TOKEN.indigo800}" stop-opacity="0.8"/>
+      <stop offset="88%" stop-color="${TOKEN.indigo800}" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="${TOKEN.indigo800}" stop-opacity="0"/>
     </linearGradient>
   </defs>
   <g>
-    <line x1="${spineX.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${spineX.toFixed(1)}" y2="${y1.toFixed(1)}"
+    <line x1="${spineX.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${spineX.toFixed(1)}" y2="${front.toFixed(1)}"
       stroke="url(#spine)" stroke-width="3" filter="url(#raggedFine)"/>
     ${ticks}
     ${nodes}
+  </g>`
+}
+
+/**
+ * The menu motif: the hamburger itself, drawn as ink.
+ *
+ * Three ragged horizontal strokes - the closed state - with a faint X behind
+ * them, the open state, so the image reads as a thing that toggles. Widths
+ * jitter per bar and the middle one is shorter, the way a hand-inked menu
+ * icon is never three identical rules. Everything stays inside the 16:10 safe
+ * window so all three crops keep the subject.
+ */
+function menuLayers(theme, rand) {
+  const x0 = SAFE_X0 + SAFE_W * 0.2
+  // Kept clear of the seal's left edge (SAFE_X0 + SAFE_W - 510): the bars are
+  // the subject, the seal is a stamp in the corner, not something they run
+  // underneath.
+  const maxW = SAFE_W * 0.44
+
+  const bars = [0, 1, 2]
+    .map((i) => {
+      const w = maxW * (0.82 + rand() * 0.18) * (i === 1 ? 0.74 : 1)
+      const x = x0 + (i === 1 ? maxW * 0.06 : 0)
+      const y = H * (0.36 + i * 0.1)
+      const h = H * (0.045 + rand() * 0.012)
+      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"
+        fill="url(#inkBar)" opacity="${(0.92 - i * 0.14).toFixed(2)}" filter="url(#ragged)"/>`
+    })
+    .join('\n    ')
+
+  // Ghost of the open state: the same strokes crossed into an X.
+  const cx = x0 + maxW * 0.42
+  const cy = H * 0.5
+  const arm = H * 0.13
+  const ghost = `<g opacity="0.1" stroke="${TOKEN.indigo900}" stroke-width="${(H * 0.018).toFixed(1)}" filter="url(#raggedFine)">
+      <line x1="${(cx - arm).toFixed(1)}" y1="${(cy - arm).toFixed(1)}" x2="${(cx + arm).toFixed(1)}" y2="${(cy + arm).toFixed(1)}"/>
+      <line x1="${(cx - arm).toFixed(1)}" y1="${(cy + arm).toFixed(1)}" x2="${(cx + arm).toFixed(1)}" y2="${(cy - arm).toFixed(1)}"/>
+    </g>`
+
+  return `  <g>
+    ${ghost}
+    ${bars}
   </g>`
 }
 
@@ -323,7 +374,7 @@ export function coverSvg({ slug, seed = 0, theme: themeOverride }) {
     // Hairline displacement: enough to look hand-drawn, far from the 70 the
     // ink wash uses (that scale would tear a 3px stroke apart).
     defs = `${washDef}
-    <filter id="raggedFine" x="-10%" y="-10%" width="120%" height="120%">
+    <filter id="raggedFine" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}">
       <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" seed="${seed + 3}" result="n"/>
       <feDisplacementMap in="SourceGraphic" in2="n" scale="8" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
@@ -331,6 +382,29 @@ export function coverSvg({ slug, seed = 0, theme: themeOverride }) {
     ${sealEdgeDef}`
     subject = lineLayers(theme, rand)
     washOpacity = 0.25
+  } else if (motif === 'menu') {
+    // The menu is a graphic subject, not a wash: a fine displacement keeps
+    // the strokes inked rather than vector-clean, and a vertical gradient
+    // gives each bar a dense centre that fades at its ends.
+    defs = `${washDef}
+    <linearGradient id="inkBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="${TOKEN.indigo900}" stop-opacity="0.25"/>
+      <stop offset="30%" stop-color="${TOKEN.sumi}" stop-opacity="0.95"/>
+      <stop offset="75%" stop-color="${TOKEN.indigo900}" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="${TOKEN.indigo800}" stop-opacity="0.15"/>
+    </linearGradient>
+    <filter id="ragged" x="-30%" y="-30%" width="160%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="4" seed="${seed + 3}" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="34" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="raggedFine" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" seed="${seed + 7}" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="8" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    ${grainDef}
+    ${sealEdgeDef}`
+    subject = menuLayers(theme, rand)
+    washOpacity = 0.35
   } else {
     defs = `<radialGradient id="ink" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="${TOKEN.sumi}" stop-opacity="0.95"/>
@@ -371,16 +445,19 @@ ${subject}
 }
 
 // CLI
-const args = process.argv.slice(2)
-const slugFlag = args.indexOf('--slug')
-const seedFlag = args.indexOf('--seed')
-const slug = slugFlag >= 0 ? args[slugFlag + 1] : 'untitled'
-const seed = seedFlag >= 0 ? Number(args[seedFlag + 1]) : 0
-const themeFlag = args.indexOf('--theme')
-const theme = themeFlag >= 0 ? args[themeFlag + 1] : undefined
+const isCli = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]
+if (isCli) {
+  const args = process.argv.slice(2)
+  const slugFlag = args.indexOf('--slug')
+  const seedFlag = args.indexOf('--seed')
+  const slug = slugFlag >= 0 ? args[slugFlag + 1] : 'untitled'
+  const seed = seedFlag >= 0 ? Number(args[seedFlag + 1]) : 0
+  const themeFlag = args.indexOf('--theme')
+  const theme = themeFlag >= 0 ? args[themeFlag + 1] : undefined
 
-const svg = Buffer.from(coverSvg({ slug, seed, theme }))
-const results = await optimizePresets(svg, slug)
-for (const [name, r] of Object.entries(results)) {
-  console.log(`${name}: ${r.width}x${r.height} ${(r.bytes / 1024).toFixed(1)} KB (q${r.quality}) -> ${r.file}`)
+  const svg = Buffer.from(coverSvg({ slug, seed, theme }))
+  const results = await optimizePresets(svg, slug)
+  for (const [name, r] of Object.entries(results)) {
+    console.log(`${name}: ${r.width}x${r.height} ${(r.bytes / 1024).toFixed(1)} KB (q${r.quality}) -> ${r.file}`)
+  }
 }

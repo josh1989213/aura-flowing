@@ -9,7 +9,7 @@ category: process
 tags: [gsap, scrolltrigger, motion]
 cover: process-line-draw-cover.webp
 ogImage: process-line-draw-og.webp
-coverAlt: A vertical indigo spine with tick marks and four numbered nodes on washi paper, fading toward the top, a vermilion AF seal at the lower right.
+coverAlt: An indigo spine drawn halfway down washi, tick marks and four numbered nodes, the lower two faint, a vermilion AF seal.
 publishedAt: 2026-12-21T10:00:00.000Z
 status: published
 ---
