@@ -1,8 +1,14 @@
 'use client'
 
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { useGSAP } from '@gsap/react'
+import gsap from 'gsap'
 import { useTranslations } from 'next-intl'
 
 import { Link } from '@/i18n/navigation'
+import { MOTION } from '@/lib/motion/config'
+import { useReducedMotion } from '@/lib/motion/reduced-motion'
 
 import { Seal } from '../ui/Seal'
 import { Button } from '../ui/Button'
@@ -17,8 +23,13 @@ import { LocaleSwitch } from './LocaleSwitch'
  * call to action.
  *
  * `Link` comes from next-intl's navigation so hrefs carry the locale prefix
- * (English unprefixed, zh-TW under /zh-TW). The mobile menu is a static
- * disclosure for now; GSAP handles it in P4.
+ * (English unprefixed, zh-TW under /zh-TW).
+ *
+ * The mobile panel is portalled to <body> on purpose. The header carries a
+ * backdrop-filter, and a filtered element becomes the containing block for
+ * position: fixed descendants (CSS Filter Effects). Rendered inside the
+ * header, the full-screen panel would collapse into the 64px header strip
+ * and its text would overlap the page underneath.
  */
 const NAV_ITEMS = [
   { key: 'work', href: '/works' },
@@ -29,6 +40,105 @@ const NAV_ITEMS = [
 
 export function Nav({ whatsappHref }: { whatsappHref?: string }) {
   const t = useTranslations('nav')
+  const reduced = useReducedMotion()
+
+  // `open` keeps the panel mounted (it outlives the exit tween);
+  // `expanded` is the logical state exposed through aria.
+  const [open, setOpen] = useState(false)
+  const [expanded, setExpanded] = useState(false)
+  // The portal target only exists in the browser; gate on mount so the
+  // server and the first client render agree.
+  const [mounted, setMounted] = useState(false)
+
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => setMounted(true), [])
+
+  const openMenu = useCallback(() => {
+    setOpen(true)
+    setExpanded(true)
+  }, [])
+
+  const closeMenu = useCallback(
+    (restoreFocus = true) => {
+      setExpanded(false)
+      if (restoreFocus) triggerRef.current?.focus()
+
+      const panel = panelRef.current
+      if (!panel || reduced) {
+        setOpen(false)
+        return
+      }
+      // Exit is always shorter than enter (MASTER 6.1): power1.in, MOTION.exit
+      gsap.to(panel, {
+        opacity: 0,
+        duration: MOTION.exit,
+        ease: 'power1.in',
+        onComplete: () => setOpen(false),
+      })
+    },
+    [reduced],
+  )
+
+  // Background scroll lock while the panel is up.
+  useEffect(() => {
+    if (!open) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = previous
+    }
+  }, [open])
+
+  // Escape closes; focus moves into the panel on open.
+  useEffect(() => {
+    if (!open) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeMenu()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    panelRef.current?.querySelector<HTMLElement>('a, button')?.focus()
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [open, closeMenu])
+
+  // Entrance: ink bleeding down the screen — verb "permeate" (MASTER 6.0).
+  // The panel fades in while each item rises out of an overflow-hidden mask
+  // (yPercent, not a px shift: the mask needs the item's full height). The
+  // stagger is wider than MOTION.stagger so the sequence is legible; the
+  // whole entrance lands at about 0.7s, the MASTER upper bound.
+  // Only opacity and transform; reduced motion shows the panel immediately.
+  useGSAP(
+    () => {
+      const panel = panelRef.current
+      if (!open || !panel || reduced) return
+
+      const items = panel.querySelectorAll<HTMLElement>('[data-menu-item]')
+      const timeline = gsap
+        .timeline()
+        .fromTo(
+          panel,
+          { opacity: 0 },
+          { opacity: 1, duration: MOTION.enter, ease: 'expo.out' },
+        )
+        .fromTo(
+          items,
+          { yPercent: 100 },
+          {
+            yPercent: 0,
+            duration: MOTION.enter,
+            ease: 'expo.out',
+            stagger: 0.06,
+          },
+          '-=0.4',
+        )
+
+      return () => {
+        timeline.kill()
+      }
+    },
+    { dependencies: [open, reduced] },
+  )
 
   return (
     <header
@@ -75,30 +185,72 @@ export function Nav({ whatsappHref }: { whatsappHref?: string }) {
             </Link>
           )}
 
-          <details className="md:hidden">
-            <summary
-              className="flex h-11 w-11 cursor-pointer list-none items-center justify-center text-ink-100"
-              aria-label={t('menu')}
-            >
-              <span className="sr-only">{t('menu')}</span>
-              <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" strokeWidth="1.5" />
-              </svg>
-            </summary>
-            <div className="fixed inset-0 top-16 z-[var(--z-menu)] flex flex-col bg-sumi-900 px-6 py-8 md:hidden">
+          <button
+            ref={triggerRef}
+            type="button"
+            onClick={() => (open ? closeMenu() : openMenu())}
+            aria-expanded={expanded}
+            aria-controls="mobile-menu"
+            aria-label={t('menu')}
+            className="flex h-11 w-11 items-center justify-center text-ink-100 md:hidden"
+          >
+            {/* Three rules: the outer two cross into an X, the middle one
+                collapses. Only transform changes. */}
+            <span aria-hidden="true" className="relative block h-4 w-6">
+              <span
+                className={`absolute left-0 top-0 h-px w-6 bg-current transition-transform duration-200 ease-[var(--ease-enter)] ${
+                  expanded ? 'translate-y-[7.5px] rotate-45' : ''
+                }`}
+              />
+              <span
+                className={`absolute left-0 top-[7.5px] h-px w-6 bg-current transition-transform duration-200 ease-[var(--ease-enter)] ${
+                  expanded ? 'scale-x-0' : ''
+                }`}
+              />
+              <span
+                className={`absolute bottom-0 left-0 h-px w-6 bg-current transition-transform duration-200 ease-[var(--ease-enter)] ${
+                  expanded ? '-translate-y-[7.5px] -rotate-45' : ''
+                }`}
+              />
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {mounted &&
+        open &&
+        createPortal(
+          <div
+            id="mobile-menu"
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('menu')}
+            data-motion="permeate"
+            className="fixed inset-x-0 bottom-0 top-16 z-[var(--z-menu)] flex flex-col overflow-y-auto bg-sumi-900/85 px-6 py-8 md:hidden"
+          >
+            <nav aria-label={t('primary')} className="flex flex-col">
               {NAV_ITEMS.map((item, i) => (
                 <Link
                   key={item.href}
                   href={item.href}
+                  onClick={() => closeMenu(false)}
                   className="border-b border-sumi-600 py-4 font-serif text-[1.5rem] text-ink-100"
                 >
-                  <span className="mr-3 font-mono text-[0.75rem] text-indigo-300">
-                    {String(i + 1).padStart(2, '0')}
+                  <span className="block overflow-hidden">
+                    <span data-menu-item className="block">
+                      <span className="mr-3 font-mono text-[0.75rem] text-indigo-300">
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      {t(item.key)}
+                    </span>
                   </span>
-                  {t(item.key)}
                 </Link>
               ))}
-              <div className="mt-8 flex items-center justify-between">
+            </nav>
+
+            <div className="mt-8 overflow-hidden">
+              <div data-menu-item className="flex items-center justify-between">
                 <LocaleSwitch />
                 {whatsappHref ? (
                   <a
@@ -112,6 +264,7 @@ export function Nav({ whatsappHref }: { whatsappHref?: string }) {
                 ) : (
                   <Link
                     href="/contact"
+                    onClick={() => closeMenu(false)}
                     className="font-mono text-[0.8125rem] uppercase tracking-[0.08em] text-indigo-300"
                   >
                     WhatsApp
@@ -119,9 +272,9 @@ export function Nav({ whatsappHref }: { whatsappHref?: string }) {
                 )}
               </div>
             </div>
-          </details>
-        </div>
-      </div>
+          </div>,
+          document.body,
+        )}
     </header>
   )
 }

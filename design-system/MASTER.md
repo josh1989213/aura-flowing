@@ -494,6 +494,16 @@ Hero 的 three.js canvas 渲染**單色**墨水擴散（噪聲驅動的滲透邊
 - 左：**AF 朱印** + 文字 logo；中：Work / Blog / About / Contact；
   右：WhatsApp CTA（藍底白字）
 - 手機：右側漢堡 → 全螢幕選單（黑底、白色大字、直排項目序號）
+  - 選單必須 `createPortal` 到 `document.body`：header 有 `backdrop-filter`，
+    而帶 filter 的元素會成為 `position: fixed` 後代的 containing block，
+    留在 header 內的全螢幕面板會被壓進 64px 的導覽列高度。
+  - 進場動效歸類「滲」（`data-motion="permeate"`）：面板 `opacity` 淡入，
+    連結在 `overflow-hidden` 遮罩內 `yPercent: 100 → 0` 上浮，stagger `0.06`，
+    `expo.out`，整體約 0.7s；離場 `power1.in` 0.25s（永遠比進場短）。
+  - 面板底色為半透明墨 `bg-sumi-900/85`，**不加背景模糊**：頁面透出可辨即可，
+    `backdrop-filter` 例外仍只限導覽列與 demo 工具列。
+  - `prefers-reduced-motion: reduce` 時直接顯示，不位移。
+  - 行為：Esc 關閉、背景捲動鎖定、點連結即關閉、關閉後 focus 回到漢堡鈕。
 
 ### 7.4 圖示
 
