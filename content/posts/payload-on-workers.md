@@ -7,6 +7,9 @@ excerpt: Custom logger, skipSafeFetch, and why GraphQL is off the table.
 zhExcerpt: 自訂 logger、skipSafeFetch，以及為什麼不用 GraphQL。
 category: notes
 tags: [performance]
+cover: payload-on-workers-cover.webp
+ogImage: payload-on-workers-og.webp
+coverAlt: Scattered dark indigo ink blocks on washi paper, a vermilion AF seal at the lower right.
 publishedAt: 2026-12-16T10:00:00.000Z
 status: published
 ---

@@ -1,9 +1,15 @@
 import * as migration_20261214_231346_initial from './20261214_231346_initial';
+import * as migration_20261219_190035_add_post_og_image from './20261219_190035_add_post_og_image';
 
 export const migrations = [
   {
     up: migration_20261214_231346_initial.up,
     down: migration_20261214_231346_initial.down,
-    name: '20261214_231346_initial'
+    name: '20261214_231346_initial',
+  },
+  {
+    up: migration_20261219_190035_add_post_og_image.up,
+    down: migration_20261219_190035_add_post_og_image.down,
+    name: '20261219_190035_add_post_og_image'
   },
 ];

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+  <!--
+    The AF seal as an icon. Same composition as components/ui/Seal.tsx but
+    without the feTurbulence edge: at 16-32px the displacement is invisible
+    and only costs render time. Values mirror app/tokens.css
+    (vermilion #ff3d00, washi #f5f2ec).
+  -->
+  <rect width="100" height="100" fill="#ff3d00"/>
+  <rect x="7" y="7" width="86" height="86" fill="none" stroke="#f5f2ec" stroke-width="3" opacity="0.9"/>
+  <text x="50" y="62" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="40" font-weight="700" letter-spacing="1" fill="#f5f2ec">AF</text>
+</svg>

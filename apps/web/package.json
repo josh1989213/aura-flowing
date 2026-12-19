@@ -19,6 +19,8 @@
     "generate:types": "payload generate:types",
     "seed": "node --experimental-strip-types scripts/seed.ts",
     "sync:content": "node --experimental-strip-types scripts/sync-content.ts",
+    "media:cover": "node scripts/make-cover.mjs",
+    "media:optimize": "node scripts/optimize-media.mjs",
     "db:migrate:local": "wrangler d1 migrations apply aura-flowing --local",
     "db:migrate:remote": "wrangler d1 migrations apply aura-flowing --remote"
   },

@@ -49,9 +49,11 @@ export function SealStamp({ href, label, className }: SealStampProps) {
     // Held at the first keyframe until the ink has gathered.
     const press = mark.animate(
       [
-        { opacity: 0, transform: 'scale(1.6) rotate(-14deg)' },
-        { opacity: 1, transform: 'scale(0.96) rotate(-2deg)', offset: 0.7 },
-        { opacity: 1, transform: 'scale(1) rotate(-3deg)' },
+        // Seal already tilts itself by -3deg, so the outer wrapper animates
+        // the press only and ends straight: rotating here too would double it.
+        { opacity: 0, transform: 'scale(1.6) rotate(-11deg)' },
+        { opacity: 1, transform: 'scale(0.96) rotate(1deg)', offset: 0.7 },
+        { opacity: 1, transform: 'scale(1) rotate(0deg)' },
       ],
       {
         duration: 420,

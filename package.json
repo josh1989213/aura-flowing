@@ -19,6 +19,8 @@
     "typecheck": "pnpm --filter web typecheck",
     "lint": "pnpm --filter web lint",
     "test": "pnpm --filter web test",
+    "media:cover": "pnpm --filter web media:cover",
+    "media:optimize": "pnpm --filter web media:optimize",
     "db:migrate:local": "pnpm --filter web db:migrate:local",
     "db:migrate:remote": "pnpm --filter web db:migrate:remote"
   },

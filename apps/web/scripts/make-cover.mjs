@@ -1,0 +1,264 @@
+/**
+ * Draw a blog cover: an ink wash with a vermilion seal, as SVG, then hand it
+ * to the optimiser so the same source yields the 21:9, 16:10 and OG crops.
+ *
+ * Why draw it instead of screenshotting the hero: the shader needs a browser,
+ * a GPU and eight seconds of animation to reach a good frame, and the result
+ * differs per machine. An SVG is deterministic, diffable and regenerable.
+ * It speaks the same language (indigo ink blooming on washi, a vermilion
+ * stamp) without pretending to be the live scene.
+ *
+ * Colours are read from app/tokens.css at runtime, so the single source of
+ * truth stays the token file: change a token and the next generated cover
+ * follows. This script runs in plain Node, outside CSS, so it parses the
+ * custom properties itself instead of inlining hex values.
+ *
+ * Usage:
+ *   node scripts/make-cover.mjs --slug ink-ring-to-seal [--seed 7]
+ */
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import { optimizePresets } from './optimize-media.mjs'
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
+
+/** Read the light-mode custom properties from tokens.css. */
+function readTokens() {
+  const css = readFileSync(join(ROOT, 'apps', 'web', 'app', 'tokens.css'), 'utf8')
+  const want = ['--washi', '--sumi-900', '--indigo-900', '--indigo-800', '--vermilion']
+  const tokens = {}
+  for (const name of want) {
+    const match = css.match(new RegExp(`${name}:\\s*(#[0-9a-fA-F]{3,8})`))
+    if (!match) throw new Error(`Token ${name} not found in tokens.css`)
+    tokens[name] = match[1]
+  }
+  return tokens
+}
+
+const TOKENS = readTokens()
+const TOKEN = {
+  washi: TOKENS['--washi'],
+  sumi: TOKENS['--sumi-900'],
+  indigo900: TOKENS['--indigo-900'],
+  indigo800: TOKENS['--indigo-800'],
+  vermilion: TOKENS['--vermilion'],
+}
+
+const W = 2520
+const H = 1080
+
+/** Deterministic PRNG (mulberry32) so a slug + seed always draws the same cover. */
+function prng(seed) {
+  let a = seed >>> 0
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0
+    let t = a
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+function hash(text) {
+  let h = 2166136261
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i)
+    h = Math.imul(h, 16777619)
+  }
+  return h >>> 0
+}
+
+/**
+ * The subject lives in the central 16:10 window (1728 x 1080) so the 16:10
+ * card crop and the 21:9 article crop show the same thing. The seal sits at
+ * the right edge of that window, not the right edge of the 21:9 canvas.
+ */
+const SAFE_W = 1728
+const SAFE_X0 = (W - SAFE_W) / 2
+
+/**
+ * Per-post compositions.
+ *
+ * Every cover used to draw the same picture: seven blots, five rings, the
+ * seal at the right edge. Only the blot positions moved with the slug, so
+ * four posts looked like one image with slight drift. A theme changes the
+ * actual composition, not just the jitter: how many blots, how tight the
+ * rings, whether the ink is a streak or a scatter, and where the seal sits.
+ *
+ * Unknown slugs pick a theme from hash(slug), so a new post never inherits
+ * the previous one's look.
+ */
+const THEMES = {
+  'ink-ring-to-seal': {
+    blots: 4,
+    rings: 7,
+    spreadX: 0.24,
+    spreadY: 0.26,
+    radius: [0.2, 0.34],
+    squish: [0.85, 1.05],
+    seal: 'top-right',
+  },
+  'payload-on-workers': {
+    blots: 9,
+    rings: 2,
+    spreadX: 0.34,
+    spreadY: 0.38,
+    radius: [0.1, 0.18],
+    squish: [0.95, 1.1],
+    seal: 'bottom-right',
+  },
+  'ink-scene-threejs': {
+    blots: 14,
+    rings: 4,
+    spreadX: 0.4,
+    spreadY: 0.34,
+    radius: [0.05, 0.13],
+    squish: [0.6, 0.95],
+    seal: 'center-right',
+  },
+  'scroll-driven-motion': {
+    blots: 5,
+    rings: 3,
+    spreadX: 0.42,
+    spreadY: 0.14,
+    radius: [0.14, 0.26],
+    squish: [0.35, 0.55],
+    seal: 'bottom-left',
+  },
+}
+
+const THEME_NAMES = Object.keys(THEMES)
+
+function themeFor(slug) {
+  if (THEMES[slug]) return { name: slug, ...THEMES[slug] }
+  const name = THEME_NAMES[hash(slug) % THEME_NAMES.length]
+  return { name, ...THEMES[name] }
+}
+
+/** Seal position inside the 16:10 safe window, anchored by corner. */
+function sealOrigin(anchor, sealSize) {
+  const inset = 210
+  const midY = H / 2 - sealSize / 2
+  switch (anchor) {
+    case 'top-right':
+      return { x: SAFE_X0 + SAFE_W - sealSize - inset, y: H * 0.22 }
+    case 'bottom-right':
+      return { x: SAFE_X0 + SAFE_W - sealSize - inset, y: H * 0.78 - sealSize }
+    case 'bottom-left':
+      return { x: SAFE_X0 + inset, y: H * 0.78 - sealSize }
+    case 'center-right':
+    default:
+      return { x: SAFE_X0 + SAFE_W - sealSize - inset, y: midY }
+  }
+}
+
+function inkBlobs(rand, theme) {
+  const blobs = []
+  for (let i = 0; i < theme.blots; i++) {
+    const cx = SAFE_X0 + SAFE_W * (0.5 - theme.spreadX / 2 + rand() * theme.spreadX)
+    const cy = H * (0.5 - theme.spreadY / 2 + rand() * theme.spreadY)
+    const r =
+      H * (theme.radius[0] + rand() * (theme.radius[1] - theme.radius[0]))
+    const o = 0.16 + rand() * 0.2
+    const squish =
+      theme.squish[0] + rand() * (theme.squish[1] - theme.squish[0])
+    blobs.push({ cx, cy, r, o, squish })
+  }
+  return blobs
+}
+
+export function coverSvg({ slug, seed = 0, theme: themeOverride }) {
+  const rand = prng(hash(slug) ^ (seed * 2654435761))
+  const theme = themeOverride
+    ? { name: themeOverride, ...(THEMES[themeOverride] ?? themeFor(slug)) }
+    : themeFor(slug)
+  const blobs = inkBlobs(rand, theme)
+
+  const sealSize = 300
+  const { x: sealX, y: sealY } = sealOrigin(theme.seal, sealSize)
+
+  const blobEls = blobs
+    .map(
+      (b) => `
+    <ellipse cx="${b.cx.toFixed(1)}" cy="${b.cy.toFixed(1)}"
+      rx="${b.r.toFixed(1)}" ry="${(b.r * b.squish).toFixed(1)}"
+      fill="url(#ink)" opacity="${b.o.toFixed(2)}" filter="url(#ragged)"/>`,
+    )
+    .join('')
+
+  // Thin concentric rings echo the hero: distance-field rings around the
+  // densest blob before the wash swallows them. The theme decides how many,
+  // so a ring-led post reads differently from a scatter-led one.
+  const ringCentre = blobs[0]
+  const rings = Array.from({ length: theme.rings }, (_, i) => i)
+    .map((i) => {
+      const r = ringCentre.r * (0.5 + i * 0.16)
+      return `<circle cx="${ringCentre.cx.toFixed(1)}" cy="${ringCentre.cy.toFixed(1)}" r="${r.toFixed(1)}"
+        fill="none" stroke="${TOKEN.indigo800}" stroke-width="${i === 0 ? 2.5 : 1.4}"
+        opacity="${(0.28 - i * 0.045).toFixed(3)}" filter="url(#ragged)"/>`
+    })
+    .join('')
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <defs>
+    <radialGradient id="ink" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="${TOKEN.sumi}" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="${TOKEN.indigo900}" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="${TOKEN.indigo800}" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="wash" cx="38%" cy="46%" r="62%">
+      <stop offset="0%" stop-color="${TOKEN.indigo900}" stop-opacity="0.5"/>
+      <stop offset="70%" stop-color="${TOKEN.washi}" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="ragged" x="-30%" y="-30%" width="160%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="4" seed="${seed + 3}" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="70" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="${seed + 11}"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.06"/></feComponentTransfer>
+    </filter>
+    <filter id="sealEdge" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="3" seed="${seed + 5}" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+
+  <rect width="${W}" height="${H}" fill="${TOKEN.washi}"/>
+  <rect width="${W}" height="${H}" fill="url(#wash)"/>
+
+  <g>${blobEls}
+  </g>
+  <g>${rings}
+  </g>
+
+  <g transform="translate(${sealX} ${sealY}) rotate(-3 ${sealSize / 2} ${sealSize / 2})" filter="url(#sealEdge)">
+    <rect width="${sealSize}" height="${sealSize}" fill="${TOKEN.vermilion}" opacity="0.94"/>
+    <rect x="14" y="14" width="${sealSize - 28}" height="${sealSize - 28}" fill="none"
+      stroke="${TOKEN.washi}" stroke-width="6" opacity="0.85"/>
+    <text x="${sealSize / 2}" y="${sealSize / 2 + 46}" text-anchor="middle"
+      font-family="Georgia, 'Times New Roman', serif" font-size="150" font-weight="700"
+      fill="${TOKEN.washi}" letter-spacing="2">AF</text>
+  </g>
+
+  <rect width="${W}" height="${H}" filter="url(#grain)" opacity="0.5"/>
+</svg>`
+}
+
+// CLI
+const args = process.argv.slice(2)
+const slugFlag = args.indexOf('--slug')
+const seedFlag = args.indexOf('--seed')
+const slug = slugFlag >= 0 ? args[slugFlag + 1] : 'untitled'
+const seed = seedFlag >= 0 ? Number(args[seedFlag + 1]) : 0
+const themeFlag = args.indexOf('--theme')
+const theme = themeFlag >= 0 ? args[themeFlag + 1] : undefined
+
+const svg = Buffer.from(coverSvg({ slug, seed, theme }))
+const results = await optimizePresets(svg, slug)
+for (const [name, r] of Object.entries(results)) {
+  console.log(`${name}: ${r.width}x${r.height} ${(r.bytes / 1024).toFixed(1)} KB (q${r.quality}) -> ${r.file}`)
+}

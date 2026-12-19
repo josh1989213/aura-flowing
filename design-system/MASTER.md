@@ -327,32 +327,29 @@ SplitText.create('.headline', {
 **(b) 朱印 — AF 印記**
 
 你的品牌印記，同時是 logo。內容為 **AF**（Aura Flowing 首字母），
-採 **縱向堆疊**（A 在上、F 在下），符合真實二字方印的排法，
-且呼應全站縦書き的字向系統。
+以 serif 字體排成一行，呼應封面圖上的朱印。
 
-```css
-.seal {
-  width: 44px; height: 44px;
-  background: var(--vermilion);
-  color: var(--sumi-900);
-  display: flex;
-  flex-direction: column;      /* 縱排：A 上、F 下 */
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-  gap: 1px;
-  transform: rotate(-3deg);      /* 真實印章不會是正的 */
-  font-family: var(--font-mono);
-  font-weight: 600;
-  font-size: 0.8125rem;          /* 13px */
-  letter-spacing: 0.02em;
-}
+實作為 inline SVG（`apps/web/components/ui/Seal.tsx`）：朱色方塊、
+和紙白的內縮刻邊與 serif AF，邊緣以 `feTurbulence` + `feDisplacementMap`
+位移出毛邊，模擬手工蓋印而非印刷：
+
+```tsx
+<svg viewBox="0 0 100 100" style={{ transform: 'rotate(-3deg)' }}>
+  <filter id="sealEdge">                       {/* 毛邊，每實例唯一 id */}
+    <feTurbulence baseFrequency="0.08" numOctaves="3" seed="7" />
+    <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.4" />
+  </filter>
+  <rect width="100" height="100" fill="var(--vermilion)" opacity="0.94" />
+  <rect x="6" y="6" width="88" height="88" stroke="var(--washi)" stroke-width="2.5" />
+  <text x="50" y="62" font-family="Georgia, 'Times New Roman', serif" font-size="40">AF</text>
+</svg>
 ```
 
-- 內縮刻邊：外層加 `padding: 4px` + `border: 1px solid var(--sumi-900)` 的內框，
-  模擬篆刻的邊界感（用 `outline` 或偽元素實作，避免影響版面尺寸）
-- 對比：`#0A0A0A` on `#FF3D00` = **5.58**（AA，達文字標準）
+- 顏色：朱底 `--vermilion`，字與內框 `--washi`（和紙白），全站一致
+- 對比：`#F5F2EC` on `#FF3D00` 約 **2.8**。44px 的 logo 屬於圖形標記，
+  以 `role="img"` + `aria-label` 提供名稱；正文不使用此配色組合
 - 尺寸：導覽列與 About 頁 44px；文章文末簽名與首頁 CTA 52px
+- 毛邊濾鏡的 id 必須每實例唯一（`useId`），一頁可能同時有多個朱印
 
 用在：導覽列 logo、文章文末簽名、About 頁、首頁 CTA（墨團聚合成章，可點擊開 WhatsApp）。**全站只這四處。**
 

@@ -7,6 +7,9 @@ excerpt: One distance field, three acts - rings, a wandering ink blot, a stamped
 zhExcerpt: 同一個距離場，三段演出：圓環、飄移的墨、蓋下的朱印。
 category: notes
 tags: [three.js, shaders, motion]
+cover: ink-ring-to-seal-cover.webp
+ogImage: ink-ring-to-seal-og.webp
+coverAlt: Dense concentric indigo ink rings on washi paper, a vermilion AF seal at the upper right.
 publishedAt: 2026-12-20T10:00:00.000Z
 status: published
 ---

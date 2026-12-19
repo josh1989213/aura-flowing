@@ -1,0 +1,65 @@
+---
+description: 部落格文章撰寫規範 — content/posts/*.md 的 frontmatter 必填欄位、雙語格式、coverAlt 替代文字（SEO）。寫文章、改文章、補 alt 時必讀。
+alwaysApply: false
+globs:
+  - "content/posts/*.md"
+---
+
+# 部落格文章撰寫
+
+> 觸發：新增或修改 `content/posts/*.md`、補封面替代文字。
+
+## 一、檔案格式
+
+`content/posts/<slug>.md`，YAML frontmatter + Markdown 正文。
+英文在前，`<!--:zh-TW-->` 之後是中文。
+
+## 二、frontmatter 必填欄位
+
+| 欄位 | 說明 |
+|---|---|
+| `title` / `zhTitle` | 英中標題 |
+| `slug` / `zhSlug` | 英中路由片段（中文 slug 可用中文） |
+| `excerpt` / `zhExcerpt` | 摘要，列表與 SEO description 用 |
+| `category` | `notes` / `process` / `field` 等既有分類 |
+| `tags` | 陣列，至少一個 |
+| `cover` | 封面檔名 `<slug>-cover.webp` |
+| `ogImage` | OpenGraph 檔名 `<slug>-og.webp` |
+| `coverAlt` | 封面替代文字，見下節 |
+| `publishedAt` | ISO 8601 UTC |
+| `status` | `published` / `draft` |
+
+`cover` 與 `ogImage` 指向 `content/media/` 底下的產出檔，
+由 `.cursor/rules/048-blog-media.mdc` 的流程生成。
+
+## 三、coverAlt 撰寫規範
+
+替代文字是給螢幕閱讀器與搜尋引擎看的**描述**，不是檔名。
+
+- 描述畫面：主體（墨、環、飛散墨點、墨帶）＋材質（和紙）＋品牌標記（vermilion AF seal）＋朱印位置
+- 每篇必須不同，且與該篇的構圖主題一致
+- 80–125 字元，單句，結尾句號
+- 不要以「image of」「picture of」「圖片」開頭
+- 不要放文章標題（標題已在 `title` / `h1`）
+
+範例：
+
+```
+coverAlt: Dense concentric indigo ink rings on washi paper, a vermilion AF seal at the upper right.
+```
+
+## 四、圖片與 alt 成對更新
+
+換了 `cover` / `ogImage` 就必須同步 `coverAlt`。
+只換圖不改 alt = 螢幕閱讀器讀到錯誤描述，SEO 也拿到過期文字。
+
+## 五、發佈
+
+寫完不等於完成。同步到正式站的流程見
+`.cursor/rules/046-content-publishing.mdc`。
+
+## 參照
+
+- `.cursor/rules/048-blog-media.mdc` — 封面生成與最佳化
+- `.cursor/rules/046-content-publishing.mdc` — 發佈與正式站同步
+- `.cursor/skills/aura-blog-post/SKILL.md` — 端到端流程

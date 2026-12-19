@@ -108,6 +108,7 @@ aura-flowing/
 │  ├─ web/          # Next.js 主站 + Payload
 │  └─ demos/        # 展示專案原始碼（各自獨立 Vite app）
 ├─ scripts/         # check-contrast.mjs、check-visual-tokens.mjs、check-rules-index.mjs、dev-servers.ps1
+├─ content/         # posts/ 文章 Markdown、media/ 生成的封面圖、projects/
 ├─ logs/            # 開發伺服器日誌（web.log / worker.log），由 dev-servers.ps1 產生
 ├─ specs/           # 功能規格（SDD：spec → plan → tasks）
 ├─ runs/            # 工作期紀錄（decisions/ 決策、feedback/ 教訓、DEV/ 流水帳）
@@ -203,7 +204,7 @@ aura-flowing/
 | 階段 | 內容 | 產出 | 驗收關卡 |
 |---|---|---|---|
 | **P0** 規則與規格 | 建立 AGENTS.md 與 `.cursor/rules/` | 本次工作 | 規則與 `MASTER.md` 無矛盾 |
-| **P1** 專案初始化 | Next.js + Payload + OpenNext + wrangler | `apps/web` 可啟動 | 本機 `next dev` 能取得 D1 / R2 bindings |
+| **P1** 專案初始化 ✅ | Next.js + Payload + OpenNext + wrangler | `apps/web` 可啟動 | 本機 `next dev` 能取得 D1 / R2 bindings |
 | **P2** 設計系統落地 | token 檔、Tailwind theme、核心元件 | `tokens.css`、`ui/` 元件 | 抽樣比對與 `MASTER.md` 數值一致 |
 | **P3** 靜態版面 | 首頁、作品、部落格、About、Contact、404 / error | 各頁版面 | 375 / 768 / 1024 / 1440 四寬度驗證 |
 | **P4** 動效與展示專案 | Hero 墨場景、ScrollTrigger、5 個 demo（本站 + 建築 + 咖啡 + SaaS + 保養品） | `apps/demos/*`、動效模組 | reduced-motion 降級通過；每視窗 ≤ 2 個動畫 |
@@ -294,7 +295,7 @@ REFACTOR     重構程式碼
 | 埠號一致性 | `pnpm check:ports` | 埠號一致且已接線 |
 | 建置 | `pnpm build` | exit 0 |
 
-P1 套件管理初始化前，用 `node scripts/check-all.mjs` 一次跑完。
+pnpm workspace 已初始化，用 `pnpm check` 一次跑完。
 
 ### 7.5 commit message 必須附驗證輸出
 
@@ -316,7 +317,7 @@ Verification:
 - check:pages: OK (16 routes, 8 specs, 7 collections)
 - check:mcp: OK (0 violations)
 
-Refs: specs/001-seal-component/spec.md
+Refs: specs/00N-<slug>/spec.md
 ```
 
 ### 7.6 改檔前檢查
@@ -364,6 +365,8 @@ Refs: specs/001-seal-component/spec.md
 | `.cursor/rules/044-mcp-pattern.mdc` | alwaysApply | MCP 工具呼叫方式（pre-listed 直呼 vs CallMcpTool 包裝） |
 | `.cursor/rules/045-local-dev.mdc` | wrangler.jsonc、package.json、dev-servers 腳本 | 本機埠號、remote bindings、認證過期、禁止事項 |
 | `.cursor/rules/046-content-publishing.mdc` | `content/posts/*.md`、seed / sync 腳本 | 文章寫好必須同步到正式站並驗證 |
+| `.cursor/rules/047-blog-authoring.mdc` | `content/posts/*.md` | frontmatter 必填欄位、雙語格式、coverAlt 撰寫規範 |
+| `.cursor/rules/048-blog-media.mdc` | `make-cover.mjs`、`optimize-media.mjs`、`content/media/*` | 封面三種 preset 尺寸與上限、主題表、重生成指令 |
 
 **Skills（依 description 由 Agent 判斷，載入時會給出具體步驟）**
 
@@ -373,6 +376,7 @@ Refs: specs/001-seal-component/spec.md
 | `.cursor/skills/aura-spec-workflow/SKILL.md` | L3 Heavy 與 L3 Escape Hatch | spec / plan / tasks 三階段撰寫步驟與判準 |
 | `.cursor/skills/aura-self-improvement/SKILL.md` | session 結束前、同一錯誤第二次出現 | 教訓落地流程、rules 同步、索引更新 |
 | `.cursor/skills/aura-dev-servers/SKILL.md` | 開啟、重啟、排查開發伺服器 | 埠號清點、surgical kill、健康檢查、常見錯誤排查 |
+| `.cursor/skills/aura-blog-post/SKILL.md` | 寫文章、改封面、補 alt | 端到端部落格流程：草稿 → 封面 → alt → seed → 部署 → 正式站驗證 |
 
 **規格體系**
 
@@ -383,6 +387,8 @@ Refs: specs/001-seal-component/spec.md
 | `specs/001-site-inventory/` | 頁面清單與 Payload 內容模型的規格（本批文件的來源） |
 | `specs/002-demo-repertoire/` | 五個品牌敘事 demo、影片卡片、`?industry=` 篩選（L3 Escape Hatch） |
 | `specs/007-app-skeleton/` | 應用骨架（P1）：Next + Payload + D1/R2 + smoke 頁 |
+| `specs/008-design-system-landing/` | 設計系統落地：token、Tailwind theme、核心元件與首頁版面 |
+| `specs/009-motion-system/` | 動效系統：Hero 墨場景、ScrollTrigger、reduced-motion 降級 |
 
 **工作期紀錄**
 
@@ -434,7 +440,7 @@ SAOME-REBUILD 為此發生過兩次生產事故。
 .\scripts\dev-servers.cmd -HealthOnly
 ```
 
-`apps/web` 尚未建立（P1 未完成）時腳本會明確報錯並以 exit 66 結束，不會留下半死程序。
+腳本在 `apps/web` 不存在時會明確報錯並以 exit 66 結束，不會留下半死程序。
 
 **遠端綁定**：預設 `wrangler dev` 是本機模擬，D1 / R2 內容為空。
 要拿帳號上的真實資源需開 `experimental_remote: true`（Wrangler）
@@ -473,7 +479,7 @@ SAOME-REBUILD 為此發生過兩次生產事故。
 | `node scripts/check-mcp-calls.mjs` | `CallMcpTool` 是否包住 pre-listed server | MCP 呼叫會出現 descriptor not found |
 | `node scripts/check-dev-ports.mjs` | 埠號在事實來源與各消費檔案間一致，且開機腳本確實把埠號傳給程序 | 埠號漂移，或宣告了卻沒接線 |
 
-P1 套件管理初始化後，`pnpm check`（一次跑完）、`pnpm check:contrast`、
+pnpm workspace 已初始化，`pnpm check`（一次跑完）、`pnpm check:contrast`、
 `pnpm check:tokens`、`pnpm check:rules`、`pnpm check:pages`、
 `pnpm check:mcp`、`pnpm check:ports` 為等價指令。
 

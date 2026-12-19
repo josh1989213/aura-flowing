@@ -40,6 +40,8 @@ export type PostEntry = {
   category: string
   tags: string[]
   cover?: string
+  coverAlt?: string
+  ogImage?: string
   status: 'published' | 'draft'
   body: Pair
 }
@@ -106,6 +108,8 @@ export function loadPosts(root: string): PostEntry[] {
       category: asString(data.category) ?? 'notes',
       tags: asList(data.tags),
       cover: asString(data.cover),
+      coverAlt: asString(data.coverAlt),
+      ogImage: asString(data.ogImage),
       status: status(data),
       body,
     }

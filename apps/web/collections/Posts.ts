@@ -48,6 +48,14 @@ export const Posts: CollectionConfig = {
       required: true,
     },
     {
+      name: 'ogImage',
+      type: 'upload',
+      relationTo: 'media',
+      admin: {
+        description: '社群分享圖（1200×630）。未填時 OpenGraph 退回使用封面。',
+      },
+    },
+    {
       name: 'content',
       type: 'richText',
       required: true,

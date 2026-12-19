@@ -103,6 +103,15 @@ export function createClient(base: string) {
     })
   }
 
+  /** Write the zh-TW translation of a global (globals update with POST). */
+  async function translateGlobal(slug: string, data: Json) {
+    await jsonApi(`/api/globals/${slug}?locale=zh-TW`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    })
+  }
+
   function slugify(title: string): string {
     return title
       .toLowerCase()
@@ -133,7 +142,7 @@ export function createClient(base: string) {
   }
 
   /** Upload a file from content/media, or an SVG placeholder when it is absent. */
-  async function media(filename: string | undefined, label: string): Promise<number> {
+  async function media(filename: string | undefined, label: string, alt?: string): Promise<number> {
     const name = filename ?? `${slugify(label)}.svg`
     const found = await jsonApi<{ docs: { id: number }[] }>(
       `/api/media?where[filename][equals]=${encodeURIComponent(name)}&limit=1&depth=0`,
@@ -152,7 +161,7 @@ export function createClient(base: string) {
       new Blob([new Uint8Array(bytes)], { type: MIME[ext] ?? 'image/svg+xml' }),
       name,
     )
-    form.append('_payload', JSON.stringify({ alt: `${label} cover` }))
+    form.append('_payload', JSON.stringify({ alt: alt ?? `${label} cover` }))
 
     const created = await jsonApi<{ doc: { id: number } }>('/api/media', {
       method: 'POST',
@@ -164,7 +173,10 @@ export function createClient(base: string) {
   async function syncPosts(): Promise<number> {
     const posts = loadPosts(ROOT)
     for (const post of posts) {
-      const cover = await media(post.cover, post.title)
+      const cover = await media(post.cover, post.title, post.coverAlt ?? post.title)
+      const ogImage = post.ogImage
+        ? await media(post.ogImage, post.title, `${post.title} (social card)`)
+        : undefined
       const tags = await Promise.all(post.tags.map(tagId))
       const category = await categoryId(post.category)
       const id = await upsert('posts', post.slug, {
@@ -172,6 +184,7 @@ export function createClient(base: string) {
         slug: post.slug,
         excerpt: post.excerpt,
         cover,
+        ...(ogImage ? { ogImage } : {}),
         content: markdownToLexical(post.body.en),
         category,
         tags,
@@ -234,7 +247,7 @@ export function createClient(base: string) {
     return { posts, projects }
   }
 
-  return { api, jsonApi, setToken, upsert, translate, media, syncContent }
+  return { api, jsonApi, setToken, upsert, translate, translateGlobal, media, syncContent }
 }
 
 export type PayloadClient = ReturnType<typeof createClient>

@@ -18,7 +18,11 @@
  * Idempotent: every document is looked up by slug first and updated instead
  * of duplicated, so re-running is safe.
  */
-import { createClient, type Json } from './sync-core.ts'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+import { asString, parseFrontmatter, type Frontmatter } from '../lib/frontmatter.ts'
+import { createClient, ROOT, type Json } from './sync-core.ts'
 
 const BASE = process.env.SEED_BASE_URL ?? 'http://localhost:5174'
 const EMAIL = process.env.SEED_ADMIN_EMAIL
@@ -66,6 +70,94 @@ function lexical(paragraphs: string[]) {
   }
 }
 
+/** Read one frontmatter value, or fail loudly when a required key is missing. */
+function required(data: Frontmatter, key: string): string {
+  const value = asString(data[key])
+  if (value === undefined || value === '') {
+    throw new Error(`content/settings.md is missing "${key}"`)
+  }
+  return value
+}
+
+/** A rich-text field: `||` separates paragraphs. */
+function paragraphs(value: string): ReturnType<typeof lexical> {
+  return lexical(
+    value
+      .split('||')
+      .map((part) => part.trim())
+      .filter(Boolean),
+  )
+}
+
+/**
+ * Settings global content from content/settings.md, in both locales.
+ *
+ * The repo is the source of truth for settings too, not just posts and
+ * projects: editing only in /admin means the next seed overwrites it, and
+ * editing only English means /zh-TW silently falls back (payload.config.ts
+ * sets localization.fallback = true).
+ *
+ * Array rows get a locale-specific id (`<id>-zh` for zh-TW): the row id is a
+ * single primary key shared by every locale, so reusing the English id in the
+ * zh-TW write fails with UNIQUE constraint failed on settings_skills.id.
+ */
+function loadSettings(): { en: Json; zh: Json } {
+  const { data } = parseFrontmatter(readFileSync(join(ROOT, 'content', 'settings.md'), 'utf8'))
+  const zhId = (id: string) => `${id}-zh`
+
+  const skillIds = ['1', '2', '3', '4', '5'].map((n) => ({
+    id: required(data, `skill${n}Id`),
+    name: required(data, `skill${n}Name`),
+    zhName: required(data, `zhSkill${n}Name`),
+    note: required(data, `skill${n}Note`),
+    zhNote: required(data, `zhSkill${n}Note`),
+    level: Number(required(data, `skill${n}Level`)),
+  }))
+
+  const stepIds = ['1', '2', '3', '4'].map((n) => ({
+    id: required(data, `processStep${n}Id`),
+    title: required(data, `processStep${n}Title`),
+    zhTitle: required(data, `zhProcessStep${n}Title`),
+    note: required(data, `processStep${n}Note`),
+    zhNote: required(data, `zhProcessStep${n}Note`),
+  }))
+
+  const en: Json = {
+    siteName: required(data, 'siteName'),
+    tagline: required(data, 'tagline'),
+    aboutIntro: paragraphs(required(data, 'aboutIntro')),
+    skills: skillIds.map(({ id, name, note, level }) => ({ id, name, note, level })),
+    processSteps: stepIds.map(({ id, title, note }) => ({ id, title, note })),
+    seoDefaults: {
+      title: required(data, 'seoTitle'),
+      description: required(data, 'seoDescription'),
+    },
+  }
+
+  const zh: Json = {
+    siteName: required(data, 'zhSiteName'),
+    tagline: required(data, 'zhTagline'),
+    aboutIntro: paragraphs(required(data, 'zhAboutIntro')),
+    skills: skillIds.map(({ id, zhName, zhNote, level }) => ({
+      id: zhId(id),
+      name: zhName,
+      note: zhNote,
+      level,
+    })),
+    processSteps: stepIds.map(({ id, zhTitle, zhNote }) => ({
+      id: zhId(id),
+      title: zhTitle,
+      note: zhNote,
+    })),
+    seoDefaults: {
+      title: required(data, 'zhSeoTitle'),
+      description: required(data, 'zhSeoDescription'),
+    },
+  }
+
+  return { en, zh }
+}
+
 async function main() {
   await healthCheck()
   const client = createClient(BASE)
@@ -78,23 +170,7 @@ async function main() {
 
   const { posts, projects } = await client.syncContent()
 
-  // Stable ids: array rows are shared across locales, so a zh-TW write that
-  // omits them makes Payload mint new ones and collide on the primary key.
-  const skills = [
-    { id: 'skill-motion', name: 'GSAP / ScrollTrigger', note: 'Scroll narratives and interaction choreography', level: 92 },
-    { id: 'skill-webgl', name: 'three.js / WebGL', note: 'Ink-wash scenes, particles, instanced geometry', level: 80 },
-    { id: 'skill-frontend', name: 'React / Next.js', note: 'App Router, server components, Payload CMS', level: 90 },
-    { id: 'skill-typescript', name: 'TypeScript', note: 'End-to-end types from schema to UI', level: 88 },
-    { id: 'skill-performance', name: 'Performance', note: 'Core Web Vitals, profiling, adaptive rendering', level: 84 },
-  ]
-
-  const processSteps = [
-    { id: 'step-brief', title: 'Brief', note: 'What the site must achieve, who reads it, what "done" means.' },
-    { id: 'step-quote', title: 'Quote', note: 'Scope, timeline, fixed price or a range with assumptions listed.' },
-    { id: 'step-build', title: 'Build', note: 'Design system first, then pages in reviewable increments.' },
-    { id: 'step-handover', title: 'Handover', note: 'Deploy, CMS training, and maintenance terms.' },
-  ]
-
+  const settings = loadSettings()
   const contact: Json = {
     ...(CONTACT_EMAIL ? { email: CONTACT_EMAIL } : {}),
     ...(WHATSAPP ? { whatsappNumber: WHATSAPP } : {}),
@@ -103,28 +179,14 @@ async function main() {
   await client.jsonApi('/api/globals/settings', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      siteName: 'AURA FLOWING',
-      tagline: 'Ink, indigo, flow, space',
-      aboutIntro: lexical([
-        'I build interactive web experiences: motion engineering, real-time 3D and the frontend systems that hold them together.',
-        'Freelance, based in Taipei, working remotely with teams anywhere.',
-      ]),
-      skills,
-      processSteps,
-      ...contact,
-      seoDefaults: {
-        title: 'AURA FLOWING - interactive portfolio',
-        description: 'Interactive demo projects, motion engineering and real-time 3D.',
-      },
-    }),
+    body: JSON.stringify({ ...settings.en, ...contact }),
   })
+  await client.translateGlobal('settings', settings.zh)
 
-  console.log(`Synced ${projects} projects and ${posts} posts from content/, plus settings.`)
+  console.log(`Synced ${projects} projects and ${posts} posts from content/, plus settings (en + zh-TW).`)
   if (!CONTACT_EMAIL || !WHATSAPP) {
     console.log('Contact details untouched (set SEED_EMAIL / SEED_WHATSAPP to overwrite).')
   }
-  console.log('zh-TW settings are maintained in /admin (this script only seeds English).')
 }
 
 main().catch((error: Json | Error) => {

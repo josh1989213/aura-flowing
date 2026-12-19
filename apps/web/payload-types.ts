@@ -189,6 +189,10 @@ export interface Post {
   slug: string;
   excerpt: string;
   cover: number | Media;
+  /**
+   * 社群分享圖（1200×630）。未填時 OpenGraph 退回使用封面。
+   */
+  ogImage?: (number | null) | Media;
   content: {
     root: {
       type: string;
@@ -455,6 +459,7 @@ export interface PostsSelect<T extends boolean = true> {
   slug?: T;
   excerpt?: T;
   cover?: T;
+  ogImage?: T;
   content?: T;
   category?: T;
   tags?: T;

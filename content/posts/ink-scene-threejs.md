@@ -7,6 +7,9 @@ excerpt: Particles, additive blending and an adaptive pixel ratio for mobile.
 zhExcerpt: 粒子、加色混合，以及行動端的自適應像素比。
 category: notes
 tags: [three.js, performance]
+cover: ink-scene-threejs-cover.webp
+ogImage: ink-scene-threejs-og.webp
+coverAlt: A wide scatter of small indigo ink droplets on washi paper, a vermilion AF seal at the center right.
 publishedAt: 2026-12-17T10:00:00.000Z
 status: published
 ---

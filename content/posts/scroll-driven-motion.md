@@ -7,6 +7,9 @@ excerpt: Why ScrollTrigger beats scroll listeners, and how to keep the animation
 zhExcerpt: 為什麼 ScrollTrigger 勝過 scroll 事件監聽，以及如何控制動效預算。
 category: notes
 tags: [gsap, performance]
+cover: scroll-driven-motion-cover.webp
+ogImage: scroll-driven-motion-og.webp
+coverAlt: Long horizontal indigo ink streaks on washi paper, a vermilion AF seal at the lower left.
 publishedAt: 2026-12-18T10:00:00.000Z
 status: published
 ---

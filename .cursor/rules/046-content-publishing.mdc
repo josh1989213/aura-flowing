@@ -59,7 +59,18 @@ globs:
    `https://aura-flowing.com/zh-TW/blog/<zhSlug>`，確認 200、
    title 正確、程式碼區塊數量與文章一致。
 
-## 三、限制
+## 三、Settings 也是內容
+
+Hero 標語、合作流程、about 簡介、技能、SEO 預設值都存在 `settings` global，
+來源是 `content/settings.md`（英文欄位 + `zh` 前綴的中文欄位）。
+`payload.config.ts` 開了 `localization.fallback`，只寫英文時 `/zh-TW`
+會**安靜地顯示英文**，看起來像「中文不見了」。
+
+改 `content/settings.md` 後一樣要 seed，而且 seed 會同時寫 en 與 zh-TW。
+localized 陣列列（skills、processSteps）的 id 在 zh-TW 會加 `-zh` 後綴：
+列 id 是所有語系共用的一個主鍵，重用會撞 `UNIQUE constraint`。
+
+## 四、限制
 
 | ❌ 禁止 | ✅ 改成 |
 |---|---|
@@ -77,6 +88,9 @@ globs:
 
 ## 參照
 
+- `.cursor/rules/047-blog-authoring.mdc` — frontmatter 與 coverAlt 規範
+- `.cursor/rules/048-blog-media.mdc` — 封面生成與最佳化
+- `.cursor/skills/aura-blog-post/SKILL.md` — 端到端流程
 - `.cursor/rules/045-local-dev.mdc` — 本機埠號與帳號
 - `.cursor/rules/020-cloudflare-platform.mdc` — 部署約束
 - `.cursor/rules/042-verification.mdc` — 完工前驗證

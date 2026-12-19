@@ -1,0 +1,75 @@
+---
+description: 部落格封面圖生成與最佳化 — make-cover.mjs 主題表、optimize-media.mjs 三種尺寸與大小上限、重生成指令。改封面、調 preset、換主題時必讀。
+alwaysApply: false
+globs:
+  - "apps/web/scripts/make-cover.mjs"
+  - "apps/web/scripts/optimize-media.mjs"
+  - "content/media/*"
+---
+
+# 部落格封面圖
+
+> 觸發：改 `make-cover.mjs` / `optimize-media.mjs`、重生成 `content/media/*`、
+> 調整封面尺寸或主題。
+
+## 一、產出
+
+每篇文章產出三個 WebP：
+
+| preset | 尺寸 | 比例 | 用途 | 大小上限 |
+|---|---|---|---|---|
+| `cover` | 2520x1080 | 21:9 | 文章頁大圖 | 300 KB |
+| `card` | 1600x1000 | 16:10 | 列表卡片 | 200 KB |
+| `og` | 1200x630 | ~1.91:1 | OpenGraph / Twitter | 150 KB |
+
+輸出到 `content/media/<slug>-<preset>.webp`。
+超過上限時品質依序降 80 → 70 → 60 → 50，仍超過就**報錯**，不靜默放行。
+
+## 二、生成指令
+
+```powershell
+cd apps/web
+node scripts/make-cover.mjs --slug <slug> [--seed N] [--theme <theme>]
+```
+
+單獨最佳化既有圖片：
+
+```powershell
+node scripts/optimize-media.mjs <input> --prefix <slug>
+```
+
+## 三、構圖主題
+
+`make-cover.mjs` 的 `THEMES` 表以 slug 為 key，決定墨團數量、
+同心環數量、散佈範圍、墨團大小與朱印位置。
+**不同文章必須有不同構圖**，否則四篇長得一模一樣。
+
+- 新增文章：預設由 `hash(slug)` 選主題，保證不撞圖
+- 想要特定構圖：在 `THEMES` 加一筆自己的 slug，或 CLI 帶 `--theme`
+- `--seed` 只做同主題內的再變化，不改變構圖
+
+| slug | 構圖 |
+|---|---|
+| `ink-ring-to-seal` | 密集同心環＋單一濃墨團，朱印右上 |
+| `payload-on-workers` | 多而小的深色墨塊，朱印右下 |
+| `ink-scene-threejs` | 大量小墨點飛散，朱印中央偏右 |
+| `scroll-driven-motion` | 橫向拉長的墨帶，朱印左下 |
+
+## 四、顏色
+
+`make-cover.mjs` 從 `apps/web/app/tokens.css` 讀取 token，
+**不要在腳本裡寫死 hex**。改色要改 token 檔。
+
+## 五、生成後必做
+
+1. 更新該篇 frontmatter 的 `coverAlt`，描述新構圖
+   （見 `.cursor/rules/047-blog-authoring.mdc`）
+2. 本機 seed 並目視卡片與文章頁
+3. 同步正式站（見 `.cursor/rules/046-content-publishing.mdc`）
+
+## 參照
+
+- `.cursor/rules/047-blog-authoring.mdc` — frontmatter 與 alt 規範
+- `.cursor/rules/046-content-publishing.mdc` — 正式站同步
+- `.cursor/skills/aura-blog-post/SKILL.md` — 端到端流程
+- `design-system/pages/blog.md` — 卡片尺寸

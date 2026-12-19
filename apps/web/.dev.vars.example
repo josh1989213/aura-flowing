@@ -1,1 +1,4 @@
 PAYLOAD_SECRET=replace-with-a-long-random-string
+# Public origin, baked in at build time. Without it, canonical/hreflang and
+# og:image are omitted (they must not point at localhost).
+NEXT_PUBLIC_SITE_URL=https://aura-flowing.com

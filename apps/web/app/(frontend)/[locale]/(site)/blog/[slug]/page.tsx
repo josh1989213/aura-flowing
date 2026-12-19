@@ -5,7 +5,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import type { Locale } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
 import { getAdjacentPosts, getPostBySlug, getSettings } from '@/lib/queries'
-import { alternates } from '@/lib/seo'
+import { alternates, siteUrl } from '@/lib/seo'
 import { populated } from '@/lib/payload'
 import { whatsappHref } from '@/lib/whatsapp'
 import type { Category, Media, Tag as TagDoc } from '@/payload-types'
@@ -29,11 +29,31 @@ export async function generateMetadata({
   const { locale, slug } = await params
   const post = await getPostBySlug(locale as Locale, decodeURIComponent(slug))
   if (!post) return {}
+  // og:image falls back to the cover: the cover is required, the social card
+  // is optional. Crawlers need an absolute URL, so a relative media path is
+  // only emitted when the site host is known; otherwise the tag is omitted
+  // rather than pointing at localhost.
+  const og = populated<Media>(post.ogImage) ?? populated<Media>(post.cover)
+  const base = siteUrl()
+  const ogUrl = og?.url
+    ? /^https?:\/\//.test(og.url)
+      ? og.url
+      : base
+        ? new URL(og.url, base).toString()
+        : undefined
+    : undefined
   return {
     title: post.title,
     description: post.excerpt,
     alternates: alternates(locale as Locale, `/blog/${post.slug}`),
-    openGraph: { title: post.title, description: post.excerpt, type: 'article' },
+    openGraph: {
+      title: post.title,
+      description: post.excerpt,
+      type: 'article',
+      ...(ogUrl
+        ? { images: [{ url: ogUrl, width: 1200, height: 630, alt: og?.alt ?? post.title }] }
+        : {}),
+    },
   }
 }
 
