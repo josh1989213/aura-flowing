@@ -63,6 +63,29 @@ describe('RichText', () => {
     const quote = container.querySelector('blockquote')
     expect(quote?.className).toContain('border-vermilion')
   })
+
+  it('renders code blocks as pre > code, keeping lines and indentation', () => {
+    const codeDoc = {
+      root: {
+        type: 'root',
+        children: [
+          {
+            type: 'code',
+            language: 'glsl',
+            children: [{ type: 'text', text: 'float r = 0.2;\n  return r;' }],
+          },
+        ],
+      },
+    }
+    const { container } = render(<RichText data={codeDoc as never} />)
+    const pre = container.querySelector('pre')
+    expect(pre).not.toBeNull()
+    expect(pre?.className).toContain('bg-sumi-900')
+    expect(pre?.className).toContain('overflow-x-auto')
+    const code = pre?.querySelector('code')
+    expect(code?.className).toContain('whitespace-pre')
+    expect(code?.textContent).toBe('float r = 0.2;\n  return r;')
+  })
 })
 
 describe('lexicalToPlainText', () => {

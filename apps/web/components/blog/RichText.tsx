@@ -114,6 +114,18 @@ function renderNode(node: LexicalNode, key: number): ReactNode {
     }
     case 'horizontalrule':
       return <hr key={key} className="my-8 border-border-on-light" />
+    case 'code':
+      // Fenced code block from the markdown pipeline (lexical-from-markdown
+      // emits type 'code' with a `language`). Dark surface on the light
+      // article page, horizontal scroll, never wrap (blog.md).
+      return (
+        <pre
+          key={key}
+          className="my-8 overflow-x-auto bg-sumi-900 p-6 font-mono text-[0.875rem] leading-relaxed text-ink-300"
+        >
+          <code className="whitespace-pre">{renderChildren(node.children)}</code>
+        </pre>
+      )
     default:
       // Unknown block: still render its children so text is never lost.
       return node.children ? <div key={key}>{renderChildren(node.children)}</div> : null

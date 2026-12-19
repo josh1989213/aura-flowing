@@ -363,6 +363,7 @@ Refs: specs/001-seal-component/spec.md
 | `.cursor/rules/043-uiux-gate.mdc` | `apps/web` 與 `apps/demos` 的 tsx / css / ts | 對比驗證與 token 合規 gate 的執行方式與違規型態 |
 | `.cursor/rules/044-mcp-pattern.mdc` | alwaysApply | MCP 工具呼叫方式（pre-listed 直呼 vs CallMcpTool 包裝） |
 | `.cursor/rules/045-local-dev.mdc` | wrangler.jsonc、package.json、dev-servers 腳本 | 本機埠號、remote bindings、認證過期、禁止事項 |
+| `.cursor/rules/046-content-publishing.mdc` | `content/posts/*.md`、seed / sync 腳本 | 文章寫好必須同步到正式站並驗證 |
 
 **Skills（依 description 由 Agent 判斷，載入時會給出具體步驟）**
 

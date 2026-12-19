@@ -1,0 +1,83 @@
+---
+description: 文章發佈流程 — 撰寫部落格文章（content/posts/*.md）後必須同步到正式站並驗證，不能只留在本機。寫文章、改文章、seed/sync 內容、發佈前必讀。
+alwaysApply: false
+globs:
+  - "content/posts/*.md"
+  - "apps/web/scripts/seed.ts"
+  - "apps/web/scripts/sync-content.ts"
+---
+
+# 文章發佈（MANDATORY）
+
+> 觸發：「寫文章」、「改文章」、`content/posts/` 下的檔案變動、
+> 跑 `pnpm --filter web seed` 或 `sync:content`。
+
+## 一、鐵律
+
+**文章寫好就是發佈出去，不是存到本機為止。**
+
+本機 D1 與正式站 D1 是兩個獨立的資料庫。只跑本機 seed，
+`aura-flowing.com` 上不會有任何變化。使用者說「寫文章」時，
+預設的最終狀態是**正式站看得到**，不是「本機編輯器裡有一份」。
+
+```
+寫 content/posts/<slug>.md
+ → 本機 seed 並打開頁面目視
+ → 部署（若程式有改動）
+ → 正式站 seed
+ → 驗證正式站頁面 200 且內容正確
+```
+
+## 二、步驟
+
+1. **寫文章**：`content/posts/<slug>.md`，frontmatter 參照既有文章，
+   英文在前、`<!--:zh-TW-->` 之後是中文。
+2. **本機驗證**：dev server（:5174）跑著的前提下：
+   ```powershell
+   $env:SEED_ADMIN_EMAIL='dev@aura.local'
+   $env:SEED_ADMIN_PASSWORD='dev-password-123'
+   pnpm --filter web seed
+   ```
+   然後打開 `/blog/<slug>` 與 `/zh-TW/blog/<zhSlug>` 目視。
+3. **有程式改動才部署**：
+   ```powershell
+   pnpm --filter web build:worker
+   $env:CLOUDFLARE_ACCOUNT_ID='cd7b540f1629801932098c2f55cc372c'
+   cd apps/web; npx wrangler deploy
+   ```
+   只改文章內容（`content/`）不需要重新部署。
+4. **正式站 seed**：
+   ```powershell
+   $env:SEED_BASE_URL='https://aura-flowing.com'
+   $env:SEED_ADMIN_EMAIL='josh1989213@aura-flowing.com'
+   $env:SEED_ADMIN_PASSWORD='<向使用者索取，不存檔>'
+   pnpm --filter web seed
+   ```
+   seed 依 slug 更新，重跑安全。未帶 `SEED_EMAIL` / `SEED_WHATSAPP`
+   時不會覆蓋正式站既有的聯絡資訊。
+5. **驗證正式站**：抓 `https://aura-flowing.com/blog/<slug>` 與
+   `https://aura-flowing.com/zh-TW/blog/<zhSlug>`，確認 200、
+   title 正確、程式碼區塊數量與文章一致。
+
+## 三、限制
+
+| ❌ 禁止 | ✅ 改成 |
+|---|---|
+| 只跑本機 seed 就說「文章完成」 | 跑正式站 seed 並驗證頁面 |
+| 把正式站密碼寫進檔案、commit 或 DEV log | 只用環境變數帶入，用完即忘 |
+| 未部署就期待正式站顯示新的程式行為 | 先 deploy，再發佈內容 |
+| 假設本機看到的就等於正式站看到的 | 兩邊 D1 不同，各驗一次 |
+
+## 四、憑證
+
+- 本機管理員：`dev@aura.local`（本機 D1 專用）
+- 正式站管理員：向使用者索取，**不得寫入任何檔案**
+- `CLOUDFLARE_ACCOUNT_ID` 必須是 `cd7b540f1629801932098c2f55cc372c`
+  （`aura-flowing`，不是 `SAOME`）
+
+## 參照
+
+- `.cursor/rules/045-local-dev.mdc` — 本機埠號與帳號
+- `.cursor/rules/020-cloudflare-platform.mdc` — 部署約束
+- `.cursor/rules/042-verification.mdc` — 完工前驗證
+- `apps/web/scripts/seed.ts`、`apps/web/scripts/sync-content.ts`
