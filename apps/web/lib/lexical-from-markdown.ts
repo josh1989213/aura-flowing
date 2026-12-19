@@ -1,0 +1,229 @@
+/**
+ * Markdown subset -> Lexical JSON (Payload's default editor format).
+ *
+ * Only the blocks our content actually uses are supported: paragraphs,
+ * h2/h3, blockquotes, bullet and numbered lists, fenced code blocks and
+ * horizontal rules. Inline formatting is intentionally not parsed: keep
+ * content plain and let the renderer (components/blog/RichText.tsx) style
+ * the blocks. Unknown syntax stays in the paragraph text rather than being
+ * dropped.
+ */
+
+export type LexicalTextFormat = {
+  bold?: boolean
+  italic?: boolean
+  code?: boolean
+  underline?: boolean
+  strikethrough?: boolean
+}
+
+type TextNode = {
+  type: 'text'
+  text: string
+  format: number
+  style: string
+  mode: 'normal'
+  detail: 0
+  version: 1
+}
+
+type BlockNode = {
+  type: string
+  version: 1
+  format: ''
+  indent: 0
+  direction: 'ltr'
+  children: TextNode[]
+  [key: string]: unknown
+}
+
+export type LexicalDoc = {
+  root: {
+    type: 'root'
+    format: ''
+    indent: 0
+    version: 1
+    direction: 'ltr'
+    children: BlockNode[]
+  }
+}
+
+const FORMAT_BOLD = 1
+const FORMAT_ITALIC = 2
+const FORMAT_STRIKETHROUGH = 4
+const FORMAT_UNDERLINE = 8
+const FORMAT_CODE = 16
+
+function formatValue(format: LexicalTextFormat): number {
+  let value = 0
+  if (format.bold) value |= FORMAT_BOLD
+  if (format.italic) value |= FORMAT_ITALIC
+  if (format.strikethrough) value |= FORMAT_STRIKETHROUGH
+  if (format.underline) value |= FORMAT_UNDERLINE
+  if (format.code) value |= FORMAT_CODE
+  return value
+}
+
+function text(value: string, format: LexicalTextFormat = {}): TextNode {
+  return {
+    type: 'text',
+    text: value,
+    format: formatValue(format),
+    style: '',
+    mode: 'normal',
+    detail: 0,
+    version: 1,
+  }
+}
+
+function block(type: string, children: TextNode[], extra: Record<string, unknown> = {}): BlockNode {
+  return { type, version: 1, format: '', indent: 0, direction: 'ltr', children, ...extra }
+}
+
+/**
+ * Parses inline markdown markers into a single text node per run.
+ * Supports `code`, **bold**, *italic* / _italic_ and ~~strike~~.
+ */
+function inline(source: string): TextNode[] {
+  const nodes: TextNode[] = []
+  const pattern = /(`[^`]+`|\*\*[^*]+\*\*|~~[^~]+~~|\*[^*]+\*|_[^_]+_)/g
+  let last = 0
+  for (const match of source.matchAll(pattern)) {
+    const index = match.index ?? 0
+    if (index > last) nodes.push(text(source.slice(last, index)))
+    const token = match[0]
+    if (token.startsWith('`')) nodes.push(text(token.slice(1, -1), { code: true }))
+    else if (token.startsWith('**')) nodes.push(text(token.slice(2, -2), { bold: true }))
+    else if (token.startsWith('~~')) nodes.push(text(token.slice(2, -2), { strikethrough: true }))
+    else nodes.push(text(token.slice(1, -1), { italic: true }))
+    last = index + token.length
+  }
+  if (last < source.length) nodes.push(text(source.slice(last)))
+  return nodes.length > 0 ? nodes : [text('')]
+}
+
+export function markdownToLexical(markdown: string): LexicalDoc {
+  const lines = markdown.replace(/\r\n/g, '\n').split('\n')
+  const children: BlockNode[] = []
+
+  let paragraph: string[] = []
+  let list: { type: 'bullet' | 'number'; items: string[] } | null = null
+  let code: { language: string; lines: string[] } | null = null
+
+  const flushParagraph = () => {
+    if (paragraph.length === 0) return
+    children.push(block('paragraph', inline(paragraph.join(' '))))
+    paragraph = []
+  }
+
+  const flushList = () => {
+    if (!list) return
+    children.push(
+      block(
+        'list',
+        [],
+        {
+          listType: list.type === 'number' ? 'number' : 'bullet',
+          tag: list.type === 'number' ? 'ol' : 'ul',
+          start: 1,
+          children: list.items.map((item) => block('listitem', inline(item), { value: 1 })),
+        },
+      ),
+    )
+    list = null
+  }
+
+  const flushCode = () => {
+    if (!code) return
+    children.push(
+      block('code', [text(code.lines.join('\n'))], {
+        language: code.language || 'plaintext',
+      }),
+    )
+    code = null
+  }
+
+  for (const line of lines) {
+    const fence = /^```(\w*)\s*$/.exec(line)
+    if (code) {
+      if (fence) flushCode()
+      else code.lines.push(line)
+      continue
+    }
+    if (fence) {
+      flushParagraph()
+      flushList()
+      code = { language: fence[1], lines: [] }
+      continue
+    }
+
+    if (line.trim() === '') {
+      flushParagraph()
+      flushList()
+      continue
+    }
+
+    if (/^---+$/.test(line.trim())) {
+      flushParagraph()
+      flushList()
+      children.push(block('horizontalrule', []))
+      continue
+    }
+
+    const heading = /^(#{2,3})\s+(.*)$/.exec(line)
+    if (heading) {
+      flushParagraph()
+      flushList()
+      const tag = heading[1].length === 2 ? 'h2' : 'h3'
+      children.push(block('heading', inline(heading[2]), { tag }))
+      continue
+    }
+
+    if (line.startsWith('> ')) {
+      flushParagraph()
+      flushList()
+      children.push(block('quote', inline(line.slice(2))))
+      continue
+    }
+
+    const bullet = /^[-*]\s+(.*)$/.exec(line)
+    if (bullet) {
+      flushParagraph()
+      if (!list || list.type !== 'bullet') {
+        flushList()
+        list = { type: 'bullet', items: [] }
+      }
+      list.items.push(bullet[1])
+      continue
+    }
+
+    const numbered = /^\d+\.\s+(.*)$/.exec(line)
+    if (numbered) {
+      flushParagraph()
+      if (!list || list.type !== 'number') {
+        flushList()
+        list = { type: 'number', items: [] }
+      }
+      list.items.push(numbered[1])
+      continue
+    }
+
+    flushList()
+    paragraph.push(line.trim())
+  }
+
+  flushCode()
+  flushParagraph()
+  flushList()
+
+  return {
+    root: {
+      type: 'root',
+      format: '',
+      indent: 0,
+      version: 1,
+      direction: 'ltr',
+      children,
+    },
+  }
+}

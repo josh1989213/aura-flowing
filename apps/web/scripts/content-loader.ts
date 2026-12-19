@@ -1,0 +1,144 @@
+/**
+ * Loads the repo-first content files (content/posts, content/projects).
+ *
+ * A file is markdown with a small frontmatter header (lib/frontmatter.ts).
+ * The body may contain a `<!--:zh-TW-->` line: everything after it is the
+ * Traditional Chinese body, everything before it is English.
+ */
+import { readdirSync, readFileSync, existsSync } from 'node:fs'
+import { join } from 'node:path'
+
+import {
+  asBoolean,
+  asList,
+  asString,
+  parseFrontmatter,
+  type Frontmatter,
+} from '../lib/frontmatter.ts'
+
+export const ZH_BODY_MARKER = '<!--:zh-TW-->'
+
+export function splitBody(body: string): { en: string; zh: string } {
+  const index = body.indexOf(ZH_BODY_MARKER)
+  if (index === -1) return { en: body.trim(), zh: '' }
+  return {
+    en: body.slice(0, index).trim(),
+    zh: body.slice(index + ZH_BODY_MARKER.length).trim(),
+  }
+}
+
+export type Pair = { en: string; zh: string }
+
+export type PostEntry = {
+  slug: string
+  zhSlug?: string
+  title: string
+  zhTitle?: string
+  excerpt: string
+  zhExcerpt?: string
+  publishedAt: string
+  category: string
+  tags: string[]
+  cover?: string
+  status: 'published' | 'draft'
+  body: Pair
+}
+
+export type ProjectEntry = {
+  slug: string
+  zhSlug?: string
+  title: string
+  zhTitle?: string
+  industry: string
+  order?: number
+  featured: boolean
+  demoSlug?: string
+  demoKind: 'embedded' | 'site'
+  summary: string
+  zhSummary?: string
+  designConcept: string
+  zhDesignConcept?: string
+  tags: string[]
+  tech: string[]
+  interactions: { action: string; result: string }[]
+  zhInteractions: { action: string; result: string }[]
+  cover?: string
+  status: 'published' | 'draft'
+  body: Pair
+}
+
+function mdFiles(dir: string): string[] {
+  if (!existsSync(dir)) return []
+  return readdirSync(dir)
+    .filter((file) => file.endsWith('.md'))
+    .sort()
+}
+
+function read(dir: string, file: string): { data: Frontmatter; body: Pair } {
+  const { data, body } = parseFrontmatter(readFileSync(join(dir, file), 'utf8'))
+  return { data, body: splitBody(body) }
+}
+
+function status(data: Frontmatter): 'published' | 'draft' {
+  return asString(data.status) === 'draft' ? 'draft' : 'published'
+}
+
+function pairs(value: string | string[] | undefined): { action: string; result: string }[] {
+  return asList(value).map((line) => {
+    const [action, ...rest] = line.split('=>')
+    return { action: action.trim(), result: rest.join('=>').trim() }
+  })
+}
+
+export function loadPosts(root: string): PostEntry[] {
+  const dir = join(root, 'content', 'posts')
+  return mdFiles(dir).map((file) => {
+    const { data, body } = read(dir, file)
+    const slug = asString(data.slug) ?? file.replace(/\.md$/, '')
+    return {
+      slug,
+      zhSlug: asString(data.zhSlug),
+      title: asString(data.title) ?? slug,
+      zhTitle: asString(data.zhTitle),
+      excerpt: asString(data.excerpt) ?? '',
+      zhExcerpt: asString(data.zhExcerpt),
+      publishedAt: asString(data.publishedAt) ?? new Date().toISOString(),
+      category: asString(data.category) ?? 'notes',
+      tags: asList(data.tags),
+      cover: asString(data.cover),
+      status: status(data),
+      body,
+    }
+  })
+}
+
+export function loadProjects(root: string): ProjectEntry[] {
+  const dir = join(root, 'content', 'projects')
+  return mdFiles(dir).map((file) => {
+    const { data, body } = read(dir, file)
+    const slug = asString(data.slug) ?? file.replace(/\.md$/, '')
+    const order = asString(data.order)
+    return {
+      slug,
+      zhSlug: asString(data.zhSlug),
+      title: asString(data.title) ?? slug,
+      zhTitle: asString(data.zhTitle),
+      industry: asString(data.industry) ?? 'portfolio',
+      order: order === undefined ? undefined : Number(order),
+      featured: asBoolean(data.featured),
+      demoSlug: asString(data.demoSlug),
+      demoKind: asString(data.demoKind) === 'site' ? 'site' : 'embedded',
+      summary: asString(data.summary) ?? '',
+      zhSummary: asString(data.zhSummary),
+      designConcept: asString(data.designConcept) ?? '',
+      zhDesignConcept: asString(data.zhDesignConcept),
+      tags: asList(data.tags),
+      tech: asList(data.tech),
+      interactions: pairs(data.interactions),
+      zhInteractions: pairs(data.zhInteractions),
+      cover: asString(data.cover),
+      status: status(data),
+      body,
+    }
+  })
+}

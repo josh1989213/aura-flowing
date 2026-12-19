@@ -127,3 +127,40 @@ seed 示範內容。動效留 P4。計畫見 `static-layout-p3`（`.cursor/plans
 - `pnpm build` → exit 0
 - 手動路由：無 cookie `/` → 英文；`NEXT_LOCALE=zh-TW` 的 `/` → 307 `/zh-TW`；
   `/works` 不受 cookie 影響；`/en/works` → 308 `/works`
+
+---
+
+## 正式站 admin 與示範內容上線 + repo-first 內容流程（L3 Heavy）
+
+正式站 D1 是空的，首頁的精選作品與最新文章因此消失。這次建立 admin、
+把示範內容同步上線，並把內容來源改成 repo 內的 Markdown。決策見
+`runs/decisions/2026-12-18-content-workflow.md`。
+
+**產出**
+
+- `payload.config.ts`：`auth.passwordHashIterations: 100_000`（Workers 上限）。
+- `content/posts/*.md`（3 篇）、`content/projects/*.md`（5 個）、`content/media/`：
+  內容來源，frontmatter + Markdown，`<!--:zh-TW-->` 之後是中文正文。
+- `lib/frontmatter.ts`、`lib/lexical-from-markdown.ts`：無外部 YAML 相依的
+  frontmatter 解析與 Markdown → Lexical 轉換（各有測試）。
+- `scripts/content-loader.ts`、`scripts/sync-core.ts`、`scripts/sync-content.ts`：
+  讀 `content/`、登入、以 slug upsert、上傳媒體；`pnpm --filter web sync:content`。
+- `scripts/seed.ts`：改寫成共用 `sync-core`，Settings 不再覆寫聯絡資訊，
+  zh-TW 陣列帶固定 id。
+
+**修正**
+
+- `first-register` 500：根因是 PBKDF2 迭代次數，改設定後 200。
+- 部署時 `.open-next` 是舊產物，設定沒進 bundle；刪除後重建才生效。
+
+## 驗證輸出（追加）
+
+- `tsc --noEmit` → exit 0
+- `pnpm --filter web test` → 14 files / 70 tests passed
+- 正式站 `first-register` → 200；`/api/users/login` → 200（Authentication Passed）
+- `sync:content` → 3 posts / 5 projects synced
+- 遠端 D1：users 1、posts 3、projects 5、media 8、tags 3、categories 1
+- 部署後首頁（en 與 zh-TW）出現 3 個精選作品與 3 篇文章；
+  `/`、`/zh-TW`、`/works`、`/zh-TW/works`、`/blog`、`/works/architecture-studio`、
+  `/blog/scroll-driven-motion` 皆 200
+

@@ -57,6 +57,12 @@ export default buildConfig({
   globals: [Settings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
+  // Workers cannot run the 600000 PBKDF2 iterations Payload defaults to
+  // (first-register fails with InvalidConfiguration). 100000 is the highest
+  // the runtime supports (decideLogs/01-deployment.md).
+  auth: {
+    passwordHashIterations: 100_000,
+  },
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
