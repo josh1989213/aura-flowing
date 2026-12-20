@@ -64,6 +64,26 @@ describe('RichText', () => {
     expect(quote?.className).toContain('border-vermilion')
   })
 
+  it('renders inline code on a light chip with ink text, not a dark block', () => {
+    const inlineDoc = {
+      root: {
+        type: 'root',
+        children: [
+          {
+            type: 'paragraph',
+            children: [{ type: 'text', text: 'dashoffset', format: 16 }],
+          },
+        ],
+      },
+    }
+    const { container } = render(<RichText data={inlineDoc as never} />)
+    const code = container.querySelector('p code')
+    expect(code).not.toBeNull()
+    expect(code?.className).toContain('bg-border-on-light')
+    expect(code?.className).toContain('text-sumi-text')
+    expect(code?.className).not.toContain('bg-sumi-800')
+  })
+
   it('renders code blocks as pre > code, keeping lines and indentation', () => {
     const codeDoc = {
       root: {

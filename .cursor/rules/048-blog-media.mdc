@@ -73,8 +73,15 @@ hash 只是忘記加時的保底，commit 前要發現並補上。
 | `payload-on-workers` | ink：多而小的深色墨塊，朱印右下 |
 | `ink-scene-threejs` | ink：大量小墨點飛散，朱印中央偏右 |
 | `scroll-driven-motion` | ink：橫向拉長的墨帶，朱印左下 |
-| `mobile-menu-motion` | ink：扁平橫墨帶層層堆疊（menu 像布幕），朱印右下 |
+| `mobile-menu-motion` | menu：墨質漢堡三橫線＋淡 X 殘影，朱印右下 |
 | `process-line-draw` | line：垂直脊線＋刻度＋01–04 節點，上淡下濃（畫到一半的線），朱印右下 |
+
+### 主體（motif）與墨團參數的差別
+
+theme 的 `blots` / `rings` 只調墨團，適合「文章談的是墨」的題目。
+當主體是**具體的東西**（選單圖示、流程線），調參數永遠畫不出來：
+要在 `make-cover.mjs` 加一個 motif 分支（目前 `ink`、`line`、`menu`），
+由 `coverSvg()` 多畫一組元素，theme 只宣告 `motif` 與少量背景參數。
 
 ## 四、顏色
 

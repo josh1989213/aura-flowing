@@ -28,9 +28,11 @@ body {
   overflow-wrap: anywhere;
 }
 
+/* 40em, not 40ch: `ch` is the width of the Latin "0", so 40ch fits only
+   ~20 CJK glyphs per line. 40em ≈ 40 CJK characters (MASTER.md 4.3). */
 :lang(zh-TW) p,
 :lang(ja) p {
-  max-width: 40ch;
+  max-width: 40em;
 }
 
 :lang(en) p {

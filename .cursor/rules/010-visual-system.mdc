@@ -168,7 +168,7 @@ globs:
 | 項目 | en | zh-TW / ja |
 |---|---|---|
 | 行高 | 1.6 | 1.85 |
-| 單行字數上限 | 65ch | 40ch |
+| 單行字數上限 | 65ch | 40 個漢字（`40em`；`40ch` 只約 20 字） |
 | 內文字級 | 16px | 16–17px |
 | 斷行 | `hyphens: auto` | `line-break: strict` + `overflow-wrap: anywhere` |
 | 日期 | `2026-12-05` | `2026.12.05` 或民國紀年 |
@@ -341,5 +341,5 @@ SplitText.create('.headline', {
 - [ ] 同一視窗動畫元素 ≤ 2 個
 - [ ] 每個動效已宣告為滲或流
 - [ ] reduced-motion 下滲不位移、流不隨捲動
-- [ ] 中文語系行高 1.85、行寬 ≤ 40ch、`line-break: strict`
+- [ ] 中文語系行高 1.85、行寬 ≤ 40 個漢字（`40em`，不是 `40ch`）、`line-break: strict`
 - [ ] SplitText 有 `autoSplit: true` 與 `prepareText`

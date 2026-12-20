@@ -232,7 +232,7 @@ Cloudflare CDN。台灣連 Google Fonts 延遲不穩，且自架可完全控制�
 | 項目 | en | zh-TW / ja |
 |---|---|---|
 | 行高 | 1.6 | 1.85 |
-| 單行字數上限 | 65ch | 40ch |
+| 單行字數上限 | 65ch | 40 個漢字（`max-width: 40em`；`ch` 以拉丁字母「0」計，40ch 只有約 20 字） |
 | 內文字級 | 16px | 16–17px（漢字視覺偏小） |
 | 斷行 | `hyphens: auto` | `word-break: normal; line-break: strict; overflow-wrap: anywhere` |
 | 標點 | — | 避頭尾：`text-spacing-trim` / 盡量避免行首標點 |

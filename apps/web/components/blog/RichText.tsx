@@ -34,7 +34,12 @@ const FORMAT_CODE = 16
 function renderText(node: LexicalNode, key: number): ReactNode {
   const format = typeof node.format === 'number' ? node.format : 0
   let el: ReactNode = node.text ?? ''
-  if (format & FORMAT_CODE) el = <code className="bg-sumi-800 px-1 py-0.5 font-mono text-[0.9em]">{el}</code>
+  if (format & FORMAT_CODE)
+    el = (
+      <code className="bg-border-on-light px-1 py-0.5 font-mono text-[0.9em] text-sumi-text">
+        {el}
+      </code>
+    )
   if (format & FORMAT_BOLD) el = <strong>{el}</strong>
   if (format & FORMAT_ITALIC) el = <em>{el}</em>
   if (format & FORMAT_UNDERLINE) el = <u>{el}</u>

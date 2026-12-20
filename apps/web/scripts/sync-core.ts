@@ -147,7 +147,6 @@ export function createClient(base: string) {
     const found = await jsonApi<{ docs: { id: number }[] }>(
       `/api/media?where[filename][equals]=${encodeURIComponent(name)}&limit=1&depth=0`,
     )
-    if (found.docs.length > 0) return found.docs[0].id
 
     const file = join(ROOT, 'content', 'media', name)
     const ext = extname(name).toLowerCase()
@@ -162,6 +161,15 @@ export function createClient(base: string) {
       name,
     )
     form.append('_payload', JSON.stringify({ alt: alt ?? `${label} cover` }))
+
+    // Re-upload existing media instead of skipping it: regenerating a cover
+    // changes both its bytes and its alt text, and a seed that silently keeps
+    // the old file makes the article look unchanged. PATCH replaces the file.
+    if (found.docs.length > 0) {
+      const id = found.docs[0].id
+      await jsonApi(`/api/media/${id}`, { method: 'PATCH', body: form })
+      return id
+    }
 
     const created = await jsonApi<{ doc: { id: number } }>('/api/media', {
       method: 'POST',
