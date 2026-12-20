@@ -32,7 +32,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
 /** Read the light-mode custom properties from tokens.css. */
 function readTokens() {
   const css = readFileSync(join(ROOT, 'apps', 'web', 'app', 'tokens.css'), 'utf8')
-  const want = ['--washi', '--sumi-900', '--indigo-900', '--indigo-800', '--vermilion']
+  const want = ['--washi', '--sumi-900', '--indigo-900', '--indigo-800', '--indigo-300', '--vermilion']
   const tokens = {}
   for (const name of want) {
     const match = css.match(new RegExp(`${name}:\\s*(#[0-9a-fA-F]{3,8})`))
@@ -48,6 +48,7 @@ const TOKEN = {
   sumi: TOKENS['--sumi-900'],
   indigo900: TOKENS['--indigo-900'],
   indigo800: TOKENS['--indigo-800'],
+  indigo300: TOKENS['--indigo-300'],
   vermilion: TOKENS['--vermilion'],
 }
 
@@ -166,6 +167,14 @@ const THEMES = {
     // How far down the spine has been drawn: the cover is the scroll state
     // mid-way, not a finished rule.
     progress: 0.6,
+    seal: 'bottom-right',
+  },
+  // The post is about the vermilion light that crosses an action button, so
+  // the cover is that moment frozen: a dark button frame, the two-layer
+  // vermilion band midway across it, and the seal in the corner.
+  'vermilion-sweep': {
+    motif: 'sweep',
+    band: 0.52,
     seal: 'bottom-right',
   },
 }
@@ -341,6 +350,50 @@ function menuLayers(theme, rand) {
   </g>`
 }
 
+/**
+ * The sweep motif: the action button caught mid-light.
+ *
+ * A dark panel with a hairline indigo frame stands in for the button, and the
+ * vermilion band crosses it: a narrow 20% core over a wide 10% halo, the same
+ * two layers the CSS uses. `theme.band` is where the core sits horizontally
+ * (0 = entering from the left, 1 = fully out to the right), so the frozen
+ * frame shows the light in motion rather than at rest.
+ */
+function sweepLayers(theme) {
+  const panelX = SAFE_X0 + SAFE_W * 0.14
+  const panelY = H * 0.3
+  const panelW = SAFE_W * 0.56
+  const panelH = H * 0.36
+  const band = theme.band ?? 0.5
+  const coreX = panelX + panelW * band
+  // Slight tilt so the band matches the 105deg light on the site.
+  const skew = 0.28
+
+  const bandPath = (width, opacity) => {
+    const half = width / 2
+    const top = panelY - H * 0.08
+    const bottom = panelY + panelH + H * 0.08
+    const offset = (bottom - top) * skew
+    return `<path d="M ${(coreX - half - offset).toFixed(1)} ${top.toFixed(1)}
+      L ${(coreX + half - offset).toFixed(1)} ${top.toFixed(1)}
+      L ${(coreX + half).toFixed(1)} ${bottom.toFixed(1)}
+      L ${(coreX - half).toFixed(1)} ${bottom.toFixed(1)} Z"
+      fill="${TOKEN.vermilion}" opacity="${opacity}"/>`
+  }
+
+  return `  <g>
+    <rect x="${panelX.toFixed(1)}" y="${panelY.toFixed(1)}" width="${panelW.toFixed(1)}" height="${panelH.toFixed(1)}"
+      fill="${TOKEN.sumi}" opacity="0.92"/>
+    <rect x="${panelX.toFixed(1)}" y="${panelY.toFixed(1)}" width="${panelW.toFixed(1)}" height="${panelH.toFixed(1)}"
+      fill="none" stroke="${TOKEN.indigo300}" stroke-width="3"/>
+    <text x="${(panelX + panelW * 0.08).toFixed(1)}" y="${(panelY + panelH * 0.62).toFixed(1)}"
+      font-family="Consolas, 'Courier New', monospace" font-size="52" letter-spacing="12"
+      fill="${TOKEN.washi}" opacity="0.85">ALL WORKS</text>
+    ${bandPath(panelW * 0.85, 0.1)}
+    ${bandPath(panelW * 0.32, 0.2)}
+  </g>`
+}
+
 export function coverSvg({ slug, seed = 0, theme: themeOverride }) {
   const rand = prng(hash(slug) ^ (seed * 2654435761))
   const theme = themeOverride
@@ -405,6 +458,14 @@ export function coverSvg({ slug, seed = 0, theme: themeOverride }) {
     ${sealEdgeDef}`
     subject = menuLayers(theme, rand)
     washOpacity = 0.35
+  } else if (motif === 'sweep') {
+    // No wash: the panel is the subject and needs a clean ground so the
+    // band's two opacities read as two distinct layers.
+    defs = `${washDef}
+    ${grainDef}
+    ${sealEdgeDef}`
+    subject = sweepLayers(theme)
+    washOpacity = 0
   } else {
     defs = `<radialGradient id="ink" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="${TOKEN.sumi}" stop-opacity="0.95"/>
