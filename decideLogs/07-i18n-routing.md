@@ -119,6 +119,15 @@ Payload 對 `slug` 欄位啟用 `localized: true`，因此：
 且部分社群平台對非 ASCII URL 的處理不一致。接受這個代價，
 因為繁中讀者看到中文網址的信任感與轉換率更高。
 
+**跨語系 slug miss 的行為（2026-12-20 補）**：語系切換只替換路徑前綴，
+因此 `/zh-TW/blog/<en slug>` 這種「前綴對、slug 不對」的 URL 會出現。
+`[slug]` 頁面先查當前語系，miss 時查另一語系；命中後用同一份文件的 id
+在**目標語系**重讀取得該語系 slug，導到目標語系的網址（不是導回找到資料的語系）。
+若目標語系的 slug 回退成網址上的同一個值（未翻譯的文章），直接顯示而不導向，
+避免同一 URL 無限導向；兩邊都沒有才 404。實作為 `apps/web/lib/queries.ts` 的
+`resolveLocalizedSlug()`，決策紀錄見
+`runs/decisions/2026-12-20-localized-slug-fallback.md`。
+
 ### 渲染策略
 
 雙語 × 頁面類型 = 六種組合，策略如下：

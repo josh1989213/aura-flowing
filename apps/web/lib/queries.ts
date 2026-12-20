@@ -1,6 +1,8 @@
 import type { Locale } from '@/i18n/routing'
 
+import { otherLocale, localeHref } from './i18n'
 import { getPayloadClient } from './payload'
+import type { Post, Project } from '@/payload-types'
 
 /**
  * Common reads, all through the Local API.
@@ -59,6 +61,63 @@ export async function getProjectBySlug(locale: Locale, slug: string) {
     where: { and: [PUBLISHED, { slug: { equals: slug } }] },
   })
   return result.docs[0] ?? null
+}
+
+/**
+ * Slug is a localized field (decideLogs/07): `/blog/ink-ring-to-seal` and
+ * `/zh-TW/blog/同心圓到朱印` are the same document with different slugs.
+ * A locale switch only swaps the prefix, so the URL may carry the other
+ * locale's slug. Look in the requested locale first, then the other one.
+ *
+ * A match in the other locale does NOT mean "render the other locale": the
+ * visitor asked for `locale`, and bouncing them back is what the first
+ * version did wrong. Re-read the same document in the requested locale
+ * (`findByID`) and redirect to its slug there. When that slug falls back to
+ * the one already in the URL (an untranslated post), render instead of
+ * redirecting, otherwise the redirect would loop on the same URL.
+ */
+export type SlugResolution<T> =
+  | { kind: 'render'; doc: T }
+  | { kind: 'redirect'; href: string }
+  | null
+
+export async function resolveLocalizedSlug(
+  collection: 'posts' | 'projects',
+  locale: Locale,
+  basePath: string,
+  slug: string,
+): Promise<SlugResolution<Post | Project>> {
+  const payload = await getPayloadClient()
+
+  const findIn = async (candidate: Locale) => {
+    const result = await payload.find({
+      collection,
+      locale: candidate,
+      depth: 2,
+      limit: 1,
+      where: { and: [PUBLISHED, { slug: { equals: slug } }] },
+    })
+    return result.docs[0]
+  }
+
+  const direct = await findIn(locale)
+  if (direct) return { kind: 'render', doc: direct }
+
+  const fallback = await findIn(otherLocale(locale))
+  if (!fallback) return null
+
+  const target = await payload.findByID({
+    collection,
+    id: fallback.id,
+    locale,
+    depth: 2,
+  })
+  if (target.slug === slug) return { kind: 'render', doc: target }
+
+  return {
+    kind: 'redirect',
+    href: localeHref(locale, `${basePath}/${encodeURIComponent(target.slug)}`),
+  }
 }
 
 /** The project that follows `order` in the list (wraps to the first). */

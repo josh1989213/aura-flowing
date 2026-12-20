@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { setRequestLocale } from 'next-intl/server'
 
 import type { Locale } from '@/i18n/routing'
-import { getProjectBySlug } from '@/lib/queries'
+import { resolveLocalizedSlug } from '@/lib/queries'
+import type { Project } from '@/payload-types'
 
 import { DemoShell } from '@/components/demo/DemoShell'
 
@@ -27,8 +28,15 @@ export default async function DemoPage({
   const { locale, slug } = await params
   setRequestLocale(locale as Locale)
 
-  const project = await getProjectBySlug(locale as Locale, decodeURIComponent(slug))
-  if (!project) notFound()
+  const resolved = await resolveLocalizedSlug(
+    'projects',
+    locale as Locale,
+    '/demo',
+    decodeURIComponent(slug),
+  )
+  if (!resolved) notFound()
+  if (resolved.kind === 'redirect') redirect(resolved.href)
+  const project = resolved.doc as Project
 
   const demoSlug = project.demoSlug?.trim()
   const demoUrl = demoSlug ? `/demos/${demoSlug}/` : ''

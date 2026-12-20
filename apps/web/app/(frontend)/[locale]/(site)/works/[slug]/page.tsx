@@ -1,14 +1,14 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 
 import type { Locale } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
-import { getNextProject, getProjectBySlug, getSettings } from '@/lib/queries'
+import { getNextProject, getProjectBySlug, getSettings, resolveLocalizedSlug } from '@/lib/queries'
 import { alternates } from '@/lib/seo'
 import { populated } from '@/lib/payload'
 import { whatsappHref } from '@/lib/whatsapp'
-import type { Media } from '@/payload-types'
+import type { Media, Project } from '@/payload-types'
 
 import { Button } from '@/components/ui/Button'
 import { Tag } from '@/components/ui/Tag'
@@ -44,8 +44,15 @@ export default async function ProjectPage({
   const { locale, slug } = await params
   setRequestLocale(locale as Locale)
 
-  const project = await getProjectBySlug(locale as Locale, decodeURIComponent(slug))
-  if (!project) notFound()
+  const resolved = await resolveLocalizedSlug(
+    'projects',
+    locale as Locale,
+    '/works',
+    decodeURIComponent(slug),
+  )
+  if (!resolved) notFound()
+  if (resolved.kind === 'redirect') redirect(resolved.href)
+  const project = resolved.doc as Project
 
   const [t, settings, next] = await Promise.all([
     getTranslations('works'),

@@ -1,14 +1,14 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 
 import type { Locale } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
-import { getAdjacentPosts, getPostBySlug, getSettings } from '@/lib/queries'
+import { getAdjacentPosts, getPostBySlug, getSettings, resolveLocalizedSlug } from '@/lib/queries'
 import { alternates, siteUrl } from '@/lib/seo'
 import { populated } from '@/lib/payload'
 import { whatsappHref } from '@/lib/whatsapp'
-import type { Category, Media, Tag as TagDoc } from '@/payload-types'
+import type { Category, Media, Post, Tag as TagDoc } from '@/payload-types'
 
 import { RichText } from '@/components/blog/RichText'
 import { ReadingTime } from '@/components/ui/ReadingTime'
@@ -65,8 +65,18 @@ export default async function PostPage({
   const { locale, slug } = await params
   setRequestLocale(locale as Locale)
 
-  const post = await getPostBySlug(locale as Locale, decodeURIComponent(slug))
-  if (!post) notFound()
+  // Slug is localized: after a locale switch (or an old shared link) the URL
+  // may carry the other locale's slug. resolveLocalizedSlug redirects to this
+  // locale's slug for the same document, or renders when it already matches.
+  const resolved = await resolveLocalizedSlug(
+    'posts',
+    locale as Locale,
+    '/blog',
+    decodeURIComponent(slug),
+  )
+  if (!resolved) notFound()
+  if (resolved.kind === 'redirect') redirect(resolved.href)
+  const post = resolved.doc as Post
 
   const [t, { prev, next }, settings] = await Promise.all([
     getTranslations('blog'),
@@ -93,17 +103,17 @@ export default async function PostPage({
           ← {t('back')}
         </Link>
 
-        <header className="mt-8 max-w-[40ch]">
+        <header className="mt-8">
           <div className="flex flex-wrap items-center gap-3 font-mono text-[0.75rem] text-sumi-secondary">
             {category ? <span className="text-indigo-800">{category.title}</span> : null}
             <time dateTime={post.publishedAt}>{date}</time>
             <span aria-hidden="true">·</span>
             <ReadingTime content={post.content} template={(m) => t('minRead', { minutes: m })} />
           </div>
-          <h1 className="mt-4 font-serif text-[clamp(2rem,4vw,3.25rem)] leading-[1.1] tracking-[-0.01em] text-sumi-text">
+          <h1 className="mt-4 max-w-[52rem] font-serif text-[clamp(2rem,4vw,3.25rem)] leading-[1.1] tracking-[-0.01em] text-sumi-text">
             {post.title}
           </h1>
-          <p className="mt-4 text-[1.125rem] leading-[1.85] text-sumi-secondary">{post.excerpt}</p>
+          <p className="mt-4 max-w-[65ch] text-[1.125rem] leading-[1.85] text-sumi-secondary">{post.excerpt}</p>
         </header>
 
         {cover?.url ? (
@@ -120,12 +130,12 @@ export default async function PostPage({
           </figure>
         ) : null}
 
-        <div className="mt-12 max-w-[40ch] text-[1rem] leading-[1.85] text-sumi-text">
+        <div className="mt-12 max-w-[65ch] text-[1rem] leading-[1.85] text-sumi-text">
           <RichText data={post.content} />
         </div>
 
         {post.tags && post.tags.length > 0 ? (
-          <ul className="mt-12 flex max-w-[40ch] flex-wrap gap-x-4 gap-y-2 border-t border-border-on-light pt-6">
+          <ul className="mt-12 flex max-w-[65ch] flex-wrap gap-x-4 gap-y-2 border-t border-border-on-light pt-6">
             {post.tags.map((tag) =>
               typeof tag === 'object' ? (
                 <li key={(tag as TagDoc).id}>
@@ -139,7 +149,7 @@ export default async function PostPage({
         ) : null}
 
         {whatsapp ? (
-          <div className="mt-12 max-w-[40ch] border border-border-on-light bg-paper p-6">
+          <div className="mt-12 max-w-[65ch] border border-border-on-light bg-paper p-6">
             <a
               href={whatsapp}
               target="_blank"
@@ -154,7 +164,7 @@ export default async function PostPage({
           </div>
         ) : null}
 
-        <div className="mt-12 flex max-w-[40ch] items-end justify-between border-t border-border-on-light pt-8">
+        <div className="mt-12 flex max-w-[65ch] items-end justify-between border-t border-border-on-light pt-8">
           <nav aria-label="Adjacent articles" className="flex flex-1 justify-between gap-4">
             {prev ? (
               <Link
