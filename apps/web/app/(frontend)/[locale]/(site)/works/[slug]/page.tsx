@@ -6,6 +6,7 @@ import type { Locale } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
 import { getNextProject, getProjectBySlug, getSettings, resolveLocalizedSlug } from '@/lib/queries'
 import { alternates } from '@/lib/seo'
+import { breadcrumbJsonLd, creativeWorkJsonLd } from '@/lib/jsonld'
 import { populated } from '@/lib/payload'
 import { whatsappHref } from '@/lib/whatsapp'
 import type { Media, Project } from '@/payload-types'
@@ -13,6 +14,7 @@ import type { Media, Project } from '@/payload-types'
 import { Button } from '@/components/ui/Button'
 import { Tag } from '@/components/ui/Tag'
 import { RichText } from '@/components/blog/RichText'
+import { JsonLd } from '@/components/seo/JsonLd'
 
 /**
  * /works/[slug] (design-system/pages/works.md).
@@ -68,6 +70,14 @@ export default async function ProjectPage({
 
   return (
     <article className="px-4 pb-24 pt-16 md:px-12">
+      <JsonLd data={creativeWorkJsonLd(project, locale as Locale)} />
+      <JsonLd
+        data={breadcrumbJsonLd(locale as Locale, [
+          { name: 'Home', path: '/' },
+          { name: t('back'), path: '/works' },
+          { name: project.title, path: `/works/${project.slug}` },
+        ])}
+      />
       <div className="mx-auto max-w-[1440px]">
         <Link
           href="/works"

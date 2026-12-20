@@ -13,6 +13,7 @@
 | [06-local-dev-environment.md](./06-local-dev-environment.md) | 本機開發環境（埠號、GitHub 遠端、Cloudflare 帳號與資源現況） | 已定案 |
 | [07-i18n-routing.md](./07-i18n-routing.md) | 國際化路由（locale 前綴、hreflang、語系切換） | 已定案 |
 | [08-content-model.md](./08-content-model.md) | Payload 內容模型（collection 與欄位規格） | 已定案 |
+| [09-seo.md](./09-seo.md) | SEO（robots、sitemap、JSON-LD、關鍵詞表） | 已定案 |
 
 ## 設計系統
 

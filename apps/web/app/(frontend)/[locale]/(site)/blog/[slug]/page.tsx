@@ -6,11 +6,13 @@ import type { Locale } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
 import { getAdjacentPosts, getPostBySlug, getSettings, resolveLocalizedSlug } from '@/lib/queries'
 import { alternates, siteUrl } from '@/lib/seo'
+import { blogPostingJsonLd, breadcrumbJsonLd } from '@/lib/jsonld'
 import { populated } from '@/lib/payload'
 import { whatsappHref } from '@/lib/whatsapp'
 import type { Category, Media, Post, Tag as TagDoc } from '@/payload-types'
 
 import { RichText } from '@/components/blog/RichText'
+import { JsonLd } from '@/components/seo/JsonLd'
 import { ReadingTime } from '@/components/ui/ReadingTime'
 import { Seal } from '@/components/ui/Seal'
 
@@ -95,6 +97,14 @@ export default async function PostPage({
 
   return (
     <article data-surface="washi" className="px-4 pb-24 pt-12 md:px-12">
+      <JsonLd data={blogPostingJsonLd(post, locale as Locale)} />
+      <JsonLd
+        data={breadcrumbJsonLd(locale as Locale, [
+          { name: 'Home', path: '/' },
+          { name: t('back'), path: '/blog' },
+          { name: post.title, path: `/blog/${post.slug}` },
+        ])}
+      />
       <div className="mx-auto max-w-[1440px]">
         <Link
           href="/blog"

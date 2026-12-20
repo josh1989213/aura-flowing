@@ -130,6 +130,7 @@ aura-flowing/
 | 本機開發埠號、GitHub 遠端、Cloudflare 帳號與資源現況 | `decideLogs/06-local-dev-environment.md` |
 | 語系路由、hreflang、語系切換 | `decideLogs/07-i18n-routing.md` |
 | Payload collection 與欄位規格 | `decideLogs/08-content-model.md` |
+| SEO、robots、sitemap、JSON-LD、關鍵詞表 | `decideLogs/09-seo.md` |
 | 可實作的 token、元件、動效參數 | `design-system/MASTER.md` |
 | 介面層決策理由與捨棄選項 | `design-system/DECISIONS.md` |
 | 頁面清單總表（查表入口） | `design-system/pages/README.md` |
@@ -367,6 +368,7 @@ Refs: specs/00N-<slug>/spec.md
 | `.cursor/rules/046-content-publishing.mdc` | `content/posts/*.md`、seed / sync 腳本 | 文章寫好必須同步到正式站並驗證 |
 | `.cursor/rules/047-blog-authoring.mdc` | `content/posts/*.md` | frontmatter 必填欄位、雙語格式、coverAlt 撰寫規範 |
 | `.cursor/rules/048-blog-media.mdc` | `make-cover.mjs`、`optimize-media.mjs`、`content/media/*` | 封面三種 preset 尺寸與上限、主題表、重生成指令 |
+| `.cursor/rules/049-seo.mdc` | robots / sitemap / seo / jsonld、寫文章 | robots 與 noindex 關係、canonical、JSON-LD、關鍵詞單一負責人 |
 
 **Skills（依 description 由 Agent 判斷，載入時會給出具體步驟）**
 
@@ -376,7 +378,20 @@ Refs: specs/00N-<slug>/spec.md
 | `.cursor/skills/aura-spec-workflow/SKILL.md` | L3 Heavy 與 L3 Escape Hatch | spec / plan / tasks 三階段撰寫步驟與判準 |
 | `.cursor/skills/aura-self-improvement/SKILL.md` | session 結束前、同一錯誤第二次出現 | 教訓落地流程、rules 同步、索引更新 |
 | `.cursor/skills/aura-dev-servers/SKILL.md` | 開啟、重啟、排查開發伺服器 | 埠號清點、surgical kill、健康檢查、常見錯誤排查 |
-| `.cursor/skills/aura-blog-post/SKILL.md` | 寫文章、改封面、補 alt | 端到端部落格流程：草稿 → 封面 → alt → seed → 部署 → 正式站驗證 |
+| `.cursor/skills/aura-blog-post/SKILL.md` | 寫文章、改封面、補 alt | 端到端部落格流程：查關鍵詞表 → 草稿 → 封面 → alt → seed → 部署 → 正式站驗證 |
+| `.cursor/skills/aura-seo/SKILL.md` | SEO 稽核、修 robots / sitemap / JSON-LD、選關鍵詞 | 稽核 → 決策紀錄 → 修復 → 驗證；外部 SEO skill 在 `.agents/skills/` |
+
+**外部 skills（`.agents/skills/`，不列入本索引）**
+
+由 `npx skills add` 安裝的第三方 marketing skill（kostja94 的技術 SEO 與關鍵詞
+流水線、coreyhaines 的 ai-seo / copywriting / link-building）放在 `.agents/skills/`，
+來源與版本記在根目錄的 `skills-lock.json`。
+
+它們不列進上表，也不放在 `.cursor/skills/`，原因是
+`scripts/check-rules-index.mjs` 要求 `.cursor/skills/` 下每個 SKILL.md 都被索引，
+且其內所有反引號包住的 repo 路徑都必須存在於本專案磁碟。第三方 skill 會引用
+自己 repo 的檔案（例如它自己的 scripts 目錄），那是 gate 的假設不適用於外部 skill，
+不是 skill 有問題。
 
 **規格體系**
 
@@ -389,6 +404,7 @@ Refs: specs/00N-<slug>/spec.md
 | `specs/007-app-skeleton/` | 應用骨架（P1）：Next + Payload + D1/R2 + smoke 頁 |
 | `specs/008-design-system-landing/` | 設計系統落地：token、Tailwind theme、核心元件與首頁版面 |
 | `specs/009-motion-system/` | 動效系統：Hero 墨場景、ScrollTrigger、reduced-motion 降級 |
+| `specs/010-seo-growth/` | SEO 成長基礎：robots、sitemap、JSON-LD、關鍵詞表（L3 Escape Hatch） |
 
 **工作期紀錄**
 

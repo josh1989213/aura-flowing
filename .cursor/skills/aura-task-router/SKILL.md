@@ -57,6 +57,15 @@ description: 任務級距分流器 — 根據任務複雜度分流到對應深�
 |---|---|
 | 動效、GSAP、three.js、Canvas | 錯誤只有執行才暴露，code review 抓不到 |
 | Worker runtime、Payload 寫入路徑、D1 查詢 | D1 單執行緒導致非原子寫入，行為與直覺不符 |
+| 改 robots / sitemap / JSON-LD / 新增追蹤 | 直接影響正式站索引，只有部署後才驗得出 |
+
+SEO 任務的級距補充：
+
+| 任務 | 級距 |
+|---|---|
+| 改 meta 文案、補 alt、調整文章 excerpt | L2 Standard |
+| 改文章的主查詢（更新 `decideLogs/09-seo.md` 的關鍵詞表） | L3 Heavy |
+| 改 robots、sitemap、canonical、JSON-LD 結構、引入 analytics | L3 Heavy |
 
 ### Step 5：標記級距
 

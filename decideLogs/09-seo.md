@@ -1,0 +1,119 @@
+# 09. SEO
+
+本檔是 SEO 的架構層事實來源。技術細節與紅線在
+[`.cursor/rules/049-seo.mdc`](../.cursor/rules/049-seo.mdc)，
+語系路由在 [`07-i18n-routing.md`](./07-i18n-routing.md)，
+工作流程在 [`specs/010-seo-growth/`](../specs/010-seo-growth/spec.md)。
+
+## 決策
+
+1. **可爬取優先於保守阻擋**：要移除的頁面讓爬蟲進來讀 `noindex`，
+   不用 robots.txt。
+2. **sitemap 只輸出真實 origin**：站台網域未知時輸出空 sitemap，
+   不輸出範例網域。
+3. **結構化資料用絕對 URL**，由 `lib/jsonld.ts` 集中產生。
+4. **關鍵詞表是單一真實來源**：每頁一個主查詢，記錄在本檔。
+5. **外部 SEO 方法論以 skill 形式引入**，放在 `.agents/skills/`，
+   不改本站紅線。
+
+## 理由
+
+- robots.txt 阻擋與 noindex 同時存在時，搜尋引擎讀不到 noindex，
+  URL 仍可能因外鏈被索引（Google 官方文件明確建議不要用 robots.txt
+  做 deindex）。
+- sitemap 中的範例網域會被爬取器當成真實 URL，比沒有 sitemap 更糟。
+- 每頁一個主查詢可避免 cannibalization：兩頁競爭同一查詢時，兩頁都排不好。
+- 外部 skill 若放進 `.cursor/skills/`，會讓
+  `scripts/check-rules-index.mjs` 因第三方路徑引用而失敗。
+
+## 已確認的技術事實
+
+| 項目 | 事實 | 來源 |
+|---|---|---|
+| canonical | 指向自身語系，`x-default` 指向預設語系 | `apps/web/lib/seo.ts` |
+| `/en/*` | 308 轉到無前綴路徑，避免兩組 URL 競爭 | `apps/web/middleware.ts` |
+| demo 包裝頁 | metadata `noindex, nofollow` | `demo/[slug]/page.tsx` |
+| 靜態 demo | `/demos/<slug>/` 是建置產出，不是頁面 | `build-demos.mjs` |
+| 既有缺口（2026-12-21 發現） | sitemap 缺動態頁、robots 擋 `/demo`、無 JSON-LD、預覽可索引 | 本批 spec |
+
+## robots 原則
+
+| 路徑 | 處理 | 原因 |
+|---|---|---|
+| `/demo/[slug]` | 放行，頁面 noindex | 需要被爬才知道不要索引 |
+| `/demos/*` | 阻擋 | 靜態資產 |
+| `/admin`、`/api` | 阻擋 | 非公開 |
+| 未設定網域（預覽、本機） | 全部阻擋 | 預覽不得被索引 |
+
+AI 爬蟲（`GPTBot`、`ClaudeBot`、`PerplexityBot`、`Google-Extended`）
+具名宣告，不依賴 `User-agent: *` 的預設值。
+
+## JSON-LD 型別表
+
+| 頁面 | 型別 | 產生函式 |
+|---|---|---|
+| 全站（`[locale]/layout.tsx`） | `WebSite`、`Person` | `websiteJsonLd`、`personJsonLd` |
+| `/blog/[slug]` | `BlogPosting`、`BreadcrumbList` | `blogPostingJsonLd`、`breadcrumbJsonLd` |
+| `/works/[slug]` | `CreativeWork`、`BreadcrumbList` | `creativeWorkJsonLd`、`breadcrumbJsonLd` |
+
+## 關鍵詞表
+
+每個頁面只能有一個主查詢。新增前先確認未被占用，並用
+`.agents/skills/` 的關鍵詞流水線（`keyword-research` → `keyword-discovery` →
+`keyword-clustering` → `keyword-opportunity` → `keyword-mapping`）產生候選。
+
+初始表由既有事實資產推導：既有文章 slug、`content/settings.md` 的 skills 與地點、
+posts 的 tags、`apps/demos/*` 的四個 demo。
+
+| URL | 主查詢 | 意圖 | 事實來源 |
+|---|---|---|---|
+| `/` | AURA FLOWING interactive portfolio | 品牌 | `content/settings.md` `seoTitle` |
+| `/works` | interactive web design portfolio | 商業 | `aboutIntro` |
+| `/works/[slug]` | 每個作品一個服務型查詢（輪到該作品時填） | 商業 | project 的 `techTags` |
+| `/blog` | webgl gsap payload notes | 資訊 | 既有文章集合 |
+| `/blog/payload-on-workers` | payload cms cloudflare workers | 資訊 | 文章本體 |
+| `/blog/ink-scene-threejs` | three.js ink shader | 資訊 | 文章本體 |
+| `/blog/scroll-driven-motion` | gsap scrolltrigger tutorial | 資訊 | 文章本體 |
+| `/blog/vermilion-sweep` | gsap hover card sweep effect | 資訊 | 文章本體 |
+| `/blog/process-line-draw` | svg line draw scroll animation | 資訊 | 文章本體 |
+| `/blog/mobile-menu-motion` | gsap mobile menu animation | 資訊 | 文章本體 |
+| `/blog/ink-ring-to-seal` | canvas ink ring animation | 資訊 | 文章本體 |
+| `/about` | freelance web developer taipei | 商業 | `content/settings.md` 地點 |
+| `/contact` | hire gsap three.js developer | 商業 | `aboutIntro` |
+
+中文頁面各自對應中文查詢（例如 `/zh-TW/blog/payload-on-workers` →
+`Payload CMS Cloudflare Workers 錯誤`），不與英文共用同一列。
+
+### 中文主查詢
+
+英文與中文是兩套查詢，不是翻譯。中文列的 URL 加 `/zh-TW` 前綴
+（英文為無前綴）。
+
+| URL | 主查詢 | 意圖 | 事實來源 |
+|---|---|---|---|
+| `/zh-TW` | 互動網頁設計 作品集 | 品牌 | `zhSeoTitle`、`zhTagline` |
+| `/zh-TW/works` | 互動網站 作品集 | 商業 | `zhAboutIntro` |
+| `/zh-TW/works/[slug]` | 每個作品一個中文服務型查詢（輪到該作品時填） | 商業 | project 的 `techTags` |
+| `/zh-TW/blog` | 前端 動效 webgl 筆記 | 資訊 | 既有文章集合 |
+| `/zh-TW/blog/payload-on-workers` | Payload CMS Cloudflare Workers 錯誤 | 資訊 | 文章本體 |
+| `/zh-TW/blog/ink-scene-threejs` | three.js 墨暈 粒子 教學 | 資訊 | 文章本體 |
+| `/zh-TW/blog/scroll-driven-motion` | GSAP ScrollTrigger 效能 | 資訊 | 文章本體 |
+| `/zh-TW/blog/vermilion-sweep` | 卡片 hover 掃光 動效 | 資訊 | 文章本體 |
+| `/zh-TW/blog/process-line-draw` | SVG 線條繪製 捲動動畫 | 資訊 | 文章本體 |
+| `/zh-TW/blog/mobile-menu-motion` | GSAP 手機選單 動畫 | 資訊 | 文章本體 |
+| `/zh-TW/blog/ink-ring-to-seal` | Canvas 墨環 動畫 | 資訊 | 文章本體 |
+| `/zh-TW/about` | 台北 自由接案 網頁開發 | 商業 | `content/settings.md` 地點 |
+| `/zh-TW/contact` | GSAP three.js 接案 開發 | 商業 | `zhAboutIntro` |
+
+### 查表規則
+
+1. 每個 URL 只能出現在一列；同一查詢也只能由一頁負責（cannibalization）。
+2. 新頁面或新文章先查表，沒有對應列時才新增。
+3. 新增或重排查詢要跑一次流水線，而不是憑直覺填。
+4. 列的主查詢必須寫得出「事實來源」欄的出處。
+
+## 取捨
+
+- 不引入付費 SEO 工具（Ahrefs / Semrush），關鍵詞靠既有資產與 skill 推導。
+- 不用 `next-sitemap` 之類套件：路由數量少，原生 `app/sitemap.ts` 足夠。
+- 預覽環境全面阻擋，代價是預覽無法被分享到搜尋結果，但那是正確行為。

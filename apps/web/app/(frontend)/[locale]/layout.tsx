@@ -4,8 +4,10 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 
 import { routing, type Locale } from '@/i18n/routing'
+import { personJsonLd, websiteJsonLd } from '@/lib/jsonld'
 
 import { ConsentBanner } from '@/components/layout/ConsentBanner'
+import { JsonLd } from '@/components/seo/JsonLd'
 
 /**
  * Locale segment layout.
@@ -53,6 +55,8 @@ export default async function LocaleLayout({
 
   return (
     <NextIntlClientProvider>
+      <JsonLd data={websiteJsonLd()} />
+      <JsonLd data={personJsonLd()} />
       {children}
       <ConsentBanner />
     </NextIntlClientProvider>

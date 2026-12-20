@@ -14,6 +14,25 @@ description: 端到端部落格文章流程 — 選級距、寫 content/posts/*.
 只改文案 → L1。改 frontmatter／換圖 → L2。新頁面、新 collection 欄位、
 動到 Worker 寫入路徑 → L3。
 
+## Step 0.5：選定主查詢
+
+讀 `decideLogs/09-seo.md` 的關鍵詞表，選定本篇的主查詢：
+
+1. 在表中找到本篇要負責的那一列（URL 對應）。
+2. 若沒有對應列，先確認其他頁面沒有占用同一個查詢（避免 cannibalization），
+   再新增一列。新增或重排查詢需要跑流水線：
+
+   `keyword-research`（找候選）→ `keyword-discovery`（擴充）→
+   `keyword-clustering`（去重分群）→ `keyword-opportunity`（排序）→
+   `keyword-mapping`（指派到 URL）
+
+   這些是 `.agents/skills/` 裡的外部 skill。
+3. 主查詢必須可追溯至事實來源（既有文章、`content/settings.md` 的技能與地點、
+   tags、demo 清單）。
+4. 英文與中文是兩套查詢：`title` 對英文查詢，`zhTitle` 對中文查詢。
+
+只查表選詞屬於 L2；修改關鍵詞表本身屬於 L3。
+
 ## Step 1：寫文章
 
 1. `content/posts/<slug>.md`，frontmatter 依 `.cursor/rules/047-blog-authoring.mdc`
@@ -98,8 +117,13 @@ pnpm --filter web seed
 ## Step 7：驗證正式站
 
 抓 `https://aura-flowing.com/blog/<slug>` 與
-`https://aura-flowing.com/zh-TW/blog/<zhSlug>`，確認 200、title 正確、
-封面與 OG 圖可取得。
+`https://aura-flowing.com/zh-TW/blog/<zhSlug>`，確認：
+
+- 200、title 正確、封面與 OG 圖可取得
+- `<link rel="canonical">` 指向自身語系，且 `<link rel="alternate" hreflang>` 成對
+- 文章 URL 已出現在 `/sitemap.xml`
+- `BlogPosting` JSON-LD 可被 Rich Results Test 解析（零錯誤）
+- `/zh-TW` 版本內文是中文，不是英文 fallback
 
 ## 檢查清單
 
@@ -110,6 +134,10 @@ pnpm --filter web seed
 - [ ] 本機頁面目視通過
 - [ ] 若有程式改動，已部署
 - [ ] 正式站已同步並驗證 200
+- [ ] 主查詢已在 `decideLogs/09-seo.md` 登記且無重複
+- [ ] 文章 URL 已出現在 `/sitemap.xml`，canonical 與 hreflang 正確
+- [ ] `BlogPosting` JSON-LD 驗證零錯誤
+- [ ] `/zh-TW` 版本是真中文
 
 ## 參照
 

@@ -1,0 +1,88 @@
+---
+description: SEO 紅線 — robots.txt、sitemap、canonical、hreflang、JSON-LD、meta、關鍵詞。改 app/robots.ts、app/sitemap.ts、lib/seo.ts、lib/jsonld.ts 或寫文章前必讀。
+alwaysApply: false
+---
+
+# SEO 規則
+
+> 觸發：SEO、sitemap、robots、canonical、hreflang、JSON-LD、meta、OG、
+> 索引、關鍵詞、寫文章。
+
+事實來源：[`decideLogs/09-seo.md`](../decideLogs/09-seo.md)、
+[`decideLogs/07-i18n-routing.md`](../decideLogs/07-i18n-routing.md)。
+方法論：`.agents/skills/` 下的 kostja94 技術 SEO 與關鍵詞 skill
+（外部 skill 不在 `.cursor/skills/`，因此不列入 `AGENTS.md` 第 8 節索引）。
+
+## 一、robots 與 noindex
+
+**robots.txt 不可阻擋需要 `noindex` 的頁面。**
+
+搜尋引擎必須先爬到頁面才讀得到 `noindex`。兩者同時存在時，
+robots 阻擋會讓 noindex 失效，URL 仍可能因為外鏈被索引。
+
+| 路徑 | 處理 |
+|---|---|
+| `/demo/[slug]` | robots **放行**，靠頁面 metadata 的 `noindex, nofollow` |
+| `/demos/*` | robots 阻擋（靜態資產，不是頁面） |
+| `/admin`、`/api` | robots 阻擋 |
+
+- 非正式環境（未設定 `NEXT_PUBLIC_SITE_URL`）的 robots 必須整份 `Disallow: /`。
+- AI 爬蟲（GPTBot、ClaudeBot、PerplexityBot、Google-Extended）具名宣告，
+  不可只依賴 `User-agent: *` 的預設值。
+
+## 二、canonical 與 hreflang
+
+- 每頁 canonical 指向**自身語系**的 URL，不指向英文版。
+- 每個 URL 帶 `alternates.languages`，含 `x-default`。
+- 統一由 [`apps/web/lib/seo.ts`](../apps/web/lib/seo.ts) 的 `alternates()` 產生，
+  不要在頁面內手寫。
+
+## 三、sitemap
+
+- 所有公開路由（靜態頁、文章、作品）都必須出現，且每個 URL 帶 `alternates`。
+- `siteUrl()` 為 null 時回傳空 sitemap，**不得**輸出範例網域。
+- 新增公開路由時同步更新 `STATIC_PATHS` 或動態查詢。
+
+## 四、結構化資料
+
+- 一律經 [`apps/web/lib/jsonld.ts`](../apps/web/lib/jsonld.ts) 產生，
+  由 `components/seo/JsonLd.tsx` 渲染。
+- 網域不明時回傳 `null`，不輸出相對或範例 URL。
+- 目前型別：`WebSite`、`Person`（全域）、`BlogPosting`、`CreativeWork`、
+  `BreadcrumbList`。
+
+## 五、新增頁面檢查清單
+
+- [ ] `generateMetadata` 有 title、description、`alternates()`
+- [ ] canonical 指向自身語系
+- [ ] 已加入 sitemap
+- [ ] 有對應的 JSON-LD 型別
+- [ ] `zh-TW` 版本有真正的中文內容（不是 fallback 的英文）
+- [ ] OG 圖走 R2 custom domain，不是 `r2.dev`
+- [ ] 若為工具型頁面，metadata 加 `noindex` 且 robots 不阻擋
+
+## 六、關鍵詞
+
+- 每個頁面只能有一個主查詢，且必須記錄在
+  `decideLogs/09-seo.md` 的關鍵詞表。
+- 主查詢必須可追溯至事實來源（既有文章、`content/settings.md` 的技能與地點、
+  tags、demo 清單），不憑空挖掘。
+- 同一查詢不得由兩個頁面同時負責（cannibalization）。
+- 英文與中文是兩套查詢，不是翻譯。
+- 寫文章前先查表：見 `aura-blog-post` 的 Step 0.5。
+
+## 七、禁止
+
+- ❌ 用 robots.txt 處理想 deindex 的頁面
+- ❌ 在未設定網域時輸出 `.example` 或相對 URL 的 sitemap / JSON-LD
+- ❌ 在元件內硬編碼 canonical 或 hreflang
+- ❌ 引入第三方追蹤腳本而未在 `runs/decisions/` 記錄
+- ❌ 外部 skill 的建議與 `design-system/MASTER.md` 衝突時仍照做
+
+## 參照
+
+- `decideLogs/09-seo.md` — 索引策略、robots 原則、JSON-LD 型別表、關鍵詞表
+- `decideLogs/07-i18n-routing.md` — 語系路由
+- `.cursor/rules/047-blog-authoring.mdc` — 文章 frontmatter 與 coverAlt
+- `.cursor/skills/aura-seo/SKILL.md` — 稽核流程
+- `apps/web/app/robots.ts`、`apps/web/app/sitemap.ts`、`apps/web/lib/seo.ts`
