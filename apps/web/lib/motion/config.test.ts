@@ -23,6 +23,22 @@ describe('MOTION config', () => {
     expect(MOTION.magnetic).toBeGreaterThanOrEqual(0.25)
     expect(MOTION.magnetic).toBeLessThanOrEqual(0.3)
   })
+
+  it('keeps the action button micro-interactions inside 150-300ms', () => {
+    const { underline, sweep, exit } = MOTION.action
+    for (const ms of [underline, sweep, exit]) {
+      expect(ms).toBeGreaterThanOrEqual(0.15)
+      expect(ms).toBeLessThanOrEqual(0.3)
+    }
+    expect(exit).toBeLessThan(underline)
+    expect(exit).toBeLessThan(sweep)
+    expect(MOTION.action.arrow).toBeGreaterThanOrEqual(2)
+    expect(MOTION.action.arrowSweep).toBeGreaterThan(MOTION.action.arrow)
+    expect(MOTION.action.light).toBeGreaterThanOrEqual(0.15)
+    expect(MOTION.action.light).toBeLessThanOrEqual(0.3)
+    expect(MOTION.action.lightFade).toBeGreaterThan(0)
+    expect(MOTION.action.lightFade).toBeLessThanOrEqual(MOTION.action.light)
+  })
 })
 
 describe('motionKind', () => {

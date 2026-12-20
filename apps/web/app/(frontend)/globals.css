@@ -98,4 +98,26 @@ body {
   .group:hover .card-hover-sweep::after {
     transform: translateX(100%);
   }
+
+  /* Action button sweep: whitelist item 6 (MASTER 3.4, UX-026). Two layers,
+     a narrow 20% core over a wide 10% halo, so the peak stays at 20% while
+     the light reads brighter. Only the gradient lives here; GSAP moves it
+     with xPercent so transform stays the only animated property. The static
+     transform parks it off-frame for reduced motion and before hydration. */
+  .action-hover-sweep {
+    background:
+      linear-gradient(
+        105deg,
+        transparent 38%,
+        color-mix(in srgb, var(--vermilion) 20%, transparent) 50%,
+        transparent 62%
+      ),
+      linear-gradient(
+        105deg,
+        transparent 18%,
+        color-mix(in srgb, var(--vermilion) 10%, transparent) 50%,
+        transparent 82%
+      );
+    transform: translateX(-100%);
+  }
 }

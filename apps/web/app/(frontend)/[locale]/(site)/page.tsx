@@ -12,6 +12,7 @@ import { SealStamp } from '@/components/ui/SealStamp'
 import { VerticalLabel } from '@/components/ui/VerticalLabel'
 import { ProjectCard } from '@/components/ui/ProjectCard'
 import { PostCard } from '@/components/ui/PostCard'
+import { MotionAction } from '@/components/ui/MotionAction'
 import { ProcessSteps } from '@/components/home/ProcessSteps'
 import { Capabilities } from '@/components/home/Capabilities'
 import { MaskHeading } from '@/components/hero/MaskHeading'
@@ -131,6 +132,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               ))}
             </ul>
           )}
+
+          <div className="mt-16 flex justify-center md:justify-start">
+            <MotionAction
+              href="/works"
+              label={t('worksAllButton')}
+              scheme="sweep"
+              surface="dark"
+            />
+          </div>
         </div>
       </section>
 

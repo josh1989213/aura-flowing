@@ -9,6 +9,7 @@ import type { Category, Media } from '@/payload-types'
 
 import { VerticalLabel } from '@/components/ui/VerticalLabel'
 import { ReadingTime } from '@/components/ui/ReadingTime'
+import { MotionAction } from '@/components/ui/MotionAction'
 import { Link } from '@/i18n/navigation'
 
 /**
@@ -59,6 +60,7 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
                 new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(d)
               }
               readLabel={(m) => t('minRead', { minutes: m })}
+              readAction={t('read')}
             />
 
             {rest.length > 0 ? (
@@ -75,6 +77,7 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
                         new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(d)
                       }
                       readLabel={(m) => t('minRead', { minutes: m })}
+                      readAction={t('read')}
                     />
                   </li>
                 ))}
@@ -92,6 +95,7 @@ type CardProps = {
   locale: Locale
   dateLabel: (date: Date) => string
   readLabel: (minutes: number) => string
+  readAction: string
 }
 
 function categoryName(category: CardProps['post']['category']): string | null {
@@ -99,7 +103,7 @@ function categoryName(category: CardProps['post']['category']): string | null {
   return doc?.title ?? null
 }
 
-function WideCard({ post, dateLabel, readLabel }: CardProps) {
+function WideCard({ post, dateLabel, readLabel, readAction }: CardProps) {
   const cover = populated<Media>(post.cover)
   return (
     <article className="mt-12 grid grid-cols-1 gap-8 border-y border-border-on-light py-8 md:grid-cols-12">
@@ -115,7 +119,7 @@ function WideCard({ post, dateLabel, readLabel }: CardProps) {
         ) : null}
       </Link>
 
-      <div className="md:col-span-5">
+      <div className="flex h-full flex-col md:col-span-5">
         <div className="flex flex-wrap items-center gap-3 font-mono text-[0.75rem] text-sumi-secondary">
           {categoryName(post.category) ? (
             <span className="text-indigo-800">{categoryName(post.category)}</span>
@@ -132,40 +136,60 @@ function WideCard({ post, dateLabel, readLabel }: CardProps) {
         <p className="mt-3 line-clamp-3 text-[1rem] leading-[1.85] text-sumi-secondary">
           {post.excerpt}
         </p>
+        <div className="mt-auto flex justify-end pt-6">
+          <MotionAction
+            href={`/blog/${post.slug}`}
+            label={readAction}
+            aria-label={`${readAction}: ${post.title}`}
+            scheme="underline"
+            surface="light"
+          />
+        </div>
       </div>
     </article>
   )
 }
 
-function CompactCard({ post, dateLabel, readLabel }: CardProps) {
+function CompactCard({ post, dateLabel, readLabel, readAction }: CardProps) {
   const cover = populated<Media>(post.cover)
   return (
-    <article className="flex gap-6 py-8">
-      {cover?.url ? (
-        <Link
-          href={`/blog/${post.slug}`}
-          className="block aspect-[16/10] w-32 shrink-0 overflow-hidden border border-border-on-light"
-          tabIndex={-1}
-          aria-hidden="true"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element -- Payload media on R2 */}
-          <img src={cover.url} alt="" loading="lazy" className="h-full w-full object-cover" />
-        </Link>
-      ) : null}
-      <div>
-        <div className="flex flex-wrap items-center gap-3 font-mono text-[0.75rem] text-sumi-secondary">
-          {categoryName(post.category) ? (
-            <span className="text-indigo-800">{categoryName(post.category)}</span>
-          ) : null}
-          <time dateTime={post.publishedAt}>{dateLabel(new Date(post.publishedAt))}</time>
-          <span aria-hidden="true">·</span>
-          <ReadingTime content={post.content} template={readLabel} />
-        </div>
-        <h2 className="mt-2 font-serif text-[1.25rem] leading-snug text-sumi-text">
-          <Link href={`/blog/${post.slug}`} className="hover:text-indigo-800">
-            {post.title}
+    <article className="flex h-full flex-col py-8">
+      <div className="flex gap-6">
+        {cover?.url ? (
+          <Link
+            href={`/blog/${post.slug}`}
+            className="block aspect-[16/10] w-32 shrink-0 overflow-hidden border border-border-on-light"
+            tabIndex={-1}
+            aria-hidden="true"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- Payload media on R2 */}
+            <img src={cover.url} alt="" loading="lazy" className="h-full w-full object-cover" />
           </Link>
-        </h2>
+        ) : null}
+        <div>
+          <div className="flex flex-wrap items-center gap-3 font-mono text-[0.75rem] text-sumi-secondary">
+            {categoryName(post.category) ? (
+              <span className="text-indigo-800">{categoryName(post.category)}</span>
+            ) : null}
+            <time dateTime={post.publishedAt}>{dateLabel(new Date(post.publishedAt))}</time>
+            <span aria-hidden="true">·</span>
+            <ReadingTime content={post.content} template={readLabel} />
+          </div>
+          <h2 className="mt-2 font-serif text-[1.25rem] leading-snug text-sumi-text">
+            <Link href={`/blog/${post.slug}`} className="hover:text-indigo-800">
+              {post.title}
+            </Link>
+          </h2>
+        </div>
+      </div>
+      <div className="mt-auto flex justify-end pt-4">
+        <MotionAction
+          href={`/blog/${post.slug}`}
+          label={readAction}
+          aria-label={`${readAction}: ${post.title}`}
+          scheme="underline"
+          surface="light"
+        />
       </div>
     </article>
   )

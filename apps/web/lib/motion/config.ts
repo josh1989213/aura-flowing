@@ -24,6 +24,22 @@ export const MOTION = {
   damping: 0.05,
   /** Start a section entrance when its top passes 88% of the viewport. */
   start: 'top 88%',
+  /** Action button micro-interactions (MASTER 6.1: 150-300ms). */
+  action: {
+    /** Underline grows left to right. */
+    underline: 0.2,
+    /** Indigo fill sweeps left to right. */
+    sweep: 0.25,
+    /** Both schemes retract with this, always faster than the enter. */
+    exit: 0.15,
+    /** Arrow nudge on hover, px. */
+    arrow: 4,
+    arrowSweep: 6,
+    /** Vermilion light sweeping after the fill / rule, 300ms. */
+    light: 0.3,
+    /** The light fades out once it has fully swept across. */
+    lightFade: 0.12,
+  },
 } as const
 
 export type MotionKind = 'permeate' | 'current'
