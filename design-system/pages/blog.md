@@ -53,6 +53,12 @@
 - 列表項目之間用 1px `--border-on-light` (`#E5E1D8`) 分隔，不用卡片框
 - 日期用 mono 12px `--sumi-secondary`
 - 標籤用 `--indigo-800`，非 hover 狀態不加底色；hover 時轉為藍底白字
+- 每張卡右下角一顆「閱讀」按鈕（`MotionAction`，`underline` 方案）。
+  `aria-label` 帶文章標題，避免同頁多個同名連結。
+  動效屬 **滲**：進場淡入上浮 8px、hover 時 1px 底線由左長出 200ms、
+  離場 150ms 收回；`prefers-reduced-motion` 下不建立任何 tween
+- 底線長出後，同一道 20% 朱紅掃光掠過一次（300ms，白名單第 6 處，UX-026）
+- 朱光只疊在按鈕上，不是文字色也不是底色
 
 ## `/blog/[slug]` 文章頁
 

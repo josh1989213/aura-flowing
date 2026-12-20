@@ -42,6 +42,7 @@
 | [UX-023](#ux-023) | 流的方向語意（第六條原則） | 已定案 | 2026-12-15 |
 | [UX-024](#ux-024) | 展示專案改為五個品牌敘事 | 已定案 | 2026-12-15 |
 | [UX-025](#ux-025) | Demo 卡片＝hero 影片 + hover scrub | 已定案 | 2026-12-15 |
+| [UX-026](#ux-026) | 行動按鈕朱紅掃光（白名單第 6 處） | 已定案 | 2026-12-20 |
 
 ---
 
@@ -152,7 +153,7 @@
 與人工審查攔截，所以兩者並列。
 
 **影響**：`MASTER.md` 3.3 節、`pages/blog.md`（引用線保留朱）、
-`pages/demo.md`（載入環保留朱）。
+`pages/demo.md`（載入環保留朱）。白名單後來擴充為六處，見 [UX-026](#ux-026)。
 
 ---
 
@@ -648,6 +649,41 @@ on `#1B3A6B` = 5.01（AA）都可安全使用。
 
 **影響**：`pages/works.md`、`pages/home.md`；`08-content-model.md` 的
 `cardVideo` / `cardPoster`。
+
+---
+
+<a id="ux-026"></a>
+## UX-026 行動按鈕朱紅掃光（白名單第 6 處）
+
+**決策**：首頁「所有作品」CTA 與 `/blog` 的「閱讀」按鈕，hover / focus 時
+在既有的藍底掃入（250ms）或底線生長（200ms）之後，再疊一道朱紅掃光：
+
+- 光層是一個 `aria-hidden` 的絕對定位 `<span>`，105° 漸層，
+  朱色峰值 20%（`color-mix(in srgb, var(--vermilion) 20%, transparent)`）
+- 雙層實作：收窄的 20% 核心疊在較寬的 10% 外圈光暈之上，
+  峰值不變但看起來更亮
+- 由 GSAP 以 `xPercent` 從 -100 掃到 100，300ms，`power1.out`
+- 離場 150ms，與底線／藍底一起收回，重設為 `xPercent: -100`
+- 只動 `transform`；`prefers-reduced-motion: reduce` 下不建立任何 tween，
+  光層靜止於框外
+
+**理由**
+
+- 朱是例外不是規則。把它用在「按鈕被看見的一瞬間」，比用在任何靜態元素
+  都更符合印章的語意：蓋下去才出現。
+- 沿用卡片既有掃光的漸層參數，全站朱光只有一種長相。
+- 疊加而非取代：藍底仍承載按鈕的可辨識性（10.79 對比），朱光只是裝飾。
+
+**捨棄的選項**
+
+- 取代藍底、只掃朱光 → 按鈕的可辨識性與對比都下降
+- 藍底與朱光同時掃 → 兩道光互相干擾，看不出先後
+- 朱光先行、藍底後填 → 與「蓋章」的語意相反
+
+**影響**：`MASTER.md` 3.4（白名單六處，並為「朱不壓藍底」加掃光例外）、
+`pages/home.md`、`pages/blog.md`、`scripts/check-visual-tokens.mjs` 的
+`VERMILION_ALLOWED`、`apps/web/app/(frontend)/globals.css` 的
+`.action-hover-sweep`。
 
 ---
 

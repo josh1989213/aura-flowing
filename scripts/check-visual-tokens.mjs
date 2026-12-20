@@ -54,12 +54,13 @@ const verbose = process.argv.includes('--verbose');
 const SPACING_STEPS = new Set([0, 4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192]);
 
 /**
- * The five places vermilion is allowed, keyed by a context pattern.
+ * The six places vermilion is allowed, keyed by a context pattern.
  *
  * MASTER.md 3.4 lists them as: AF seal, card hover sweep, blockquote rule,
- * demo loading ring, locale switch hint. The pattern is matched against the
- * block context, not a single line, because in CSS the selector lives on its
- * own line while the declaration lives on another.
+ * demo loading ring, locale switch hint, action button hover sweep. The
+ * pattern is matched against the block context, not a single line, because
+ * in CSS the selector lives on its own line while the declaration lives on
+ * another.
  */
 const VERMILION_ALLOWED = [
   { pattern: /seal|印記/i, why: 'AF seal' },
@@ -67,6 +68,7 @@ const VERMILION_ALLOWED = [
   { pattern: /blockquote|quote-rule|引用直線/i, why: 'blockquote rule' },
   { pattern: /loader|loading|spinner|載入環/i, why: 'demo loading ring' },
   { pattern: /locale|lang-switch|language|語系切換/i, why: 'locale switch hint' },
+  { pattern: /action-hover-sweep|CTA 掃光|行動按鈕掃光/i, why: 'action hover sweep' },
 ];
 
 /**
@@ -310,7 +312,7 @@ for (const file of sourceFiles) {
         rel,
         lineNo,
         'vermilion-scope',
-        `${token} used outside the five permitted places (AF seal, card hover sweep, blockquote rule, demo loading ring, locale switch hint)`
+        `${token} used outside the six permitted places (AF seal, card hover sweep, blockquote rule, demo loading ring, locale switch hint, action hover sweep)`
       );
     }
 
