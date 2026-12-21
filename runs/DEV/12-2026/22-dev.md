@@ -102,3 +102,24 @@ Cloudflare deployments 顯示 22:52 UTC（台灣 06:52）又有一筆 wrangler
 - `/feed.xml`：200
 - 即使之後有沒有 build-time env 的部署，runtime binding 仍會注入正式 URL
   （OpenNext init 的 `process.env[key] ??= nextEnvVars[mode][key]`）
+
+---
+
+## 追加：服務理念動效上線（07:14–07:35）
+
+### 部署
+
+- 在 SEO agent 的 `3a6cca3` 之上提交 `10960ee`（只疊加動效，不覆蓋 SEO 改動）
+- `NEXT_PUBLIC_SITE_URL=https://aura-flowing.com` + `NEXT_PRIVATE_BUILD_WORKER=1` 重建
+- `build:worker` 第一次被中斷在 collecting traces，重跑後 exit 0
+- `wrangler deploy` 第一次因 Cloudflare startup CPU validation 短暫失敗，重試成功
+- 確認 `.open-next/cloudflare/next-env.mjs` 含正式站 URL，避免 SEO URL 回退
+
+### 正式站驗證
+
+- `/zh-TW?probe=...`：200；您 true、你 false、新文案 true
+- `/robots.txt`：200，`Allow: /` 且 `Sitemap: https://aura-flowing.com/sitemap.xml`
+- `/sitemap.xml`：200，54 個 `<loc>`（與部署前一致）
+- 375 / 768 / 1024 / 1440 四寬度 headless Chrome 截圖皆成功
+- reduced-motion：`prefers-reduced-motion` DOM 中沒有 `opacity:0` 殘留；
+  `PrincipleFocus` 在 reduce 下不建立 tween（靜態掃描 + DOM 檢查）
