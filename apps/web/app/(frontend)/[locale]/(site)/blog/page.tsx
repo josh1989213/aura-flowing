@@ -4,8 +4,11 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import type { Locale } from '@/i18n/routing'
 import { getPosts } from '@/lib/queries'
 import { alternates } from '@/lib/seo'
+import { collectionPageJsonLd, itemListJsonLd } from '@/lib/jsonld'
 import { populated } from '@/lib/payload'
 import type { Category, Media } from '@/payload-types'
+
+import { JsonLd } from '@/components/seo/JsonLd'
 
 import { VerticalLabel } from '@/components/ui/VerticalLabel'
 import { ReadingTime } from '@/components/ui/ReadingTime'
@@ -26,7 +29,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params
   const t = await getTranslations({ locale: locale as Locale, namespace: 'blog' })
-  return { title: t('title'), description: t('lead'), alternates: alternates(locale as Locale, '/blog') }
+  return {
+    title: t('title'),
+    description: t('lead'),
+    alternates: alternates(locale as Locale, '/blog'),
+    openGraph: { title: t('title'), description: t('lead'), type: 'website', siteName: 'AURA FLOWING' },
+    twitter: { card: 'summary', title: t('title'), description: t('lead') },
+  }
 }
 
 export default async function BlogPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -39,6 +48,13 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
 
   return (
     <section data-surface="light" className="px-4 pb-24 pt-16 md:px-12">
+      <JsonLd data={collectionPageJsonLd(locale as Locale, '/blog', t('title'))} />
+      <JsonLd
+        data={itemListJsonLd(
+          locale as Locale,
+          posts.map((post) => ({ name: post.title, path: `/blog/${post.slug}` })),
+        )}
+      />
       <div className="mx-auto max-w-[1440px]">
         <VerticalLabel
           index="02"

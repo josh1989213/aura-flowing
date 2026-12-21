@@ -28,7 +28,7 @@ Vermilion is capped. The design system allows it in a short, enumerated list of 
 
 The sweep survives because it is transient and thin: a band at 20% peak opacity that is gone within a third of a second. For most of its life it covers a small fraction of the button, and then it covers none. Area, not just colour, is what the rule is protecting - a light that passes satisfies it in a way a fill never could.
 
-There is a second, harder rule: vermilion is not allowed on an indigo ground. The sweep's core is vermilion over an indigo fill, which is exactly the forbidden pair on paper. It is allowed here only because the light is decorative, aria-hidden, and never carries text - a documented exception rather than a loophole. The contrast rules exist so text stays readable; a light with no text in it cannot make anything less readable.
+There is a second, harder rule: vermilion is not allowed on an indigo ground. The sweep's core is vermilion over an indigo fill, which is exactly the forbidden pair on paper. It is allowed here only because the light is decorative, aria-hidden, and never carries text - a documented exception rather than a loophole. The contrast rules exist so text stays readable; a light with no text in it cannot make anything less readable. [The scroll article](/blog/scroll-driven-motion) covers the transform-only rule the sweep also obeys.
 
 ## Two layers instead of one
 
@@ -97,7 +97,7 @@ A light sweep is a small thing. It needed a colour exception with a reason, an o
 
 光掃能存活，是因為它短暫而細薄：峰值 20% 的光帶，三分之一秒內就消失。它存在的大部分時間只覆蓋按鈕的一小部分，然後覆蓋零。這條規則保護的是面積，不只是顏色——一道經過的光滿足了它，而填色永遠做不到。
 
-還有第二條更硬的規則：朱色不可壓藍底。光掃的核心正是朱色疊在靛藍填色上，紙面上就是被禁的組合。它之所以被允許，只因為這道光純屬裝飾、aria-hidden、且從不承載文字——這是有紀錄的例外，不是漏洞。對比規則存在的目的是讓文字保持可讀；一道沒有文字的光，不可能讓任何東西變得更難讀。
+還有第二條更硬的規則：朱色不可壓藍底。光掃的核心正是朱色疊在靛藍填色上，紙面上就是被禁的組合。它之所以被允許，只因為這道光純屬裝飾、aria-hidden、且從不承載文字——這是有紀錄的例外，不是漏洞。對比規則存在的目的是讓文字保持可讀；一道沒有文字的光，不可能讓任何東西變得更難讀。[滾動動效那篇](/zh-TW/blog/滾動動效) 講了光掃同樣遵守的「只動 transform」規則。
 
 ## 兩層，不是一層
 

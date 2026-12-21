@@ -89,7 +89,7 @@ stagger: 0.04,
 
 The exit rule is the one people skip: closing is always faster than opening. A slow exit feels unresponsive, because by the time you press close you have already decided. The panel fades out in 0.25s with `power1.in`, while the entrance takes 0.6s with `expo.out`. Fast out, slow in.
 
-Only `opacity` and `transform` are animated. Nothing moves the layout.
+Only `opacity` and `transform` are animated. Nothing moves the layout. [The scroll article](/blog/scroll-driven-motion) is the long version of why that matters.
 
 ## Translucent, but not blurred
 
@@ -180,7 +180,7 @@ stagger: 0.04,
 
 最容易漏的是離場規則：關閉永遠比開啟快。慢的離場感覺遲鈍，因為按下關閉時你已經決定了。面板以 `power1.in` 在 0.25 秒淡出，進場則用 `expo.out` 花 0.6 秒。快出，慢進。
 
-只動 `opacity` 與 `transform`，版面完全不重排。
+只動 `opacity` 與 `transform`，版面完全不重排。[滾動動效那篇](/zh-TW/blog/滾動動效) 是這件事的長版解釋。
 
 ## 半透明，但不模糊
 

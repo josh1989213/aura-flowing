@@ -31,7 +31,9 @@ collection 的欄位定義見 [`08-content-model.md`](./08-content-model.md)。
 | `/works/[slug]` | `/zh-TW/works/[slug]` | `works.md` | `Projects`, `Media` | 潛在客戶 | 返回 / 標題+副標 / 大視覺 / 這是什麼 / 技術拆解 / 使用體驗 / 成果 / 體驗 CTA / 下一個 / WhatsApp |
 | `/demo/[slug]` | `/zh-TW/demo/[slug]` | `demo.md` | `Projects` | 潛在客戶 | 浮動工具列 + 全螢幕 iframe |
 | `/blog` | `/zh-TW/blog` | `blog.md` | `Posts`, `Categories`, `Tags`, `Media` | 潛在客戶 + 社群 | 標題 / 分類篩選 / 置頂大卡 / 兩欄列表 |
-| `/blog/[slug]` | `/zh-TW/blog/[slug]` | `blog.md` | `Posts`, `Categories`, `Tags`, `Media` | 同上 | meta / 封面 21:9 / 正文 / 標籤 / WhatsApp CTA / AF 簽名 / 上下篇 |
+| `/blog/[slug]` | `/zh-TW/blog/[slug]` | `blog.md` | `Posts`, `Categories`, `Tags`, `Media` | 同上 | meta / 封面 21:9 / 正文 / 目錄 / 標籤 / WhatsApp CTA / AF 簽名 / 相關文章 / 上下篇 |
+| `/blog/tag/[slug]` | `/zh-TW/blog/tag/[slug]` | `blog.md` | `Posts`, `Tags`, `Media` | 社群 | 標題 / 文章列表 |
+| `/blog/category/[slug]` | `/zh-TW/blog/category/[slug]` | `blog.md` | `Posts`, `Categories`, `Media` | 社群 | 標題 / 文章列表 |
 | `/about` | `/zh-TW/about` | `about.md` | `Settings` | 潛在客戶 | 自我介紹 / 技能定義列表 / 合作方式 |
 | `/contact` | `/zh-TW/contact` | `contact.md` | `Settings` | 潛在客戶 | 大標語 / WhatsApp CTA / email / 語系切換 |
 | `/not-found` | `/zh-TW/not-found` | `not-found.md` | — | 訪客 | 直排標籤 / 標題 / 返回連結 |
@@ -45,7 +47,8 @@ collection 的欄位定義見 [`08-content-model.md`](./08-content-model.md)。
 | `/api/*` | — | — | — | Payload REST API（僅 REST，Workers 上不用 GraphQL） |
 | `/demos/[slug]/` | — | `demo.md` | — | 展示專案靜態產物（Vite `base: './'`），**非** Next.js 頁面 |
 | `/sitemap.xml` | — | — | — | 動態產生，含雙語 URL 與 hreflang |
-| `/robots.txt` | — | — | — | 阻擋 `/admin`、`/demo/*`、`/demos/*`、`/api/*` |
+| `/robots.txt` | — | — | — | 阻擋 `/admin`、`/api`、`/demos`；`/demo/[slug]` 放行並由頁面 noindex；未設網域時全站阻擋 |
+| `/feed.xml` | — | — | `Posts` | RSS 2.0，`?locale=zh-TW` 取中文版；未設網域時 404 |
 | `/og/[slug]` | — | — | — | OG 圖片（R2 產生，1200×630） |
 
 導覽列：`作品 / 部落格 / 關於 / 聯絡`，右側常駐 WhatsApp 行動裝置浮動按鈕。

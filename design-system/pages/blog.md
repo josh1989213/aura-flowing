@@ -75,7 +75,10 @@
 │  ┌─── 進階用法 ─────────────────────┐                │
 │  │ const { ctx } = useGSAP({...})  │  ← 等寬字      │
 │  └─────────────────────────────────┘                │
-│  #gsap  #scrolltrigger                              │
+│  #gsap  #scrolltrigger                              │  ← 連到 tag 頁
+│  ┌────────────────────────────────────────────┐    │
+│  │ 相關文章（同分類最新 2 篇）                    │    │
+│  └────────────────────────────────────────────┘    │
 │  ┌────────────────────────────────────────────┐    │
 │  │ 有問題？用 WhatsApp 討論你的專案 →            │    │
 │  └────────────────────────────────────────────┘    │
@@ -110,6 +113,17 @@
 - **AF 朱印簽名**：文章最末右下角放朱印，52 × 52（白名單第 1 項）
 - 上一篇 / 下一篇：1px 邊框、`--sumi-secondary` 文字、hover 反轉
 
+## `/blog/tag/[slug]` 與 `/blog/category/[slug]`
+
+文章叢集的落地頁，沿用 `/blog` 列表的淺色閱讀版面（`--paper`、1px 分隔線、不用卡片框）：
+
+- 頂部一條返回 `/blog` 的 mono 連結
+- H1 是標籤名（`#gsap`）或分類名
+- 文章以 `PostCard` 兩欄網格排列，依 `publishedAt` 新到舊
+- 沒有文章時顯示 `blog.empty` 的訊息，頁面仍存在（不 noindex，避免留下空的索引頁爭議時再處理）
+- 結構化資料：`CollectionPage` + `ItemList`
+- 文章頁文末的每個 tag 都連到對應的 tag 頁；分類標籤連到 category 頁
+
 ## i18n 注意
 
 - 中文文章用 `line-break: strict`，避免標點在行首
@@ -138,8 +152,13 @@
 | `/blog/[slug]` 標題 | `Posts.title` `Posts.excerpt` | 標題與摘要 |
 | `/blog/[slug]` 封面 | `Posts.cover` | 21:9 封面 |
 | `/blog/[slug]` 封面 | `Media.alt` `Media.caption` | 封面的替代文字與圖說 |
-| `/blog/[slug]` 正文 | `Posts.content` | Lexical richText |
-| `/blog/[slug]` 標籤 | `Posts.tags` | 文末標籤列 |
+| `/blog/[slug]` 正文 | `Posts.content` | Lexical richText，H2/H3 有錨點 id 供目錄與深連結 |
+| `/blog/[slug]` 標籤 | `Posts.tags` | 文末標籤列，連到 `/blog/tag/[slug]` |
+| `/blog/[slug]` 相關文章 | `Posts.category` `Posts.title` `Posts.slug` | 同分類最新 2 篇 |
+| `/blog/tag/[slug]` 標題 | `Tags.title` `Tags.slug` | 由 slug 反查標籤 |
+| `/blog/tag/[slug]` 列表 | `Posts.title` `Posts.excerpt` `Posts.cover` `Posts.publishedAt` | 同一標籤的文章，依 `publishedAt` 排序 |
+| `/blog/category/[slug]` 標題 | `Categories.title` `Categories.slug` | 由 slug 反查分類 |
+| `/blog/category/[slug]` 列表 | `Posts.title` `Posts.excerpt` `Posts.cover` `Posts.publishedAt` | 同一分類的文章，依 `publishedAt` 排序 |
 | `/blog/[slug]` 上下篇 | `Posts.slug` `Posts.title` `Posts.publishedAt` | 依 `publishedAt` 取前後筆 |
 
 - `readingTime` 是 **derived 值**（由 `content` 字數推導），**不存資料**。

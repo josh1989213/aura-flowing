@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
 
-import { breadcrumbJsonLd, blogPostingJsonLd, creativeWorkJsonLd, personJsonLd, websiteJsonLd } from './jsonld'
+import { breadcrumbJsonLd, blogPostingJsonLd, collectionPageJsonLd, creativeWorkJsonLd, itemListJsonLd, personJsonLd, websiteJsonLd } from './jsonld'
 import type { Post, Project } from '@/payload-types'
 
 const BASE = 'https://aura-flowing.com'
@@ -75,5 +75,49 @@ describe('jsonld', () => {
     vi.stubEnv('NEXT_PUBLIC_SITE_URL', '')
     expect(websiteJsonLd()).toBeNull()
     expect(blogPostingJsonLd(post, 'en')).toBeNull()
+  })
+
+  it('enriches BlogPosting with keywords, section, wordCount and isPartOf', () => {
+    const data = blogPostingJsonLd(
+      {
+        ...post,
+        category: { id: 1, title: 'Notes' },
+        tags: [{ id: 1, title: 'GSAP' }, { id: 2, title: 'three.js' }],
+        content: {
+          root: {
+            type: 'root',
+            children: [
+              {
+                type: 'paragraph',
+                children: [{ type: 'text', text: 'Hello 墨暈 scene with gsap' }],
+              },
+            ],
+          },
+        },
+      } as unknown as Post,
+      'en',
+    )
+    expect(data).toMatchObject({
+      articleSection: 'Notes',
+      keywords: 'GSAP, three.js',
+      wordCount: 6,
+      isPartOf: { '@type': 'WebSite', '@id': `${BASE}/#website` },
+    })
+  })
+
+  it('builds CollectionPage and ItemList for listing pages', () => {
+    expect(collectionPageJsonLd('zh-TW', '/blog/tag/gsap', '#GSAP')).toMatchObject({
+      '@type': 'CollectionPage',
+      '@id': `${BASE}/zh-TW/blog/tag/gsap#collection`,
+      name: '#GSAP',
+      inLanguage: 'zh-TW',
+    })
+    const list = itemListJsonLd('en', [
+      { name: 'A', path: '/blog/a' },
+      { name: 'B', path: '/blog/b' },
+    ]) as unknown as { numberOfItems: number; itemListElement: { position: number }[] }
+    expect(list.numberOfItems).toBe(2)
+    expect(list.itemListElement[1]).toMatchObject({ position: 2 })
+    expect(itemListJsonLd('en', [])).toBeNull()
   })
 })

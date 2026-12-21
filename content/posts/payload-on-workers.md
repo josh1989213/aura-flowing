@@ -30,7 +30,7 @@ Workers cannot run 600,000 PBKDF2 iterations. Set `auth.passwordHashIterations: 
 
 ## And GraphQL
 
-Use the REST and Local APIs. GraphQL on Workers is not guaranteed to work, and nothing here needs it.
+Use the REST and Local APIs. GraphQL on Workers is not guaranteed to work, and nothing here needs it. [The ink scene article](/blog/ink-scene-threejs) covers the rendering side of the same Workers constraints.
 
 <!--:zh-TW-->
 
@@ -50,4 +50,4 @@ Workers 跑不了 600,000 次 PBKDF2 迭代。在 Payload 設定裡設 `auth.pas
 
 ## 還有 GraphQL
 
-用 REST 與 Local API。GraphQL 在 Workers 上不保證可用，而這裡也不需要它。
+用 REST 與 Local API。GraphQL 在 Workers 上不保證可用，而這裡也不需要它。[墨暈場景那篇](/zh-TW/blog/墨暈場景) 講的是同一組 Workers 限制在繪製面的對應問題。

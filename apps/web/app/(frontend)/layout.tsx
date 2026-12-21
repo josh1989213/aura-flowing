@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import { JetBrains_Mono, Noto_Sans_JP, Noto_Serif_JP } from 'next/font/google'
 import { getLocale } from 'next-intl/server'
 
+import { siteUrl } from '@/lib/seo'
+
 import './globals.css'
 
 /*
@@ -39,8 +41,19 @@ const mono = JetBrains_Mono({
 })
 
 export const metadata: Metadata = {
+  // metadataBase lets every relative OG/Twitter image resolve to the real
+  // origin. Without a site URL (preview, local) Next warns on every relative
+  // URL, so it is only set when the origin is actually known.
+  ...(siteUrl() ? { metadataBase: new URL(siteUrl() as string) } : {}),
   title: 'AURA FLOWING',
   description: '互動展示專案為核心的接案作品集',
+  openGraph: { siteName: 'AURA FLOWING', type: 'website' },
+  twitter: { card: 'summary' },
+  alternates: {
+    types: {
+      'application/rss+xml': [{ url: '/feed.xml', title: 'AURA FLOWING RSS' }],
+    },
+  },
 }
 
 export default async function RootLayout({

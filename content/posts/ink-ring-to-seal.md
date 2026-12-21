@@ -104,7 +104,7 @@ Below 768px, a static SVG takes its place. That is a decision, not a gap:
 - three.js is the largest deferred chunk on the site. Parsing and compiling shaders is the most expensive thing a phone can do for a background.
 - WebGL keeps the GPU busy for as long as the page is open. On a phone that is heat and battery for an effect nobody asked to interact with.
 - Touch has no hover, so half of the ink's behaviour - the pointer parallax - has nothing to respond to.
-- The rule is at most two animated elements per viewport. On a small screen that budget belongs to the content.
+- The rule is at most two animated elements per viewport. On a small screen that budget belongs to the content, as [the scroll article](/blog/scroll-driven-motion) describes.
 - The static SVG speaks the same visual language. Degrading is a design choice, not a compromise.
 
 Reduced motion takes the same branch, so there is one fallback path, not two. The phone gets the same design language, minus one frame of motion.
@@ -201,7 +201,7 @@ return () => mql.removeEventListener('change', sync)
 - three.js 是全站最大的延遲 chunk。解析與編譯 shader 是手機為了「背景」能做的最貴的事。
 - WebGL 會讓 GPU 在頁面開著期間持續工作。在手機上，這是沒人要求互動的效果所換來的熱與耗電。
 - 觸控沒有 hover，墨的一半行為（指標視差）沒有對象可以回應。
-- 規則是每個視窗最多兩個動畫元素。在小螢幕上，這個預算該留給內容。
+- 規則是每個視窗最多兩個動畫元素。在小螢幕上，這個預算該留給內容，理由見 [滾動動效那篇](/zh-TW/blog/滾動動效)。
 - 靜態 SVG 說的是同一種視覺語言。降級是設計選擇，不是妥協。
 
 reduced motion 走同一條分支，所以只有一條降級路徑，不是兩條。手機拿到的是同一個設計語言，只是少了一格動態。

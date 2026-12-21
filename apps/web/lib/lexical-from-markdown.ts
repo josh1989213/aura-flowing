@@ -27,13 +27,20 @@ type TextNode = {
   version: 1
 }
 
+type LinkNode = {
+  type: 'link'
+  fields: { url: string; newTab: boolean; linkType: 'custom' }
+  version: 3
+  children: TextNode[]
+}
+
 type BlockNode = {
   type: string
   version: 1
   format: ''
   indent: 0
   direction: 'ltr'
-  children: TextNode[]
+  children: (TextNode | LinkNode)[]
   [key: string]: unknown
 }
 
@@ -76,24 +83,41 @@ function text(value: string, format: LexicalTextFormat = {}): TextNode {
   }
 }
 
-function block(type: string, children: TextNode[], extra: Record<string, unknown> = {}): BlockNode {
+function block(
+  type: string,
+  children: (TextNode | LinkNode)[],
+  extra: Record<string, unknown> = {},
+): BlockNode {
   return { type, version: 1, format: '', indent: 0, direction: 'ltr', children, ...extra }
+}
+
+function link(url: string, label: string): LinkNode {
+  return {
+    type: 'link',
+    fields: { url, newTab: false, linkType: 'custom' },
+    version: 3,
+    children: [text(label)],
+  }
 }
 
 /**
  * Parses inline markdown markers into a single text node per run.
- * Supports `code`, **bold**, *italic* / _italic_ and ~~strike~~.
+ * Supports `code`, **bold**, *italic* / _italic_, ~~strike~~ and
+ * [label](url) links (internal links between posts depend on the last one).
  */
-function inline(source: string): TextNode[] {
-  const nodes: TextNode[] = []
-  const pattern = /(`[^`]+`|\*\*[^*]+\*\*|~~[^~]+~~|\*[^*]+\*|_[^_]+_)/g
+function inline(source: string): (TextNode | LinkNode)[] {
+  const nodes: (TextNode | LinkNode)[] = []
+  const pattern = /(`[^`]+`|\*\*[^*]+\*\*|~~[^~]+~~|\[[^\]]+\]\([^)\s]+\)|\*[^*]+\*|_[^_]+_)/g
   let last = 0
   for (const match of source.matchAll(pattern)) {
     const index = match.index ?? 0
     if (index > last) nodes.push(text(source.slice(last, index)))
     const token = match[0]
     if (token.startsWith('`')) nodes.push(text(token.slice(1, -1), { code: true }))
-    else if (token.startsWith('**')) nodes.push(text(token.slice(2, -2), { bold: true }))
+    else if (token.startsWith('[')) {
+      const parsed = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(token)
+      if (parsed) nodes.push(link(parsed[2], parsed[1]))
+    } else if (token.startsWith('**')) nodes.push(text(token.slice(2, -2), { bold: true }))
     else if (token.startsWith('~~')) nodes.push(text(token.slice(2, -2), { strikethrough: true }))
     else nodes.push(text(token.slice(1, -1), { italic: true }))
     last = index + token.length

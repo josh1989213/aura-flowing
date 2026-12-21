@@ -39,7 +39,6 @@ export async function PostCard({ post, locale }: { post: Post; locale: Locale })
         <span aria-hidden="true">·</span>
         <ReadingTime content={post.content} template={(m) => t('minRead', { minutes: m })} />
       </div>
-
       <h3 className="mt-2 font-serif text-[1.25rem] leading-snug text-sumi-text">
         <Link href={`/blog/${post.slug}`} className="hover:text-indigo-800">
           {post.title}

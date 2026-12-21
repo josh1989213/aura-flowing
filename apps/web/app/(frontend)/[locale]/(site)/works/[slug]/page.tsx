@@ -35,6 +35,19 @@ export async function generateMetadata({
     title: project.title,
     description: project.summary,
     alternates: alternates(locale as Locale, `/works/${project.slug}`),
+    openGraph: {
+      title: project.title,
+      description: project.summary,
+      type: 'article',
+      siteName: 'AURA FLOWING',
+      locale: locale === 'zh-TW' ? 'zh_TW' : 'en_US',
+      alternateLocale: locale === 'zh-TW' ? 'en_US' : 'zh_TW',
+    },
+    twitter: {
+      card: 'summary',
+      title: project.title,
+      description: project.summary,
+    },
   }
 }
 

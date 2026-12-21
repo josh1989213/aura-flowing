@@ -14,6 +14,7 @@ type JsonLd = Record<string, unknown> & { '@context': string; '@type': string }
 
 const SITE_NAME = 'AURA FLOWING'
 const PERSON_NAME = 'AURA FLOWING'
+const GITHUB_URL = 'https://github.com/josh1989213'
 
 /**
  * Resolve a relationship field that may be a bare id or a populated doc.
@@ -27,6 +28,21 @@ function populated<T extends { id: number }>(value: T | number | null | undefine
 function absolute(url: string | null | undefined, base: string): string | undefined {
   if (!url) return undefined
   return /^https?:\/\//.test(url) ? url : new URL(url, base).toString()
+}
+
+/**
+ * Word count from a Lexical document without importing the renderer:
+ * CJK characters count as one word each, runs of Latin script as one.
+ */
+function countWords(node: unknown): number {
+  if (!node || typeof node !== 'object') return 0
+  const record = node as { type?: string; text?: string; children?: unknown[] }
+  if (record.type === 'text' && record.text) {
+    const cjk = (record.text.match(/[\u3040-\u30ff\u3400-\u9fff]/g) ?? []).length
+    const latin = (record.text.replace(/[\u3040-\u30ff\u3400-\u9fff]/g, ' ').match(/[A-Za-z0-9][A-Za-z0-9'’-]*/g) ?? []).length
+    return cjk + latin
+  }
+  return (record.children ?? []).reduce((sum: number, child) => sum + countWords(child), 0)
 }
 
 export function websiteJsonLd(): JsonLd | null {
@@ -51,6 +67,7 @@ export function personJsonLd(): JsonLd | null {
     '@id': `${base}/#person`,
     name: PERSON_NAME,
     url: base,
+    sameAs: [GITHUB_URL],
     jobTitle: 'Freelance web developer',
     knowsAbout: ['GSAP', 'three.js', 'WebGL', 'React', 'Next.js', 'Payload CMS', 'TypeScript'],
   }
@@ -61,7 +78,15 @@ export function blogPostingJsonLd(post: Post, locale: Locale): JsonLd | null {
   if (!base) return null
   const url = `${base}${localePath(locale, `/blog/${post.slug}`)}`
   const cover = populated<Media>(post.cover)
-  const image = absolute(cover?.url, base)
+  const og = populated<Media>(post.ogImage)
+  const images = [absolute(cover?.url, base), absolute(og?.url, base)].filter(
+    (image): image is string => Boolean(image),
+  )
+  const category = populated<{ id: number; title: string }>(post.category)
+  const tagTitles = (post.tags ?? [])
+    .map((tag) => (typeof tag === 'object' ? tag.title : null))
+    .filter((title): title is string => Boolean(title))
+  const words = countWords((post.content as { root?: unknown } | null)?.root)
   return {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
@@ -72,9 +97,47 @@ export function blogPostingJsonLd(post: Post, locale: Locale): JsonLd | null {
     dateModified: post.updatedAt,
     inLanguage: locale,
     mainEntityOfPage: url,
-    ...(image ? { image: [image] } : {}),
+    isPartOf: { '@type': 'WebSite', '@id': `${base}/#website`, name: SITE_NAME, url: base },
+    ...(images.length > 0 ? { image: images } : {}),
+    ...(category ? { articleSection: category.title } : {}),
+    ...(tagTitles.length > 0 ? { keywords: tagTitles.join(', ') } : {}),
+    ...(words > 0 ? { wordCount: words } : {}),
     author: { '@type': 'Person', '@id': `${base}/#person`, name: PERSON_NAME },
     publisher: { '@type': 'Organization', name: SITE_NAME, url: base },
+  }
+}
+
+export function collectionPageJsonLd(locale: Locale, path: string, name: string): JsonLd | null {
+  const base = siteUrl()
+  if (!base) return null
+  const url = `${base}${localePath(locale, path)}`
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    '@id': `${url}#collection`,
+    name,
+    url,
+    inLanguage: locale,
+    isPartOf: { '@type': 'WebSite', '@id': `${base}/#website`, name: SITE_NAME, url: base },
+  }
+}
+
+export function itemListJsonLd(
+  locale: Locale,
+  items: { name: string; path: string }[],
+): JsonLd | null {
+  const base = siteUrl()
+  if (!base || items.length === 0) return null
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    numberOfItems: items.length,
+    itemListElement: items.map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.name,
+      url: `${base}${localePath(locale, item.path)}`,
+    })),
   }
 }
 

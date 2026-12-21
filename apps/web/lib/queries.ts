@@ -1,6 +1,6 @@
 import type { Locale } from '@/i18n/routing'
 
-import { otherLocale, localeHref } from './i18n'
+import { LOCALES, otherLocale, localeHref } from './i18n'
 import { getPayloadClient } from './payload'
 import type { Post, Project } from '@/payload-types'
 
@@ -153,6 +153,127 @@ export async function getPostBySlug(locale: Locale, slug: string) {
     where: { and: [PUBLISHED, { slug: { equals: slug } }] },
   })
   return result.docs[0] ?? null
+}
+
+/**
+ * Every published document of a collection, paired across locales by id.
+ *
+ * Slugs are localized (decideLogs/07), so the same post is `/blog/scroll-driven-motion`
+ * in English and `/zh-TW/blog/滾動動效` in Chinese. A sitemap that emits both
+ * URLs must declare exactly those two as each other's hreflang alternate;
+ * recomputing the alternate from one locale's slug produces a URL that does not
+ * exist, and Google drops the whole hreflang group when it is inconsistent.
+ */
+export async function getLocalizedEntries(collection: 'posts' | 'projects') {
+  const payload = await getPayloadClient()
+
+  const perLocale = await Promise.all(
+    LOCALES.map(async (locale) => {
+      const result = await payload.find({
+        collection,
+        locale,
+        depth: 0,
+        limit: 200,
+        pagination: false,
+        where: PUBLISHED,
+      })
+      return [locale, result.docs] as const
+    }),
+  )
+
+  const byId = new Map<number, { id: number; updatedAt: string; slugs: Partial<Record<Locale, string>> }>()
+  for (const [locale, docs] of perLocale) {
+    for (const doc of docs) {
+      const entry = byId.get(doc.id) ?? { id: doc.id, updatedAt: doc.updatedAt, slugs: {} }
+      entry.slugs[locale] = doc.slug
+      byId.set(doc.id, entry)
+    }
+  }
+  return [...byId.values()]
+}
+
+export async function getTags() {
+  const payload = await getPayloadClient()
+  const result = await payload.find({ collection: 'tags', depth: 0, limit: 100, pagination: false })
+  return result.docs
+}
+
+export async function getCategories(locale: Locale) {
+  const payload = await getPayloadClient()
+  const result = await payload.find({
+    collection: 'categories',
+    locale,
+    depth: 0,
+    limit: 100,
+    pagination: false,
+  })
+  return result.docs
+}
+
+export async function getTagBySlug(slug: string) {
+  const payload = await getPayloadClient()
+  const result = await payload.find({
+    collection: 'tags',
+    depth: 0,
+    limit: 1,
+    where: { slug: { equals: slug } },
+  })
+  return result.docs[0] ?? null
+}
+
+export async function getCategoryBySlug(locale: Locale, slug: string) {
+  const payload = await getPayloadClient()
+  const result = await payload.find({
+    collection: 'categories',
+    locale,
+    depth: 0,
+    limit: 1,
+    where: { slug: { equals: slug } },
+  })
+  return result.docs[0] ?? null
+}
+
+export async function getPostsByTag(locale: Locale, tagId: number) {
+  const payload = await getPayloadClient()
+  const result = await payload.find({
+    collection: 'posts',
+    locale,
+    depth: 1,
+    limit: 24,
+    sort: '-publishedAt',
+    where: { and: [PUBLISHED, { tags: { in: [tagId] } }] },
+  })
+  return result.docs
+}
+
+export async function getPostsByCategory(locale: Locale, categoryId: number) {
+  const payload = await getPayloadClient()
+  const result = await payload.find({
+    collection: 'posts',
+    locale,
+    depth: 1,
+    limit: 24,
+    sort: '-publishedAt',
+    where: { and: [PUBLISHED, { category: { equals: categoryId } }] },
+  })
+  return result.docs
+}
+
+/** Related posts for the article footer: same category, newest first. */
+export async function getRelatedPosts(locale: Locale, post: Post, limit = 2) {
+  const categoryId = typeof post.category === 'object' ? post.category.id : post.category
+  const payload = await getPayloadClient()
+  const result = await payload.find({
+    collection: 'posts',
+    locale,
+    depth: 1,
+    limit,
+    sort: '-publishedAt',
+    where: {
+      and: [PUBLISHED, { category: { equals: categoryId } }, { id: { not_equals: post.id } }],
+    },
+  })
+  return result.docs
 }
 
 /** Neighbouring posts by publish date, for the article footer. */

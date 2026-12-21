@@ -4,6 +4,9 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import type { Locale } from '@/i18n/routing'
 import { getProjects } from '@/lib/queries'
 import { alternates } from '@/lib/seo'
+import { collectionPageJsonLd, itemListJsonLd } from '@/lib/jsonld'
+
+import { JsonLd } from '@/components/seo/JsonLd'
 
 import { VerticalLabel } from '@/components/ui/VerticalLabel'
 import { FilterBar } from '@/components/ui/FilterBar'
@@ -49,6 +52,13 @@ export default async function WorksPage({
 
   return (
     <section className="px-4 pb-24 pt-16 md:px-12">
+      <JsonLd data={collectionPageJsonLd(locale as Locale, '/works', t('title'))} />
+      <JsonLd
+        data={itemListJsonLd(
+          locale as Locale,
+          projects.map((project) => ({ name: project.title, path: `/works/${project.slug}` })),
+        )}
+      />
       <div className="mx-auto max-w-[1440px]">
         <VerticalLabel index="01" text={t('title')} />
         <h1 className="mt-6 font-serif text-[length:var(--type-h1)] leading-[1.05] tracking-[-0.02em] text-ink-100">

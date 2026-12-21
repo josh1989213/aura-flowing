@@ -51,6 +51,13 @@ describe('markdownToLexical', () => {
     expect(formats).toContain(16)
   })
 
+  it('parses inline links into link nodes with their url', () => {
+    const [paragraph] = nodes('see [the seal post](/blog/ink-ring-to-seal) for more')
+    const link = paragraph.children?.find((child) => child.type === 'link')
+    expect(link).toMatchObject({ type: 'link', fields: { url: '/blog/ink-ring-to-seal' } })
+    expect((link?.children as Node[] | undefined)?.[0].text).toBe('the seal post')
+  })
+
   it('turns a rule into a horizontalrule node', () => {
     expect(nodes('before\n\n---\n\n after')[1].type).toBe('horizontalrule')
   })

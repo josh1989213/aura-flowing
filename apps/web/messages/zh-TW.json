@@ -83,7 +83,9 @@
     "published": "發佈於 {date}",
     "prev": "上一篇",
     "next": "下一篇",
-    "whatsapp": "有問題？用 WhatsApp 討論你的專案",
+    "whatsapp": "有問題？用 WhatsApp 討論您的專案",
+    "toc": "本頁目錄",
+    "related": "相關文章",
     "empty": "目前還沒有文章。"
   },
   "about": {

@@ -18,7 +18,7 @@
 |---|---|---|---|---|---|
 | [`home.md`](./home.md) | `/` | `/zh-TW` | 潛在客戶 | Hero / 精選專案 3 / 能力 / 合作流程 / 最新文章 3 / CTA | `Settings`、`Projects`、`Posts` |
 | [`works.md`](./works.md) | `/works`、`/works/[slug]` | `/zh-TW/works`、`/zh-TW/works/[slug]` | 潛在客戶 | 篩選列 + 錯位網格 / 說明頁 | `Projects`、`Tags`、`Media` |
-| [`blog.md`](./blog.md) | `/blog`、`/blog/[slug]` | `/zh-TW/blog`、`/zh-TW/blog/[slug]` | 潛在客戶 + 社群 | 分類篩選 + 置頂大卡 + 兩欄列表 / 文章正文 | `Posts`、`Categories`、`Tags`、`Media` |
+| [`blog.md`](./blog.md) | `/blog`、`/blog/[slug]`、`/blog/tag/[slug]`、`/blog/category/[slug]` | `/zh-TW/blog`、`/zh-TW/blog/[slug]`、`/zh-TW/blog/tag/[slug]`、`/zh-TW/blog/category/[slug]` | 潛在客戶 + 社群 | 分類篩選 + 置頂大卡 + 兩欄列表 / 文章正文 / 標籤與分類集合頁 | `Posts`、`Categories`、`Tags`、`Media` |
 | [`demo.md`](./demo.md) | `/demo/[slug]` | `/zh-TW/demo/[slug]` | 潛在客戶 | 浮動工具列 + 全螢幕 iframe | `Projects` |
 | [`about.md`](./about.md) | `/about` | `/zh-TW/about` | 潛在客戶 | 自我介紹 / 技能定義列表 / 合作方式 | `Settings` |
 | [`contact.md`](./contact.md) | `/contact` | `/zh-TW/contact` | 潛在客戶 | 大標語 / WhatsApp CTA / email / 語系切換 | `Settings` |

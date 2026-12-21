@@ -4,14 +4,14 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 
 import type { Locale } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
-import { getAdjacentPosts, getPostBySlug, getSettings, resolveLocalizedSlug } from '@/lib/queries'
+import { getAdjacentPosts, getPostBySlug, getRelatedPosts, getSettings, resolveLocalizedSlug } from '@/lib/queries'
 import { alternates, siteUrl } from '@/lib/seo'
 import { blogPostingJsonLd, breadcrumbJsonLd } from '@/lib/jsonld'
 import { populated } from '@/lib/payload'
 import { whatsappHref } from '@/lib/whatsapp'
 import type { Category, Media, Post, Tag as TagDoc } from '@/payload-types'
 
-import { RichText } from '@/components/blog/RichText'
+import { RichText, extractHeadings } from '@/components/blog/RichText'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { ReadingTime } from '@/components/ui/ReadingTime'
 import { Seal } from '@/components/ui/Seal'
@@ -36,6 +36,7 @@ export async function generateMetadata({
   // only emitted when the site host is known; otherwise the tag is omitted
   // rather than pointing at localhost.
   const og = populated<Media>(post.ogImage) ?? populated<Media>(post.cover)
+  const isOgImage = Boolean(populated<Media>(post.ogImage))
   const base = siteUrl()
   const ogUrl = og?.url
     ? /^https?:\/\//.test(og.url)
@@ -52,9 +53,34 @@ export async function generateMetadata({
       title: post.title,
       description: post.excerpt,
       type: 'article',
+      siteName: 'AURA FLOWING',
+      locale: locale === 'zh-TW' ? 'zh_TW' : 'en_US',
+      alternateLocale: locale === 'zh-TW' ? 'en_US' : 'zh_TW',
+      publishedTime: post.publishedAt,
+      modifiedTime: post.updatedAt,
+      section: populated<Category>(post.category)?.title ?? undefined,
+      tags: (post.tags ?? [])
+        .map((tag) => (typeof tag === 'object' ? (tag as TagDoc).title : null))
+        .filter((tag): tag is string => Boolean(tag)),
+      // og:image dimensions are only claimed when the dedicated 1200x630 card
+      // is actually used; the 21:9 cover fallback has a different ratio.
       ...(ogUrl
-        ? { images: [{ url: ogUrl, width: 1200, height: 630, alt: og?.alt ?? post.title }] }
+        ? {
+            images: [
+              {
+                url: ogUrl,
+                alt: og?.alt ?? post.title,
+                ...(isOgImage ? { width: 1200, height: 630 } : {}),
+              },
+            ],
+          }
         : {}),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: post.title,
+      description: post.excerpt,
+      ...(ogUrl ? { images: [ogUrl] } : {}),
     },
   }
 }
@@ -80,11 +106,14 @@ export default async function PostPage({
   if (resolved.kind === 'redirect') redirect(resolved.href)
   const post = resolved.doc as Post
 
-  const [t, { prev, next }, settings] = await Promise.all([
+  const [t, { prev, next }, settings, related] = await Promise.all([
     getTranslations('blog'),
     getAdjacentPosts(locale as Locale, post.publishedAt),
     getSettings(locale as Locale),
+    getRelatedPosts(locale as Locale, post),
   ])
+
+  const headings = extractHeadings(post.content)
 
   const cover = populated<Media>(post.cover)
   const category = populated<Category>(post.category)
@@ -140,6 +169,29 @@ export default async function PostPage({
           </figure>
         ) : null}
 
+        {headings.length >= 3 ? (
+          <nav
+            aria-label="Table of contents"
+            className="mt-12 max-w-[65ch] border-y border-border-on-light py-6"
+          >
+            <p className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-sumi-secondary">
+              {t('toc')}
+            </p>
+            <ol className="mt-3 space-y-2">
+              {headings.map((heading) => (
+                <li key={heading.id} className={heading.level === 3 ? 'pl-6' : ''}>
+                  <a
+                    href={`#${heading.id}`}
+                    className="text-[0.9375rem] text-sumi-text underline-offset-4 hover:text-indigo-800 hover:underline"
+                  >
+                    {heading.text}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        ) : null}
+
         <div className="mt-12 max-w-[65ch] text-[1rem] leading-[1.85] text-sumi-text">
           <RichText data={post.content} />
         </div>
@@ -149,9 +201,12 @@ export default async function PostPage({
             {post.tags.map((tag) =>
               typeof tag === 'object' ? (
                 <li key={(tag as TagDoc).id}>
-                  <span className="font-mono text-[0.75rem] text-indigo-800">
+                  <Link
+                    href={`/blog/tag/${(tag as TagDoc).slug}`}
+                    className="font-mono text-[0.75rem] text-indigo-800 hover:underline"
+                  >
                     #{(tag as TagDoc).title}
-                  </span>
+                  </Link>
                 </li>
               ) : null,
             )}
@@ -172,6 +227,26 @@ export default async function PostPage({
               </span>
             </a>
           </div>
+        ) : null}
+
+        {related.length > 0 ? (
+          <section className="mt-12 max-w-[65ch] border-t border-border-on-light pt-8">
+            <h2 className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-sumi-secondary">
+              {t('related')}
+            </h2>
+            <ul className="mt-4 space-y-3">
+              {related.map((item) => (
+                <li key={item.id}>
+                  <Link
+                    href={`/blog/${item.slug}`}
+                    className="font-serif text-[1.125rem] text-sumi-text underline-offset-4 hover:text-indigo-800 hover:underline"
+                  >
+                    {item.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         ) : null}
 
         <div className="mt-12 flex max-w-[65ch] items-end justify-between border-t border-border-on-light pt-8">

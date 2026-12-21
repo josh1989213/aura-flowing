@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { RichText, lexicalToPlainText } from './RichText'
+import { RichText, extractHeadings, lexicalToPlainText, slugifyHeading } from './RichText'
 
 const doc = {
   root: {
@@ -106,6 +106,12 @@ describe('RichText', () => {
     expect(code?.className).toContain('whitespace-pre')
     expect(code?.textContent).toBe('float r = 0.2;\n  return r;')
   })
+
+  it('assigns heading ids that match the extracted outline', () => {
+    const { container } = render(<RichText data={doc as never} />)
+    expect(container.querySelector('h2')?.id).toBe('heading')
+    expect(extractHeadings(doc as never)[0]?.id).toBe('heading')
+  })
 })
 
 describe('lexicalToPlainText', () => {
@@ -119,5 +125,42 @@ describe('lexicalToPlainText', () => {
 
   it('returns an empty string for no document', () => {
     expect(lexicalToPlainText(undefined)).toBe('')
+  })
+})
+
+describe('slugifyHeading', () => {
+  it('keeps unicode letters so Chinese headings get a usable id', () => {
+    expect(slugifyHeading('The scene')).toBe('the-scene')
+    expect(slugifyHeading('墨暈場景')).toBe('墨暈場景')
+    expect(slugifyHeading('Clean up on unmount!')).toBe('clean-up-on-unmount')
+  })
+})
+
+describe('extractHeadings', () => {
+  const outline = {
+    root: {
+      type: 'root',
+      children: [
+        { type: 'heading', tag: 'h2', children: [{ type: 'text', text: 'The scene' }] },
+        { type: 'paragraph', children: [{ type: 'text', text: 'body' }] },
+        { type: 'heading', tag: 'h3', children: [{ type: 'text', text: 'Nested' }] },
+        { type: 'heading', tag: 'h2', children: [{ type: 'text', text: 'The scene' }] },
+        { type: 'heading', tag: 'h4', children: [{ type: 'text', text: 'Too deep' }] },
+      ],
+    },
+  }
+
+  it('collects h2 and h3 only, in document order', () => {
+    const headings = extractHeadings(outline as never)
+    expect(headings.map((heading) => heading.text)).toEqual(['The scene', 'Nested', 'The scene'])
+    expect(headings.map((heading) => heading.level)).toEqual([2, 3, 2])
+  })
+
+  it('de-duplicates repeated headings so ids stay unique', () => {
+    expect(extractHeadings(outline as never).map((heading) => heading.id)).toEqual(['the-scene', 'nested', 'the-scene-1'])
+  })
+
+  it('returns an empty list for an empty document', () => {
+    expect(extractHeadings(null)).toEqual([])
   })
 })

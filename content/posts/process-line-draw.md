@@ -65,7 +65,7 @@ scrollTrigger: {
 
 ## Two animations, one viewport
 
-The section already had one animation: the `<ol>` itself is marked `data-motion="current"` and drifts with a parallax of up to 120px. The line is the second. The rule is at most two animated elements per viewport, so this section is exactly at budget - no third effect can be added without removing one.
+The section already had one animation: the `<ol>` itself is marked `data-motion="current"` and drifts with a parallax of up to 120px. The line is the second. The rule is at most two animated elements per viewport, so this section is exactly at budget - no third effect can be added without removing one. [The seal article](/blog/ink-ring-to-seal) explains the same budget from the shader side.
 
 The parallax is applied by [`useMotion`](../../apps/web/lib/motion/useMotion.ts), which filters to the outermost declared element:
 
@@ -161,7 +161,7 @@ scrollTrigger: {
 
 ## 一個視窗，兩個動畫
 
-這個區塊原本就有一個動畫：`<ol>` 標了 `data-motion="current"`，做最多 120px 的視差。線是第二個。規則是每個視窗最多兩個動畫元素，所以這裡剛好用完預算，要再加第三個效果就得先拿掉一個。
+這個區塊原本就有一個動畫：`<ol>` 標了 `data-motion="current"`，做最多 120px 的視差。線是第二個。規則是每個視窗最多兩個動畫元素，所以這裡剛好用完預算，要再加第三個效果就得先拿掉一個。[朱印那篇](/zh-TW/blog/同心圓到朱印) 從 shader 的角度講同一份預算。
 
 視差由 [`useMotion`](../../apps/web/lib/motion/useMotion.ts) 套用，它只保留最外層的宣告元素：
 

@@ -24,7 +24,7 @@ An ink-wash look is mostly restraint: a few soft particles, low contrast, and mo
 
 ## Respect reduced motion
 
-When `prefers-reduced-motion: reduce` is set, do not load three.js at all. Show a static ink PNG and skip the parallax. Loading 400KB of 3D code to render a still image is the wrong trade.
+When `prefers-reduced-motion: reduce` is set, do not load three.js at all. Show a static ink PNG and skip the parallax. Loading 400KB of 3D code to render a still image is the wrong trade. [The seal article](/blog/ink-ring-to-seal) makes the same cost argument for phones, where the scene is not loaded at all.
 
 ## Clean up on unmount
 
@@ -47,7 +47,7 @@ Leaking a WebGL context across route changes will eventually crash the tab. The 
 
 ## 尊重 reduced motion
 
-`prefers-reduced-motion: reduce` 時完全不要載入 three.js。顯示靜態墨暈 PNG，並停用視差。為了畫一張靜圖而下載 400KB 的 3D 程式碼，是錯的交換。
+`prefers-reduced-motion: reduce` 時完全不要載入 three.js。顯示靜態墨暈 PNG，並停用視差。為了畫一張靜圖而下載 400KB 的 3D 程式碼，是錯的交換。[朱印那篇](/zh-TW/blog/同心圓到朱印) 用同樣的成本論證解釋手機為何完全不載入場景。
 
 ## 卸載時清理
 

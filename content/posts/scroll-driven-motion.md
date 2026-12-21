@@ -26,7 +26,7 @@ The fix is not a faster listener. It is to stop listening for cheap reads and le
 
 ## Let ScrollTrigger do the scheduling
 
-ScrollTrigger already coalesces scroll events into a single update per frame, and it knows when a section is off-screen. Pinning and scrubbing then become declarative instead of hand-rolled math.
+ScrollTrigger already coalesces scroll events into a single update per frame, and it knows when a section is off-screen. Pinning and scrubbing then become declarative instead of hand-rolled math. [The 1px line article](/blog/process-line-draw) is a worked example of `scrub` with damping.
 
 > Measure before you optimize. A scroll listener that writes layout properties will always lose to one that only touches transform.
 
@@ -44,6 +44,6 @@ ScrollTrigger already coalesces scroll events into a single update per frame, an
 
 ## 交給 ScrollTrigger 排程
 
-ScrollTrigger 已經把 scroll 事件合併成每幀一次更新，而且知道區段何時離開畫面。釘住與 scrub 因此變成宣告式，而不用手算。
+ScrollTrigger 已經把 scroll 事件合併成每幀一次更新，而且知道區段何時離開畫面。釘住與 scrub 因此變成宣告式，而不用手算。[1px 線那篇](/zh-TW/blog/合作流程的線) 是 `scrub` 加阻尼的實例。
 
 > 先量測再優化。會寫 layout 屬性的 scroll 監聽器，永遠輸給只碰 transform 的那個。

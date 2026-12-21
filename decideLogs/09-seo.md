@@ -15,6 +15,11 @@
 4. **關鍵詞表是單一真實來源**：每頁一個主查詢，記錄在本檔。
 5. **外部 SEO 方法論以 skill 形式引入**，放在 `.agents/skills/`，
    不改本站紅線。
+6. **sitemap 的 alternate 由文件本身推導**：`getLocalizedEntries` 依 id 把
+   同一文件在各語系的真實 slug 配在一起。用單一語系的 slug 重算 alternate
+   會產生不存在的 URL，整組 hreflang 會被丟棄。
+7. **集合頁（tag / category）是文章叢集的骨幹**：標籤與分類不再是純文字，
+   每個都有可索引的落地頁。
 
 ## 理由
 
@@ -35,6 +40,7 @@
 | demo 包裝頁 | metadata `noindex, nofollow` | `demo/[slug]/page.tsx` |
 | 靜態 demo | `/demos/<slug>/` 是建置產出，不是頁面 | `build-demos.mjs` |
 | 既有缺口（2026-12-21 發現） | sitemap 缺動態頁、robots 擋 `/demo`、無 JSON-LD、預覽可索引 | 本批 spec |
+| 既有缺口（第二輪，2026-12-21） | sitemap 動態項目的 hreflang 指向錯誤 slug、無 RSS、無 tag/category 頁、文章無內部連結與錨點、meta 無 `metadataBase` 與 twitter 卡 | `runs/decisions/2026-12-21-blog-seo-audit.md` |
 
 ## robots 原則
 
@@ -55,6 +61,10 @@ AI 爬蟲（`GPTBot`、`ClaudeBot`、`PerplexityBot`、`Google-Extended`）
 | 全站（`[locale]/layout.tsx`） | `WebSite`、`Person` | `websiteJsonLd`、`personJsonLd` |
 | `/blog/[slug]` | `BlogPosting`、`BreadcrumbList` | `blogPostingJsonLd`、`breadcrumbJsonLd` |
 | `/works/[slug]` | `CreativeWork`、`BreadcrumbList` | `creativeWorkJsonLd`、`breadcrumbJsonLd` |
+| `/blog`、`/works`、`/blog/tag/[slug]`、`/blog/category/[slug]` | `CollectionPage`、`ItemList` | `collectionPageJsonLd`、`itemListJsonLd` |
+
+`BlogPosting` 另帶 `keywords`（tags + 分類）、`articleSection`、`wordCount`、
+`isPartOf`（指 `#website`）與 cover + ogImage 兩張圖。
 
 ## 關鍵詞表
 
