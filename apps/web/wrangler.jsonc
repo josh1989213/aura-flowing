@@ -8,6 +8,9 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://aura-flowing.com"
+  },
   "observability": {
     "enabled": true,
     "traces": {

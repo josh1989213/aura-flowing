@@ -76,3 +76,29 @@ GSC 看到的是被封鎖＋空 sitemap 的組合，不是 Cloudflare 擋 Google
 
 回 Google Search Console 的 Sitemaps 頁按「重新提交」，
 Bing Webmaster Tools 也重新抓取一次。
+
+---
+
+## 追加：正式站被覆蓋與永久修復（06:53–07:00）
+
+使用者回報 sitemap 仍為空。重現確認：`?probe=` cache-bust + Googlebot UA
+都拿到 110 bytes / 0 URL；robots 回到 `Disallow: /`、feed 404。
+Cloudflare deployments 顯示 22:52 UTC（台灣 06:52）又有一筆 wrangler
+部署（version `23691511`）覆蓋了 22:46 的修復版（`3750d7e2`）。
+
+永久修復：
+
+- 決策見 `runs/decisions/2026-12-22-runtime-site-url.md`。
+- `apps/web/wrangler.jsonc` 新增
+  `vars.NEXT_PUBLIC_SITE_URL=https://aura-flowing.com`。
+- `npx wrangler deploy`（新 version `2be613c2` 後又有 runtime var 版）。
+- Cloudflare Worker settings 確認 binding 為
+  `{ name: NEXT_PUBLIC_SITE_URL, type: plain_text, text: https://aura-flowing.com }`。
+
+### 驗證（runtime binding 生效後）
+
+- `/sitemap.xml?final=<ticks>`：200，54 個 `<loc>`、26491 bytes
+- `/robots.txt`：200，`Allow: /` 且有 `Sitemap:` 宣告
+- `/feed.xml`：200
+- 即使之後有沒有 build-time env 的部署，runtime binding 仍會注入正式 URL
+  （OpenNext init 的 `process.env[key] ??= nextEnvVars[mode][key]`）
