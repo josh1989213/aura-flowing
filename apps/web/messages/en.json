@@ -16,11 +16,40 @@
   },
   "home": {
     "heroLabel": "Portfolio",
-    "heroTitle": "Ink, indigo, flow, space",
+    "heroTitle": "Ink, indigo, flow, space, seep",
     "heroLead": "A freelance portfolio built around interactive demo projects: frontend motion engineering with GSAP and three.js for the web.",
     "heroLocation": "Taipei · remote",
     "heroCta": "View demos",
     "heroWhatsapp": "Chat on WhatsApp",
+    "principle": "Service principle",
+    "principleLead": "These five words give your site the pull of a story: what you get is a page that actually tells one, and keeps visitors reading to the end.",
+    "principleWords": {
+      "ink": {
+        "word": "Ink",
+        "quality": "Where the brand gets its ink",
+        "detail": "Tone first, layout second: your character shapes the whole site instead of a template."
+      },
+      "indigo": {
+        "word": "Indigo",
+        "quality": "A planned blueprint",
+        "detail": "Every section, button and interaction is drawn once on the blueprint; together they make your story."
+      },
+      "flow": {
+        "word": "Flow",
+        "quality": "Moving with the story",
+        "detail": "With the blueprint set, structure and motion follow the content; visitors leave remembering the story you told."
+      },
+      "space": {
+        "word": "Space",
+        "quality": "Performance, craft and interaction",
+        "detail": "Nothing filled just to fill: whitespace lets the point show, and keeps the site light. Speed, how visitors feel, the pace of the narrative, the balance between mobile and desktop, all of it matters to me."
+      },
+      "seep": {
+        "word": "Seep",
+        "quality": "Details decide the impression",
+        "detail": "Every small detail spreads like ink on paper, seeping the brand into memory; your story stays in everyone's eyes."
+      }
+    },
     "works": "Selected works",
     "worksAll": "See all",
     "worksAllButton": "All works",
@@ -62,6 +91,10 @@
       "skincare": "Skincare"
     },
     "viewDemo": "View demo",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "designNote": "Design idea",
+    "motionNote": "Motion notes",
     "back": "Back to works",
     "whatIsIt": "What it is",
     "techBreakdown": "Under the hood",

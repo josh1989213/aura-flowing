@@ -5,6 +5,7 @@ import { populated } from '@/lib/payload'
 import type { Media, Project, Tag as TagDoc } from '@/payload-types'
 
 import { Tag } from './Tag'
+import { ProjectCardDetails } from './ProjectCardDetails'
 
 /**
  * Project card (design-system/pages/works.md).
@@ -67,9 +68,19 @@ export async function ProjectCard({
             {project.title}
           </Link>
         </h3>
-        <p className="mt-3 line-clamp-2 text-[0.9375rem] leading-relaxed text-ink-300">
-          {project.designConcept}
-        </p>
+        <ProjectCardDetails
+          designConcept={project.designConcept}
+          motionNotes={(project.interactionNotes ?? []).map((note) => ({
+            action: note.action,
+            result: note.result,
+          }))}
+          labels={{
+            expand: t('expand'),
+            collapse: t('collapse'),
+            design: t('designNote'),
+            motion: t('motionNote'),
+          }}
+        />
         {tags.length > 0 ? (
           <ul className="mt-6 flex flex-wrap gap-x-4 gap-y-2">
             {tags.map((tag) => (

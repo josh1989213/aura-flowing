@@ -43,7 +43,7 @@ export const Projects: CollectionConfig = {
       required: true,
       localized: true,
       admin: {
-        description: '設計構想。卡片下方 2–3 行。',
+        description: '設計構想含美術方向。卡片下方預設 2 行，可展開看全文。',
       },
     },
     {

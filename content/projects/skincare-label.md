@@ -20,8 +20,8 @@ zhInteractions:
   - 點擊 => 色盤在兩種情緒間切換
 summary: An interactive skincare brand page built for the demo repertoire.
 zhSummary: 為展示專案系列打造的互動保養品品牌頁。
-designConcept: "Quiet luxury without gloss: matte paper, thin lines, and one soft light that never loops."
-zhDesignConcept: 不靠光澤的安靜質感：霧面紙、細線，以及一道不循環的柔光。
+designConcept: "Quiet luxury without gloss: matte paper, thin lines, and one soft light that never loops. Art direction: cream ground, hairline serif type, label-like badges."
+zhDesignConcept: 不靠光澤的安靜質感：霧面紙、細線，以及一道不循環的柔光。美術方向：米白底、細襯線字、標籤式的圓角小牌。
 status: published
 ---
 
@@ -39,7 +39,7 @@ Every effect is driven by interaction, so the page stays quiet until you touch i
 
 這是保養品品牌展示專案：一個可以真正操作的獨立品牌頁。
 
-每個效果都由互動驅動，所以頁面在你碰它之前保持安靜。
+每個效果都由互動驅動，所以頁面在您碰它之前保持安靜。
 
 ## 可以試試
 

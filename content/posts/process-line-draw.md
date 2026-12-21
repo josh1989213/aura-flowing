@@ -68,7 +68,6 @@ scrollTrigger: {
 The section already had one animation: the `<ol>` itself is marked `data-motion="current"` and drifts with a parallax of up to 120px. The line is the second. The rule is at most two animated elements per viewport, so this section is exactly at budget - no third effect can be added without removing one. [The seal article](/blog/ink-ring-to-seal) explains the same budget from the shader side.
 
 The parallax is applied by [`useMotion`](../../apps/web/lib/motion/useMotion.ts), which filters to the outermost declared element:
-
 ```ts
 const outermost = (selector: string) =>
   gsap.utils.toArray<HTMLElement>(selector, el).filter((item) => {
@@ -155,7 +154,7 @@ scrollTrigger: {
 }
 ```
 
-`top 80%` 的意思是：線的頂端到達視窗 80% 高時開始，也就是剛從底部進入時。`bottom 40%` 在線的底端通過 40% 時結束，大約是區塊居中、即將離開的時刻。線在你還看得到它的時候畫完，而不是等它消失之後。
+`top 80%` 的意思是：線的頂端到達視窗 80% 高時開始，也就是剛從底部進入時。`bottom 40%` 在線的底端通過 40% 時結束，大約是區塊居中、即將離開的時刻。線在您還看得到它的時候畫完，而不是等它消失之後。
 
 `scrub` 把進度綁在捲動位置上，不用計時器播放。往回捲，線就退回去。規格寫的是 `scrub: true`，實作是 `scrub: 0.6`，也就是同樣的行為加上 0.6 秒的追趕阻尼。差別在於硬 scrub 會緊貼滾輪跳動，有阻尼則會沉澱下來，讀起來像墨跟著捲動，而不是一條進度條。
 
@@ -164,7 +163,6 @@ scrollTrigger: {
 這個區塊原本就有一個動畫：`<ol>` 標了 `data-motion="current"`，做最多 120px 的視差。線是第二個。規則是每個視窗最多兩個動畫元素，所以這裡剛好用完預算，要再加第三個效果就得先拿掉一個。[朱印那篇](/zh-TW/blog/同心圓到朱印) 從 shader 的角度講同一份預算。
 
 視差由 [`useMotion`](../../apps/web/lib/motion/useMotion.ts) 套用，它只保留最外層的宣告元素：
-
 ```ts
 const outermost = (selector: string) =>
   gsap.utils.toArray<HTMLElement>(selector, el).filter((item) => {
@@ -192,7 +190,7 @@ reduced motion 在這裡不是特例，而是初始狀態。SVG 線只是疊在�
 
 Hero 的 three.js 場景以 768px 為門檻：以下不載入 WebGL，改顯示靜態 SVG，理由是 chunk 大小、GPU 發熱與耗電。
 
-這條線沒有門檻，而對比正是重點。Hero 的成本是一個 WebGL context、一次 shader 編譯與持續的 render loop；線的成本是 1px 欄位上的一個 paint 屬性。一個是沒人要求互動的背景，一個是 60 行的元件，負責告訴你流程走到哪裡。同一套動效規則套用在兩者上，但落在相反的兩邊，因為成本根本不能相比。
+這條線沒有門檻，而對比正是重點。Hero 的成本是一個 WebGL context、一次 shader 編譯與持續的 render loop；線的成本是 1px 欄位上的一個 paint 屬性。一個是沒人要求互動的背景，一個是 60 行的元件，負責告訴您流程走到哪裡。同一套動效規則套用在兩者上，但落在相反的兩邊，因為成本根本不能相比。
 
 ## 不動的部分
 

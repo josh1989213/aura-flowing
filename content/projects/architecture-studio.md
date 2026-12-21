@@ -20,8 +20,8 @@ zhInteractions:
   - 點擊 => 色盤在兩種情緒間切換
 summary: An interactive architecture showcase built for the demo repertoire.
 zhSummary: 為展示專案系列打造的互動建築網站。
-designConcept: "Ink on paper: a restrained palette, one accent, and motion that follows the pointer instead of playing on a loop."
-zhDesignConcept: 紙上落墨：克制的色盤、唯一的強調色，動效跟隨指標而不是無限循環。
+designConcept: "Ink on paper: a restrained palette, one accent, and motion that follows the pointer instead of playing on a loop. Art direction: warm paper ground, sumi linework, blueprint-thin rules."
+zhDesignConcept: 紙上落墨：克制的色盤、唯一的強調色，動效跟隨指標而不是無限循環。美術方向：暖紙底、墨線、藍圖般的細線。
 status: published
 ---
 
@@ -39,7 +39,7 @@ Every effect is driven by interaction, so the page stays quiet until you touch i
 
 這是建築事務所展示專案：一個可以真正操作的獨立品牌頁。
 
-每個效果都由互動驅動，所以頁面在你碰它之前保持安靜。
+每個效果都由互動驅動，所以頁面在您碰它之前保持安靜。
 
 ## 可以試試
 

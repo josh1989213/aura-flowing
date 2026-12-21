@@ -20,8 +20,8 @@ zhInteractions:
   - 點擊 => 色盤在兩種情緒間切換
 summary: An interactive coffee brand page built for the demo repertoire.
 zhSummary: 為展示專案系列打造的互動咖啡品牌頁。
-designConcept: "Warm paper and deep sumi: the cup is the only bright object, everything else recedes."
-zhDesignConcept: 暖紙與深墨：杯子是唯一明亮的物件，其餘全部退後。
+designConcept: "Warm paper and deep sumi: the cup is the only bright object, everything else recedes. Art direction: roasted brown ground, warm cream type, a single steam curve."
+zhDesignConcept: 暖紙與深墨：杯子是唯一明亮的物件，其餘全部退後。美術方向：烘焙棕底、暖米白字、一道蒸氣曲線。
 status: published
 ---
 
@@ -39,7 +39,7 @@ Every effect is driven by interaction, so the page stays quiet until you touch i
 
 這是咖啡品牌展示專案：一個可以真正操作的獨立品牌頁。
 
-每個效果都由互動驅動，所以頁面在你碰它之前保持安靜。
+每個效果都由互動驅動，所以頁面在您碰它之前保持安靜。
 
 ## 可以試試
 

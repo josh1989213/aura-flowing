@@ -155,11 +155,11 @@
 | `/blog/[slug]` 正文 | `Posts.content` | Lexical richText，H2/H3 有錨點 id 供目錄與深連結 |
 | `/blog/[slug]` 標籤 | `Posts.tags` | 文末標籤列，連到 `/blog/tag/[slug]` |
 | `/blog/[slug]` 相關文章 | `Posts.category` `Posts.title` `Posts.slug` | 同分類最新 2 篇 |
+| `/blog/[slug]` 上下篇 | `Posts.slug` `Posts.title` `Posts.publishedAt` | 依 `publishedAt` 取前後筆 |
 | `/blog/tag/[slug]` 標題 | `Tags.title` `Tags.slug` | 由 slug 反查標籤 |
 | `/blog/tag/[slug]` 列表 | `Posts.title` `Posts.excerpt` `Posts.cover` `Posts.publishedAt` | 同一標籤的文章，依 `publishedAt` 排序 |
 | `/blog/category/[slug]` 標題 | `Categories.title` `Categories.slug` | 由 slug 反查分類 |
 | `/blog/category/[slug]` 列表 | `Posts.title` `Posts.excerpt` `Posts.cover` `Posts.publishedAt` | 同一分類的文章，依 `publishedAt` 排序 |
-| `/blog/[slug]` 上下篇 | `Posts.slug` `Posts.title` `Posts.publishedAt` | 依 `publishedAt` 取前後筆 |
 
 - `readingTime` 是 **derived 值**（由 `content` 字數推導），**不存資料**。
   理由：內容改了但閱讀時間沒更新，是訪客最容易發現的資料漂移。

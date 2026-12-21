@@ -6,8 +6,8 @@
 # shared by all locales (reusing it fails with a UNIQUE constraint error).
 # Paragraphs inside a rich-text field are separated by ||.
 
-tagline: Ink, indigo, flow, space
-zhTagline: 墨、藍、流、間
+tagline: Ink, indigo, flow, space, seep
+zhTagline: 墨、藍、流、間、滲
 
 siteName: AURA FLOWING
 zhSiteName: AURA FLOWING

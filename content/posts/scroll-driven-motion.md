@@ -32,7 +32,7 @@ ScrollTrigger already coalesces scroll events into a single update per frame, an
 
 <!--:zh-TW-->
 
-一個在每個事件裡讀 layout、再寫 `top`/`left` 的 scroll 監聽器一定會輸。你每碰一次，瀏覽器就得重算 style 與 layout，而且全在主執行緒上。
+一個在每個事件裡讀 layout、再寫 `top`/`left` 的 scroll 監聽器一定會輸。您每碰一次，瀏覽器就得重算 style 與 layout，而且全在主執行緒上。
 
 解法不是寫更快的監聽器，而是把便宜的讀取省下來，交給動效函式庫批次處理。
 

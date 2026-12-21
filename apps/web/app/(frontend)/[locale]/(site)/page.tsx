@@ -15,6 +15,7 @@ import { PostCard } from '@/components/ui/PostCard'
 import { MotionAction } from '@/components/ui/MotionAction'
 import { ProcessSteps } from '@/components/home/ProcessSteps'
 import { Capabilities } from '@/components/home/Capabilities'
+import { DesignPrinciple } from '@/components/home/DesignPrinciple'
 import { MaskHeading } from '@/components/hero/MaskHeading'
 import { InkScene } from '@/components/hero/InkScene'
 
@@ -28,9 +29,9 @@ export async function generateMetadata({
 }
 
 /**
- * Home page, six sections (design-system/pages/home.md):
- * 01 Hero, 02 featured works, 03 capabilities, 04 process,
- * 05 latest posts (the site's only light block), 06 CTA inverted.
+ * Home page, seven sections (design-system/pages/home.md):
+ * 01 Hero, 02 design principle, 03 featured works, 04 capabilities,
+ * 05 process, 06 latest posts (the site's only light block), 07 CTA inverted.
  *
  * The three.js ink scene is P4; the hero keeps its right five columns for
  * the static ink-wash placeholder so the layout does not move when it
@@ -96,13 +97,26 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      {/* 02 Featured works */}
+      {/* 02 Design principle */}
+      <section data-motion="permeate" className="border-t border-sumi-600 px-4 py-24 md:px-12">
+        <div className="mx-auto max-w-[1440px]">
+          <h2 className="flex items-baseline gap-4 font-serif text-[length:var(--type-h2)] leading-[1.15] text-ink-100">
+            <span className="font-mono text-[0.75rem] uppercase tracking-[0.28em] text-indigo-300">
+              01 /
+            </span>
+            {t('principle')}
+          </h2>
+          <DesignPrinciple />
+        </div>
+      </section>
+
+      {/* 03 Featured works */}
       <section data-motion="permeate" className="border-t border-sumi-600 px-4 py-24 md:px-12">
         <div className="mx-auto max-w-[1440px]">
           <div className="flex items-end justify-between gap-6">
             <h2 className="flex items-baseline gap-4 font-serif text-[length:var(--type-h2)] leading-[1.15] text-ink-100">
               <span className="font-mono text-[0.75rem] uppercase tracking-[0.28em] text-indigo-300">
-                01 /
+                02 /
               </span>
               {t('works')}
             </h2>
@@ -144,38 +158,38 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      {/* 03 Capabilities */}
+      {/* 04 Capabilities */}
       <section data-motion="permeate" className="border-t border-sumi-600 bg-sumi-800 px-4 py-24 md:px-12">
         <div className="mx-auto max-w-[1440px]">
           <h2 className="flex items-baseline gap-4 font-serif text-[length:var(--type-h2)] leading-[1.15] text-ink-100">
-            <span className="font-mono text-[0.75rem] uppercase tracking-[0.28em] text-indigo-300">
-              02 /
-            </span>
+              <span className="font-mono text-[0.75rem] uppercase tracking-[0.28em] text-indigo-300">
+                03 /
+              </span>
             {t('capabilities')}
           </h2>
           <Capabilities />
         </div>
       </section>
 
-      {/* 04 Process */}
+      {/* 05 Process */}
       <section data-motion="permeate" className="border-t border-sumi-600 px-4 py-24 md:px-12">
         <div className="mx-auto max-w-[1440px]">
           <h2 className="flex items-baseline gap-4 font-serif text-[length:var(--type-h2)] leading-[1.15] text-ink-100">
             <span className="font-mono text-[0.75rem] uppercase tracking-[0.28em] text-indigo-300">
-              03 /
-            </span>
+                04 /
+              </span>
             {t('process')}
           </h2>
           <ProcessSteps steps={settings.processSteps ?? []} />
         </div>
       </section>
 
-      {/* 05 Latest posts: the only light block on the home page */}
+      {/* 06 Latest posts: the only light block on the home page */}
       <section data-motion="permeate" data-surface="light" className="px-4 py-24 md:px-12">
         <div className="mx-auto max-w-[1440px]">
           <h2 className="flex items-baseline gap-4 font-serif text-[length:var(--type-h2)] leading-[1.15]">
             <span className="font-mono text-[0.75rem] uppercase tracking-[0.28em] text-indigo-800">
-              04 /
+              05 /
             </span>
             {t('journal')}
           </h2>
@@ -193,7 +207,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      {/* 06 CTA: no background of its own, so the fixed ink layer shows
+      {/* 07 CTA: no background of its own, so the fixed ink layer shows
           through; the ink gathers around the seal above the WhatsApp button. */}
       <section data-motion="permeate" className="px-4 py-24 md:px-12">
         <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-start gap-x-4 gap-y-8 md:grid-cols-12 md:gap-12">

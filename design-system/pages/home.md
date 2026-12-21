@@ -9,13 +9,14 @@
 | # | 區段 | 背景 | 直排標籤 |
 |---|---|---|---|
 | 01 | Hero | `--sumi-900`（three.js 墨暈場景） | `00 / Portfolio` |
-| 02 | 精選展示專案 | `--sumi-900` | `01 / Selected Works` |
-| 03 | 能力 | `--sumi-900` → `--sumi-800` 分界 | `02 / Capabilities` |
-| 04 | 合作流程 | `--sumi-900` | `03 / Process` |
-| 05 | 最新文章 | `--paper`（淺色區，與暗色形成呼吸） | `04 / Journal` |
-| 06 | CTA | 無背景（透出 `--sumi-900`，墨團在右側聚合成朱印） | `05 / Contact` |
+| 02 | 服務理念 | `--sumi-900` | `01 / Service Principle` |
+| 03 | 精選展示專案 | `--sumi-900` | `02 / Selected Works` |
+| 04 | 能力 | `--sumi-900` → `--sumi-800` 分界 | `03 / Capabilities` |
+| 05 | 合作流程 | `--sumi-900` | `04 / Process` |
+| 06 | 最新文章 | `--paper`（淺色區，與暗色形成呼吸） | `05 / Journal` |
+| 07 | CTA | 無背景（透出 `--sumi-900`，墨團在右側聚合成朱印） | `06 / Contact` |
 
-第 05 區是全站**唯一**的淺色區塊（首頁），第 06 區回到墨底，
+第 06 區是全站**唯一**的淺色區塊（首頁），第 07 區回到墨底，
 以墨聚合成朱印收尾。
 其餘頁面各自的淺色區規則見各頁覆寫。
 
@@ -23,7 +24,7 @@
 
 ```
 ┌──────────────────────────────────────────────────────────┐
-│  ■ AURA        Work   Blog   About   Contact   [WhatsApp]│
+│  ■ AURA FLOWING  Work   Blog   About   Contact   [WhatsApp]│
 │                                                          │
 │  00                        ██ three.js 墨暈場景 ██        │
 │  / Portfolio                                             │
@@ -44,6 +45,26 @@
 - 場景在右 5 欄區域內，或全幅但只在前 7 欄有文字
 - 場景**不疊加漸層遮罩**，靠文字本身的對比（18.97）勝出
 - 底部一行 `台北 · 遠端接案` 用 mono label 12px，`--ink-500`
+- 主標讀 `Settings.tagline`（五字訣「墨、藍、流、間、滲」），message 檔的
+  `home.heroTitle` 只是 fallback，兩者必須一致
+
+## 服務理念
+
+來源：五字訣見 `design-system/MASTER.md` 第一節與 `DECISIONS.md` UX-023；
+本區的職責是把五字翻成**客戶聽得懂的服務承諾**，不是解釋視覺手法。
+
+- 五字：**墨・藍・流・間・滲**
+- 區段編號 `01 /`，標題走 `home.principle`（「服務理念」）
+- 開頭一句 `home.principleLead`：發案給我能拿到什麼
+- 五列清單，`divide-y` + `border-y` 的 1px 線，不用卡片：
+  - 左 3 欄：mono 編號 + 漢字（Noto Serif 32px）
+  - 中 4 欄：`quality`，一句服務品質（`--ink-300`）
+  - 右 5 欄：`detail`，具體承諾（`--ink-100`）
+- **不寫實作手段**（技術棧、動畫參數、色票名稱、遮罩做法）。那些屬於
+  作品集卡片的「設計理念」與「動態解說」，不屬於首頁。
+- 桌機三欄、手機單欄堆疊
+- 不用磁吸、不用 hover 反轉：這一區是閱讀區，不是操作區
+- `data-motion="permeate"`，reduced-motion 下直接顯示
 
 ## 精選展示專案（3 個）
 
@@ -88,6 +109,7 @@
 每個動效依 `MASTER.md` 6.0 標上動詞（滲 `permeate` / 流 `current`）：
 
 - Hero 標題字元遮罩上升 → **滲**
+- 服務理念區段 → **滲**（進場淡入，reduced-motion 下直接顯示）
 - Hero 場景滑鼠視差 → **流**；只做**一次**進場動畫，不要持續旋轉到訪客離開
 - 精選區的 ScrollTrigger `batch` stagger 0.06 → **滲**
 - 能力標籤磁吸 → **流**
@@ -107,6 +129,7 @@
 | 區塊 | 內容來源 | 欄位用途 |
 |---|---|---|
 | Hero | `Settings.siteName` `Settings.tagline` | 站名與副標 |
+| 服務理念 | 靜態 | 走 next-intl message 檔（`home.principle*`） |
 | 精選展示專案 | `Projects.title` `Projects.designConcept` `Projects.cardVideo` `Projects.cardPoster` `Projects.techTags` | 取 `featured = true` 者，依 `order` 排序取 3 個 |
 | 能力 | 靜態 | 走 next-intl message 檔 |
 | 合作流程 | `Settings.processSteps` | 陣列，每項的 `title` / `note` 對應一步 |

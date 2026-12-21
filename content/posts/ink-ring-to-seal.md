@@ -115,7 +115,7 @@ Reduced motion takes the same branch, so there is one fallback path, not two. Th
 
 ## 一切都是距離
 
-畫墨的 shader 不畫形狀。它對每個像素只問一個問題：你離中心多遠？
+畫墨的 shader 不畫形狀。它對每個像素只問一個問題：您離中心多遠？
 
 ```glsl
 float dHead = length(q - headCenter) / pathScale(t);

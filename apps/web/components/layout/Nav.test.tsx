@@ -52,7 +52,10 @@ describe('Nav', () => {
   it('shows the seal, the wordmark and every primary route', () => {
     renderNav()
     expect(screen.getByRole('img', { name: 'AURA FLOWING seal' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'AURA FLOWING home' })).toHaveAttribute('href', '/')
+    const home = screen.getByRole('link', { name: 'AURA FLOWING home' })
+    expect(home).toHaveAttribute('href', '/')
+    // The wordmark spells out both halves of the name, not just "AURA".
+    expect(home).toHaveTextContent('AURA FLOWING')
 
     const primary = screen.getByRole('navigation', { name: 'Primary' })
     expect(within(primary).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual([

@@ -16,11 +16,40 @@
   },
   "home": {
     "heroLabel": "作品集",
-    "heroTitle": "墨、藍、流、間",
+    "heroTitle": "墨、藍、流、間、滲",
     "heroLead": "以互動展示專案為核心的接案作品集：用 GSAP 與 three.js 做網頁前端動效工程。",
     "heroLocation": "台北 · 遠端接案",
     "heroCta": "查看展示專案",
     "heroWhatsapp": "WhatsApp 聊聊",
+    "principle": "服務理念",
+    "principleLead": "這五個字，讓您的網站更有敘事的魅力：您會得到一個真正會說故事、而且能讓訪客把故事看完的頁面。",
+    "principleWords": {
+      "ink": {
+        "word": "墨",
+        "quality": "品牌的著墨點",
+        "detail": "先落定品牌的墨色，再談版面：您的氣質決定整個網站，而不是套用模板。"
+      },
+      "indigo": {
+        "word": "藍",
+        "quality": "規劃藍圖",
+        "detail": "每個段落、每個按鈕、每個互動，都在藍圖上被仔細畫過一遍，它們共同組成您的故事。"
+      },
+      "flow": {
+        "word": "流",
+        "quality": "順著品牌的敘事",
+        "detail": "藍圖定了，動線與動效便順著內容流動；訪客會跟著您的故事走，並記得它。"
+      },
+      "space": {
+        "word": "間",
+        "quality": "效能、美感與互動的平衡",
+        "detail": "不急著填滿：留白讓重點被看見，也讓網站跑得輕快。效能、訪客的感受、敘事的節奏，行動裝置與桌面之間的平衡，我都在意。"
+      },
+      "seep": {
+        "word": "滲",
+        "quality": "細節決定印象",
+        "detail": "每個小細節，都像墨在紙上慢慢暈開，把品牌印象滲進訪客心裡；您的故事，會留在每個人的眼中。"
+      }
+    },
     "works": "精選作品",
     "worksAll": "看全部",
     "worksAllButton": "所有作品",
@@ -28,7 +57,7 @@
     "process": "合作流程",
     "journal": "最新文章",
     "ctaTitle": "有專案想聊？",
-    "ctaBody": "告訴我你想做什麼，我會回覆做法與報價。",
+    "ctaBody": "告訴我您想做什麼，我會回覆做法與報價。",
     "ctaButton": "WhatsApp 立即聊聊",
     "sealLink": "用 WhatsApp 聯絡 AURA FLOWING"
   },
@@ -62,6 +91,10 @@
       "skincare": "保養品"
     },
     "viewDemo": "體驗",
+    "expand": "展開",
+    "collapse": "收起",
+    "designNote": "設計理念",
+    "motionNote": "動態解說",
     "back": "返回作品列表",
     "whatIsIt": "這是什麼",
     "techBreakdown": "技術拆解",
@@ -132,7 +165,7 @@
     "label": "找不到頁面",
     "code": "404",
     "title": "找不到這個頁面",
-    "body": "你要找的頁面可能已被移動、重新命名，或者從來沒有存在過。",
+    "body": "您要找的頁面可能已被移動、重新命名，或者從來沒有存在過。",
     "home": "返回首頁",
     "works": "查看作品"
   },
@@ -151,7 +184,7 @@
   },
   "consent": {
     "label": "Cookie 說明",
-    "body": "本站只用一個小 cookie 記住你選的語系。在你做出選擇前，不會儲存任何東西。",
+    "body": "本站只用一個小 cookie 記住您選的語系。在您做出選擇前，不會儲存任何東西。",
     "accept": "接受",
     "necessary": "只用必要 cookie"
   }

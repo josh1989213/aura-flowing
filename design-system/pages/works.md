@@ -16,8 +16,23 @@
 - 網格：**錯位排列** — 奇數列右移 1 欄，產生非對稱節奏
 - 卡片 hero 比例 16:10，1px `--sumi-600` 邊框
 - 說明框：產業標籤（mono 11px uppercase `--ink-500`）+ 標題（Noto Serif 20px）
-  + 設計構想（`--ink-300`，最多 2 行，`-webkit-line-clamp: 2`）
+  + 設計理念（`--ink-300`，預設 2 行，`-webkit-line-clamp: 2`）
   + 技術標籤（mono 11px uppercase `--ink-500`）
+
+### 卡片說明：預設 2 行 + 展開
+
+卡片底部的說明由 `apps/web/components/ui/ProjectCardDetails.tsx`（client）負責：
+
+- 「設計理念」小標（`works.designNote`）+ `Projects.designConcept`，預設 `line-clamp-2`
+- 「展開」按鈕（`works.expand` / `works.collapse`）：
+  - `aria-expanded` 反映狀態，`aria-controls` 指向被展開的容器（`useId`）
+  - 展開後：完整 `designConcept`（去掉 clamp）＋「動態解說」區塊
+- 「動態解說」小標（`works.motionNote`）+ `Projects.interactionNotes`，
+  每列 `action → result`（mono 小標 + 藍色箭頭 + 白字），
+  min-height 36px、`text-[0.875rem]`，比說明頁的 48px 版更緊湊
+- **不做高度動畫**：只切換內容。這讓 reduced-motion 與「只動 transform/opacity」
+  的規則自然成立，不需要額外分支
+- 沒有任何內容可展開時（`designConcept` 空且無 `interactionNotes`）不渲染按鈕
 
 ### 卡片：hero 影片 + hover scrub
 

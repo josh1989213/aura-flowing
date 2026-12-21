@@ -61,7 +61,7 @@
 | `title` | text | ✅ | ✅ | 專案名稱 |
 | `slug` | text | ✅ | ✅ | URL 片段。`/works/[slug]` 與 `/zh-TW/works/[slug]` 各自一份 |
 | `summary` | textarea | ✅ | ✅ | 一句話說明。卡片說明框用 |
-| `designConcept` | textarea | ✅ | ✅ | 設計構想。卡片下方 2–3 行，說明頁補充 |
+| `designConcept` | textarea | ✅ | ✅ | 設計構想（含美術方向）。卡片下方預設 2 行，按「展開」看全文；說明頁不顯示 |
 | `industry` | select | ❌ | ✅ | `portfolio` / `architecture` / `coffee` / `saas` / `skincare`。卡片標籤與 `/works` 篩選依據 |
 | `description` | blocks | ✅ | ✅ | 「這是什麼 / 解決什麼問題」。說明頁左欄 |
 | `thumbnail` | upload → `media` | ❌ | ✅ | 網格縮圖，16:10 |
@@ -69,7 +69,7 @@
 | `cardPoster` | upload → `media` | ❌ | ✅ | 影片 poster；無影片或 reduced-motion 時顯示 |
 | `heroMedia` | upload → `media` | ❌ | ✅ | 說明頁大視覺，16:9。可為影片或靜態圖 |
 | `techTags` | relationship → `tags` | ❌ | ✅ | 技術棧標籤。卡片顯示用，**不再是 `/works` 的主篩選** |
-| `interactionNotes` | array `{action, result}` | ✅ | ✅ | 「使用體驗」區塊的互動指示。例：`滑鼠移動` / `粒子重新分布` |
+| `interactionNotes` | array `{action, result}` | ✅ | ✅ | 「使用體驗」區塊的互動指示，也是卡片展開後的「動態解說」。例：`滑鼠移動` / `粒子重新分布` |
 | `techBreakdown` | array of text | ❌ | ❌ | 技術拆解清單。說明頁右欄 |
 | `results` | blocks | ❌ | ❌ | 成果 / 數據。說明頁右欄下半 |
 | `demoSlug` | text | ❌ | ❌ | 對應靜態資產路徑 `/demos/{demoSlug}/`。**不含 `/demos/` 前綴**。`demoKind = site` 時留空 |

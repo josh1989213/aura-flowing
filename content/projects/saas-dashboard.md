@@ -20,8 +20,8 @@ zhInteractions:
   - 點擊 => 色盤在兩種情緒間切換
 summary: An interactive SaaS dashboard demo built for the demo repertoire.
 zhSummary: 為展示專案系列打造的互動 SaaS 儀表板。
-designConcept: "Data as ink strokes: charts are drawn, not loaded, and numbers count instead of snapping."
-zhDesignConcept: 資料即墨線：圖表是被畫出來的而不是載入的，數字是數上去的而不是跳上去的。
+designConcept: "Data as ink strokes: charts are drawn, not loaded, and numbers count instead of snapping. Art direction: dark console ground, one indigo signal colour, monospaced figures."
+zhDesignConcept: 資料即墨線：圖表是被畫出來的而不是載入的，數字是數上去的而不是跳上去的。美術方向：深色控制台底、單一靛藍訊號色、等寬數字。
 status: published
 ---
 
@@ -39,7 +39,7 @@ Every effect is driven by interaction, so the page stays quiet until you touch i
 
 這是 SaaS 儀表板展示專案：一個可以真正操作的獨立產品頁。
 
-每個效果都由互動驅動，所以頁面在你碰它之前保持安靜。
+每個效果都由互動驅動，所以頁面在您碰它之前保持安靜。
 
 ## 可以試試
 

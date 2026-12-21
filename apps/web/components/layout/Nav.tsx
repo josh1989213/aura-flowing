@@ -148,7 +148,9 @@ export function Nav({ whatsappHref }: { whatsappHref?: string }) {
       <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-4 md:px-12">
         <Link href="/" className="flex items-center gap-3" aria-label={t('home')}>
           <Seal size={44} />
-          <span className="font-serif text-[1rem] tracking-[0.08em] text-ink-100">AURA</span>
+          <span className="font-serif text-[0.9375rem] tracking-[0.08em] text-ink-100 md:text-[1rem]">
+            AURA <span className="text-ink-300">FLOWING</span>
+          </span>
         </Link>
 
         <nav aria-label={t('primary')} className="hidden items-center gap-8 md:flex">
