@@ -1,42 +1,78 @@
-# Dev Log — 2026-12-22（部落格 SEO 深度稽核與部署）
+# 2026-12-22 DEV LOG
 
-任務級距 L3 Heavy（SEO / sitemap / structured data / 新路由 / Deploy）。
-計畫：`.cursor/plans/blog_seo_deep_audit_34f1b996.plan.md`（未修改）。
+## 服務理念隨讀動效（Principle Focus Motion）
 
-## 做了什麼
+### 完成項目
 
-- sitemap 的 hreflang 改用 `getLocalizedEntries()` 以文件 id 配對雙語文章，
-  不再用 slug 字串推測；另補 tag / category 彙總路由。
-- 新增 `/feed.xml`（RSS 2.0，支援 `?locale=zh-TW`），layout 宣告 alternate。
-- 補 metadataBase、Twitter 卡、article OG 欄位；BlogPosting JSON-LD 加
-  keywords / articleSection / wordCount / isPartOf / cover / ogImage，
-  Person 補 sameAs，新增 CollectionPage 與 ItemList。
-- RichText heading 加 id 並產生 TOC；七篇文章補上下文內部連結與 related posts。
-- `sitemap.ts` / `feed.xml/route.ts` 加 `export const dynamic = 'force-dynamic'`，
-  避免 build 時在沒有 D1 binding 的情況下預渲染失敗。
+- 建立 L3 Heavy 規格：`specs/011-principle-focus-motion/plan.md` + `tasks.md`
+- 工作期決策：`runs/decisions/2026-12-22-principle-focus-motion.md`
+- 新增 client wrapper `apps/web/components/home/PrincipleFocus.tsx`
+  - `useGSAP` + `gsap.matchMedia()` 兩分支
+  - ≥1024px：`opacity 0.55→1` + `y 8px→0` 提亮一次（隨讀）
+  - <1024px：`opacity 0→1` + `y 8px→0` 單次浮現
+  - reduced-motion：不建立 tween，直接 final state
+  - cleanup：`mm.revert()`
+- `DesignPrinciple.tsx` 保持 server component，只把左側 mono 編號＋漢字包進 wrapper
+- 文件同步：`design-system/pages/home.md`、`design-system/MASTER.md` 6.2
 
-## commit / deploy
+### 驗證
 
-- commit `9a3e540`：`feat(seo): deepen blog indexing, metadata, structured data and internal links`
-- push 到 `origin/main`。
-- `pnpm --filter web build:worker`（帶 `NEXT_PUBLIC_SITE_URL=https://aura-flowing.com`）
-  → `npx wrangler deploy`，exit 0。
+- `pnpm typecheck` exit 0
+- `pnpm lint` exit 0（既有 ConsentBanner.test.tsx 警告 1 條）
+- `pnpm test` 22 files / 128 tests passed
+- `pnpm check` 六個 gate 全過
+- 靜態檢查：PrincipleFocus 2141 bytes、2 個 matchMedia 分支、只動 opacity/y
 
-## 驗證輸出（正式站 aura-flowing.com）
+### 中斷與復原
 
-- `/robots.txt`：200，指向 sitemap，未誤擋。
-- `/sitemap.xml`：200；含靜態路由、雙語文章、tag / category 路由；
-  hreflang 成對且 x-default 指向英文。
-- `/feed.xml`：200，RSS 2.0 格式正確。
-- `/blog/ink-scene-threejs`：200，canonical / hreflang / JSON-LD 均存在。
-- 本地化 slug 交叉驗證（本次修正核心）：
-  - `https://aura-flowing.com/blog/scroll-driven-motion`
-  - `https://aura-flowing.com/zh-TW/blog/滾動動效`
-  兩個 `<url>` block 互指，不是把英文 slug 直接套到中文路徑。
-- gates（typecheck / lint / test / check-all）全綠，細節見 commit message。
+施工期間工作區曾被外部 `git reset --hard` 回到 `b64e1ec`，
+遺失本日動效檔案。已依 plan 重建全部檔案並重跑驗證（見上）。
+此紀錄保留原因，避免後續誤以為改動未執行。
 
-## 待人工處理
+### 待辦
 
-- 到 Google Search Console 與 Bing Webmaster Tools 提交 sitemap：
-  `https://aura-flowing.com/sitemap.xml`，並請求索引新路由。
-- 目視確認tag / category 頁在 375 / 768 / 1024 / 1440 的表現。
+- 本機開發伺服器 5174/8789 目前未啟動；視覺回歸與部署待使用者確認後執行
+
+---
+
+## GSC sitemap 讀取失敗 — 根因與修復
+
+### 症狀
+
+Google Search Console 回報 `https://aura-flowing.com/sitemap.xml`
+「無法讀取 Sitemap / 一般的 HTTP 錯誤」，即使先前曾驗證為 200。
+
+### 根因
+
+正式站 worker 執行的 build 沒有把 `NEXT_PUBLIC_SITE_URL` 帶進去
+（`siteUrl()` 回 `null`）。因此：
+
+- `robots.ts` 走預覽保護分支，回 `Disallow: /` 且沒有 `Sitemap:` 宣告
+- `sitemap.ts` 回空 `<urlset>`（0 筆 URL）
+- `/feed.xml` 在新 worker 中 404
+- 文章頁沒有 canonical / hreflang
+
+GSC 看到的是被封鎖＋空 sitemap 的組合，不是 Cloudflare 擋 Googlebot，
+也不是 sitemap XML 格式錯誤（三種 UA 都拿到 200 但內容為空）。
+
+### 修復
+
+- 停掉佔用 `.next` 的本機 dev server（5174 / 8789）
+- `NEXT_PUBLIC_SITE_URL=https://aura-flowing.com` + `NEXT_PRIVATE_BUILD_WORKER=1`
+  重新 `pnpm --filter web build`（Windows 上避免 build trace race）
+- `pnpm --filter web build:worker` → `.open-next` bundle 內
+  `cloudflare/next-env.mjs` 含正式 URL
+- `npx wrangler deploy`，新版本 `3750d7e2`
+
+### 驗證（Googlebot UA，正式站）
+
+- `/robots.txt`：200，`Allow: /`、只擋 `/admin` `/api` `/demos`，並有
+  `Sitemap: https://aura-flowing.com/sitemap.xml`
+- `/sitemap.xml`：200，54 個 `<loc>`，含 hreflang alternate
+- `/feed.xml`：200，`application/rss+xml`
+- `/blog/scroll-driven-motion`：200，canonical 指向自身
+
+### 待使用者操作
+
+回 Google Search Console 的 Sitemaps 頁按「重新提交」，
+Bing Webmaster Tools 也重新抓取一次。
