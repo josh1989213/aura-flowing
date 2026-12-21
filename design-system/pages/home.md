@@ -65,6 +65,13 @@
 - 桌機三欄、手機單欄堆疊
 - 不用磁吸、不用 hover 反轉：這一區是閱讀區，不是操作區
 - `data-motion="permeate"`，reduced-motion 下直接顯示
+- 隨讀提亮（PrincipleFocus，client wrapper 包住每列左側 mono 編號＋漢字）：
+  - ≥1024px：整段進場後，各列捲到時漢字再 `opacity 0.55→1` + `y 8px→0`
+    提亮一次（`0.6s` / `expo.out` / `once`），quality/detail 文字不參與
+  - <1024px（手機／平板）：只做一次 `opacity 0→1` + `y 8px→0` 浮現，
+    不叠第二段，避免小視窗抖動與超過每視窗 2 動畫元素
+  - reduced-motion：所有寬度直接 final state，不建立任何 tween
+  - 決策 chain 見 `runs/decisions/2026-12-22-principle-focus-motion.md`
 
 ## 精選展示專案（3 個）
 
@@ -110,6 +117,8 @@
 
 - Hero 標題字元遮罩上升 → **滲**
 - 服務理念區段 → **滲**（進場淡入，reduced-motion 下直接顯示）
+- 服務理念漢字／編號 → **滲**（隨讀提亮；<1024px 降為單次浮現，
+  reduced-motion 下直接顯示），見 `PrincipleFocus.tsx`
 - Hero 場景滑鼠視差 → **流**；只做**一次**進場動畫，不要持續旋轉到訪客離開
 - 精選區的 ScrollTrigger `batch` stagger 0.06 → **滲**
 - 能力標籤磁吸 → **流**
