@@ -177,14 +177,119 @@
     "home": "Back to home",
     "back": "Go back"
   },
+  "legal": {
+    "eyebrow": "Legal",
+    "updated": "Last updated {date}",
+    "terms": {
+      "label": "Terms of Service",
+      "title": "Terms of Service",
+      "intro": "The short rules for using this site and the work shown on it.",
+      "sections": {
+        "acceptance": {
+          "title": "Acceptance",
+          "body": "By using this site you agree to these terms. If you do not agree, please stop using it."
+        },
+        "services": {
+          "title": "What this site is",
+          "body": "AURA FLOWING is a freelance web design and development practice. This site presents commissioned work, interactive demo projects and a journal. Nothing here is an offer that can be accepted online."
+        },
+        "demos": {
+          "title": "Demo projects",
+          "body": "The demo projects show technique and brand direction. They are not production products, they may change without notice, and the results described in a case study do not guarantee the same results for another project."
+        },
+        "intellectualProperty": {
+          "title": "Intellectual property",
+          "body": "Text, images, code and demo projects on this site belong to AURA FLOWING unless stated otherwise. You may read, link to and quote short excerpts with attribution. Republishing or reusing the demos, their brand universes or this site's code needs written permission. Client work shown here remains the property of the respective clients."
+        },
+        "quotations": {
+          "title": "Quotations and payments",
+          "body": "There is no checkout on this site. Scope, price, timeline and payment for any project are agreed in a written quotation between you and AURA FLOWING, valid for the period it states."
+        },
+        "noWarranty": {
+          "title": "Availability",
+          "body": "The site is provided as is. I try to keep it accurate and available, but I do not promise it is error-free or uninterrupted, to the extent the law allows."
+        },
+        "liability": {
+          "title": "Liability",
+          "body": "To the extent permitted by law, AURA FLOWING is not liable for indirect or consequential loss arising from use of this site. Nothing here limits liability that cannot be limited by law."
+        },
+        "changes": {
+          "title": "Changes",
+          "body": "These terms may change. The date at the top is the date of the last change, and continuing to use the site after a change means you accept the new version."
+        },
+        "governingLaw": {
+          "title": "Governing law",
+          "body": "These terms are governed by the laws of Taiwan, and the courts of Taiwan have jurisdiction."
+        },
+        "contact": {
+          "title": "Contact",
+          "body": "Questions about these terms: <emailLink>{email}</emailLink> or message me on <waLink>WhatsApp</waLink>."
+        }
+      }
+    },
+    "privacy": {
+      "label": "Privacy Policy",
+      "title": "Privacy Policy",
+      "intro": "What happens to your data when you visit this site, in plain language.",
+      "sections": {
+        "who": {
+          "title": "Who runs this site",
+          "body": "This site is run by AURA FLOWING, a freelance studio based in Taiwan. This policy explains what happens to your data when you visit."
+        },
+        "noAccounts": {
+          "title": "Nothing to sign up for",
+          "body": "There are no accounts, no forms, no newsletter and no checkout on this site. I do not ask you to enter personal details anywhere."
+        },
+        "serverLogs": {
+          "title": "Server logs",
+          "body": "The site is hosted on Cloudflare Workers. Like any web server, Cloudflare processes technical request data (IP address, browser, requested URL, time) to deliver pages and protect the site from abuse. I do not use these logs to identify visitors."
+        },
+        "storage": {
+          "title": "Cookies and local storage",
+          "body": "Before you choose anything, nothing is stored except the consent flag described below. If you accept the cookie notice, one cookie, NEXT_LOCALE, remembers your language for one year. Your consent choice itself is kept in your browser's local storage (aura-consent), not in a cookie. If you choose necessary-only, no cookie is written."
+        },
+        "analytics": {
+          "title": "Analytics",
+          "body": "Only if you accept, Google Tag Manager loads Google Analytics, which records aggregate usage such as pages viewed, approximate location derived from IP, device and referral. Advertising storage is always denied; nothing is used for ads or personalisation. Necessary-only loads no analytics at all."
+        },
+        "thirdParties": {
+          "title": "Third parties",
+          "body": "Two providers process data for this site: Cloudflare (hosting) and Google (analytics, after consent). Each has its own privacy policy."
+        },
+        "retention": {
+          "title": "Retention",
+          "body": "Analytics data is kept for the retention period configured in Google Analytics, at most 14 months. Hosting logs are kept by Cloudflare for a short period."
+        },
+        "rights": {
+          "title": "Your rights",
+          "body": "Under Taiwan's Personal Data Protection Act you may ask to inspect, correct or delete personal data held about you. Because this site collects almost nothing, the practical route is to clear your browser data; for anything else, write to me."
+        },
+        "children": {
+          "title": "Children",
+          "body": "The site is not directed at children and I do not knowingly collect data from them."
+        },
+        "changes": {
+          "title": "Changes",
+          "body": "When this policy changes I update the date at the top of the page."
+        },
+        "contact": {
+          "title": "Contact",
+          "body": "For privacy questions or a data request: <emailLink>{email}</emailLink>."
+        }
+      }
+    }
+  },
   "footer": {
     "copyright": "© {year} AURA FLOWING",
     "links": "Social",
-    "langSwitch": "Language"
+    "langSwitch": "Language",
+    "legal": "Legal",
+    "terms": "Terms",
+    "privacy": "Privacy"
   },
   "consent": {
     "label": "Cookie notice",
-    "body": "This site uses one small cookie to remember your language. Nothing is stored until you choose.",
+    "body": "This site uses one small cookie to remember your language. If you accept, we also load Google Analytics to understand how the site is used; choosing necessary-only loads nothing else.",
     "accept": "Accept",
     "necessary": "Necessary only"
   }

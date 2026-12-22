@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server'
 
+import { Link } from '@/i18n/navigation'
 import type { Setting } from '@/payload-types'
 
 import { LocaleSwitch } from './LocaleSwitch'
@@ -7,9 +8,12 @@ import { LocaleSwitch } from './LocaleSwitch'
 /**
  * Footer (MASTER.md 7.3, design-system/pages/home.md section 06).
  *
- * Copyright, locale switch and social links. It reads `Settings` when the
- * data is available, and degrades to the copyright line alone when it is
- * not (fresh environment before seeding).
+ * Copyright, legal links, locale switch and social links. It reads
+ * `Settings` when the data is available, and degrades to the copyright line
+ * alone when it is not (fresh environment before seeding).
+ *
+ * Terms and privacy are linked here only, never in the primary nav: they
+ * are reference pages, not part of the pitch.
  */
 function socialLinks(settings: Setting | null) {
   return (settings?.socialLinks ?? []).filter((link) => link.url)
@@ -28,6 +32,21 @@ export async function Footer({ settings }: { settings: Setting | null }) {
         </p>
 
         <div className="flex flex-wrap items-center gap-6">
+          <nav aria-label={t('legal')} className="flex items-center gap-4">
+            <Link
+              href="/terms"
+              className="font-mono text-[0.75rem] uppercase tracking-[0.16em] text-indigo-800 hover:underline"
+            >
+              {t('terms')}
+            </Link>
+            <Link
+              href="/privacy"
+              className="font-mono text-[0.75rem] uppercase tracking-[0.16em] text-indigo-800 hover:underline"
+            >
+              {t('privacy')}
+            </Link>
+          </nav>
+
           {links.length > 0 ? (
             <nav aria-label={t('links')} className="flex items-center gap-4">
               {links.map((link) => (

@@ -177,14 +177,119 @@
     "home": "返回首頁",
     "back": "回到上一頁"
   },
+  "legal": {
+    "eyebrow": "法務",
+    "updated": "最後更新 {date}",
+    "terms": {
+      "label": "服務條款",
+      "title": "服務條款",
+      "intro": "使用本站與本站展示作品的簡短規則。",
+      "sections": {
+        "acceptance": {
+          "title": "接受條款",
+          "body": "使用本站即表示您同意本條款。若不同意，請停止使用。"
+        },
+        "services": {
+          "title": "本站是什麼",
+          "body": "AURA FLOWING 是接案型的網頁設計與開發工作室。本站展示合作作品、互動展示專案與文章。本站沒有任何可線上成立的報價或交易。"
+        },
+        "demos": {
+          "title": "展示專案",
+          "body": "展示專案用來呈現技術與品牌方向，不是正式產品，內容可能隨時調整；案例中描述的成果，不保證其他專案能得到相同結果。"
+        },
+        "intellectualProperty": {
+          "title": "智慧財產權",
+          "body": "除另有標示外，本站的文字、圖片、程式碼與展示專案皆屬 AURA FLOWING。您可以閱讀、連結，並在註明出處的前提下引用簡短片段。轉載或重用展示專案、其品牌設定或本站程式碼，需取得書面同意。此處展示的客戶作品，權利仍屬各客戶。"
+        },
+        "quotations": {
+          "title": "報價與付款",
+          "body": "本站沒有結帳功能。任何專案的範圍、價格、時程與付款方式，都由您與 AURA FLOWING 以書面報價議定，並在其載明的有效期限內有效。"
+        },
+        "noWarranty": {
+          "title": "可用性",
+          "body": "本站依現況提供。我會盡力維持內容正確與服務可用，但在法律允許的範圍內，不保證完全無誤或不中斷。"
+        },
+        "liability": {
+          "title": "責任限制",
+          "body": "在法律允許的範圍內，AURA FLOWING 對使用本站所造成的間接或衍生損害不負責任。本條不排除依法不得排除的責任。"
+        },
+        "changes": {
+          "title": "條款變更",
+          "body": "本條款可能調整。頁首日期是最後修改日；變更後繼續使用本站，即視為接受新版。"
+        },
+        "governingLaw": {
+          "title": "準據法",
+          "body": "本條款依中華民國（台灣）法律解釋，並以台灣法院為管轄法院。"
+        },
+        "contact": {
+          "title": "聯絡",
+          "body": "條款相關問題：<emailLink>{email}</emailLink>，或透過 <waLink>WhatsApp</waLink> 傳訊。"
+        }
+      }
+    },
+    "privacy": {
+      "label": "隱私權政策",
+      "title": "隱私權政策",
+      "intro": "您造訪本站時，資料會怎麼處理，用白話說明。",
+      "sections": {
+        "who": {
+          "title": "誰經營本站",
+          "body": "本站由位於台灣的接案工作室 AURA FLOWING 經營。本政策說明您造訪時資料的處理方式。"
+        },
+        "noAccounts": {
+          "title": "沒有需要註冊的任何東西",
+          "body": "本站沒有帳號、表單、電子報或結帳流程。我不會在任何地方請您輸入個人資料。"
+        },
+        "serverLogs": {
+          "title": "伺服器紀錄",
+          "body": "本站託管於 Cloudflare Workers。如同任何網站伺服器，Cloudflare 會處理技術性的請求資料（IP 位址、瀏覽器、請求網址、時間），以傳送頁面並防範濫用。我不會用這些紀錄辨識訪客身分。"
+        },
+        "storage": {
+          "title": "Cookie 與本機儲存",
+          "body": "在您做出選擇前，除了下述的同意狀態外，不會儲存任何東西。若您接受 cookie 說明，會寫入一個 cookie（NEXT_LOCALE）記住語系，為期一年。您的同意選擇本身存在瀏覽器的本機儲存（aura-consent），不是 cookie。若選擇只用必要 cookie，則不寫入任何 cookie。"
+        },
+        "analytics": {
+          "title": "流量分析",
+          "body": "只有在您接受後，Google Tag Manager 才會載入 Google Analytics，記錄彙總性的使用情形，例如瀏覽頁面、由 IP 推得的大致地區、裝置與來源。廣告用途的儲存一律拒絕；資料不會用於廣告或個人化。只選必要 cookie 則完全不載入分析。"
+        },
+        "thirdParties": {
+          "title": "第三方",
+          "body": "本站有兩個服務商處理資料：Cloudflare（託管）與 Google（同意後的分析）。兩者各有自己的隱私權政策。"
+        },
+        "retention": {
+          "title": "保存期限",
+          "body": "分析資料依 Google Analytics 設定的保存期限保留，最長 14 個月。託管紀錄由 Cloudflare 短期保存。"
+        },
+        "rights": {
+          "title": "您的權利",
+          "body": "依《個人資料保護法》，您可要求查詢、更正或刪除與您相關的個人資料。由於本站幾乎不收集資料，最實際的做法是清除瀏覽器資料；其他需求請直接來信。"
+        },
+        "children": {
+          "title": "兒童",
+          "body": "本站並非以兒童為對象，我也不會刻意收集兒童的資料。"
+        },
+        "changes": {
+          "title": "政策變更",
+          "body": "本政策修改時，會更新頁首日期。"
+        },
+        "contact": {
+          "title": "聯絡",
+          "body": "隱私問題或資料請求：<emailLink>{email}</emailLink>。"
+        }
+      }
+    }
+  },
   "footer": {
     "copyright": "© {year} AURA FLOWING",
     "links": "社群",
-    "langSwitch": "語系"
+    "langSwitch": "語系",
+    "legal": "法務",
+    "terms": "服務條款",
+    "privacy": "隱私權政策"
   },
   "consent": {
     "label": "Cookie 說明",
-    "body": "本站只用一個小 cookie 記住您選的語系。在您做出選擇前，不會儲存任何東西。",
+    "body": "本站用一個小 cookie 記住您選的語系。若您接受，我們也會載入 Google Analytics 了解網站使用情況；只選必要 cookie 則完全不載入。",
     "accept": "接受",
     "necessary": "只用必要 cookie"
   }

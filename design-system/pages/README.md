@@ -22,6 +22,8 @@
 | [`demo.md`](./demo.md) | `/demo/[slug]` | `/zh-TW/demo/[slug]` | 潛在客戶 | 浮動工具列 + 全螢幕 iframe | `Projects` |
 | [`about.md`](./about.md) | `/about` | `/zh-TW/about` | 潛在客戶 | 自我介紹 / 技能定義列表 / 合作方式 | `Settings` |
 | [`contact.md`](./contact.md) | `/contact` | `/zh-TW/contact` | 潛在客戶 | 大標語 / WhatsApp CTA / email / 語系切換 | `Settings` |
+| [`terms.md`](./terms.md) | `/terms` | `/zh-TW/terms` | 訪客 | 標題 / 最後更新日 / 條款各節 / 聯絡方式 | `Settings` |
+| [`privacy.md`](./privacy.md) | `/privacy` | `/zh-TW/privacy` | 訪客 | 標題 / 最後更新日 / 政策各節 / 聯絡方式 | `Settings` |
 | [`not-found.md`](./not-found.md) | `/not-found`、`/error` | `/zh-TW/not-found`、`/zh-TW/error` | 訪客 | 直排標籤 / 標題 / 返回連結 | 靜態 |
 
 ## 系統路由
@@ -43,6 +45,8 @@
 | [`demo.md`](./demo.md) | 互動體驗包裝頁（全螢幕 iframe） | 已定案 |
 | [`about.md`](./about.md) | 關於頁，技能定義列表 | 已定案 |
 | [`contact.md`](./contact.md) | 聯絡頁，只有 WhatsApp 與 email | 已定案 |
+| [`terms.md`](./terms.md) | 服務條款，只在頁尾連結 | 已定案 |
+| [`privacy.md`](./privacy.md) | 隱私權政策，只在頁尾連結 | 已定案 |
 | [`not-found.md`](./not-found.md) | 404 / error / loading 三種狀態 | 已定案 |
 | [`admin.md`](./admin.md) | Payload 後台版面 | 已定案 |
 

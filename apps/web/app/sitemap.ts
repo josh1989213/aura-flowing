@@ -19,7 +19,7 @@ import { localePath, siteUrl } from '@/lib/seo'
  * full of example URLs is worse than no sitemap, and robots.txt already
  * blocks the whole site in that case.
  */
-const STATIC_PATHS = ['/', '/works', '/blog', '/about', '/contact']
+const STATIC_PATHS = ['/', '/works', '/blog', '/about', '/contact', '/terms', '/privacy']
 
 // Posts and projects are read from D1 through the Payload Local API, and the
 // Worker binding only exists at request time (next build has no DB). Rendering

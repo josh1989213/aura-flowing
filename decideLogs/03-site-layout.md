@@ -36,6 +36,8 @@ collection 的欄位定義見 [`08-content-model.md`](./08-content-model.md)。
 | `/blog/category/[slug]` | `/zh-TW/blog/category/[slug]` | `blog.md` | `Posts`, `Categories`, `Media` | 社群 | 標題 / 文章列表 |
 | `/about` | `/zh-TW/about` | `about.md` | `Settings` | 潛在客戶 | 自我介紹 / 技能定義列表 / 合作方式 |
 | `/contact` | `/zh-TW/contact` | `contact.md` | `Settings` | 潛在客戶 | 大標語 / WhatsApp CTA / email / 語系切換 |
+| `/terms` | `/zh-TW/terms` | `terms.md` | `Settings` | 訪客 | 標題 / 最後更新日 / 條款各節 / 聯絡方式 |
+| `/privacy` | `/zh-TW/privacy` | `privacy.md` | `Settings` | 訪客 | 標題 / 最後更新日 / 政策各節 / 聯絡方式 |
 | `/not-found` | `/zh-TW/not-found` | `not-found.md` | — | 訪客 | 直排標籤 / 標題 / 返回連結 |
 | `/error` | `/zh-TW/error` | `not-found.md` | — | 訪客 | 同上 |
 
@@ -82,6 +84,8 @@ collection 的欄位定義見 [`08-content-model.md`](./08-content-model.md)。
 | `design-system/pages/demo.md` | `/demo/[slug]`、`/demos/[slug]/` | `demo.md` → 「內容來源」段 |
 | `design-system/pages/about.md` | `/about` | `about.md` → 「內容來源」段 |
 | `design-system/pages/contact.md` | `/contact` | `contact.md` → 「內容來源」段 |
+| `design-system/pages/terms.md` | `/terms` | `terms.md` → 「內容來源」段 |
+| `design-system/pages/privacy.md` | `/privacy` | `privacy.md` → 「內容來源」段 |
 | `design-system/pages/not-found.md` | `/not-found`、`/error` | `not-found.md` → 「內容來源」段 |
 | `design-system/pages/admin.md` | `/admin`、`/admin/*` | `admin.md` → 「內容來源」段 |
 
