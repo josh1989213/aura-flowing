@@ -407,7 +407,7 @@ Hero 的 three.js canvas 渲染**單色**墨水擴散（噪聲驅動的滲透邊
 | 卡片 hover CTA | 轉為藍底白字 | `transition: 200ms` |
 | 能力標籤 | 磁吸游標 | `gsap.quickTo`，拉曳強度 0.25–0.3 |
 | 合作流程 | SVG 線條繪製 | ScrollTrigger `scrub: true` |
-| 服務理念漢字 | 隨讀提亮（≥1024px）/ 單次浮現（<1024px） | ScrollTrigger `once`；只動 `opacity` / `y`；>=1024px `0.55→1`，<1024px `0→1`；`0.6s` `expo.out`；reduced-motion 不建立 tween |
+| 服務理念卡牌 | 堆疊翻卡（≥1024px）/ 橫向滑動（<1024px） | ScrollTrigger `pin` + `scrub`；以離開方向的邊為鉸鏈；3D 60–75 度、無 Z 位移、縮到 0.85；翻完落回堆疊底；reduced-motion 不建立 tween，退回清單 |
 | 頁面轉場 | 覆蓋層上滑 | `yPercent`，離場 250ms、進場 400ms |
 | 作品頁大視覺 | 捲動視差 | `scrub: 0.6`，位移 ≤ 120px |
 
@@ -416,7 +416,9 @@ Hero 的 three.js canvas 渲染**單色**墨水擴散（噪聲驅動的滲透邊
 - **每個視窗最多 2 個動畫元素**（UX 指引，severity: High）
 - **每個動效必須宣告為滲或流**（`data-motion`）；「流」只在元素進視窗後啟動，仍佔 1 個名額
 - **禁止裝飾性循環**；功能性載入指示是唯一例外
-- **禁止 scroll-jacking**：只允許被動視差，不可攔截滾輪
+- **禁止 scroll-jacking**：只允許被動視差，不可攔截滾輪。
+  **唯一例外**：首頁 01「服務理念」卡牌堆疊在 ≥1024px 使用 `pin` + `scrub`
+  （見 `DECISIONS.md` `UX-027`）。手機與 reduced-motion 不釘住。
 - `prefers-reduced-motion: reduce` → 全部動畫停用，three.js 不載入，
   改顯示靜態墨暈 PNG 與無動畫排版。降級要降到底：
   **滲**改為直接顯示（無透明度過場）、**流**改為靜止（無視差、無磁吸），不可只降一半

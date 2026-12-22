@@ -43,6 +43,7 @@
 | [UX-024](#ux-024) | 展示專案改為五個品牌敘事 | 已定案 | 2026-12-15 |
 | [UX-025](#ux-025) | Demo 卡片＝hero 影片 + hover scrub | 已定案 | 2026-12-15 |
 | [UX-026](#ux-026) | 行動按鈕朱紅掃光（白名單第 6 處） | 已定案 | 2026-12-20 |
+| [UX-027](#ux-027) | 服務理念卡牌：首頁 01 的釘住捲動例外 | 已定案 | 2026-12-22 |
 
 ---
 
@@ -403,6 +404,7 @@ on `#1B3A6B` = 5.01（AA）都可安全使用。
 是明確的負面體驗，且在觸控裝置上幾乎無法接受。
 
 **影響**：`MASTER.md` 6.3 強制規則。
+**後續**：首頁 01 卡牌堆疊是唯一例外，見 [UX-027](#ux-027)。
 
 ---
 
@@ -685,6 +687,38 @@ on `#1B3A6B` = 5.01（AA）都可安全使用。
 `pages/home.md`、`pages/blog.md`、`scripts/check-visual-tokens.mjs` 的
 `VERMILION_ALLOWED`、`apps/web/app/(frontend)/globals.css` 的
 `.action-hover-sweep`。
+
+---
+
+<a id="ux-027"></a>
+## UX-027 服務理念卡牌：首頁 01 的釘住捲動例外
+
+**決策**：首頁 01「服務理念」改成五張堆疊卡牌。在 **≥1024px** 以
+`ScrollTrigger` 的 `pin` + `scrub` 釘住約兩個視窗高，隨捲動依序翻開，
+翻完才看到下一段。**<1024px 不釘住**，改為橫向 `snap-x` 滑動；
+`prefers-reduced-motion` 不建立任何 tween，退回一般清單。
+
+這是 [UX-018](#ux-018)「不做 scroll-jacking」的**唯一例外**。
+
+**理由**
+
+- 使用者明確要求「翻完五張才看下一段」，只有釘住能做到。
+- 以最佳 UX 參數執行：短釘住距離、3D 僅 60–75 度、無 Z 軸位移、
+  縮到 0.85、可倒捲、快速捲動自然追上、完整 reduced-motion 降級。
+- 手機不釘住：觸控慣性與 `pin` 交錯最容易頓挫。
+
+**捨棄的選項**
+
+- 不釘住、卡片進視窗時各自翻開 → 無法保證「翻完才看下一段」
+- 完整頁面吸附（full-page snap）→ 這才是 UX-018 真正要防的失控感
+- 110 度大翻轉 + 深度位移 → 動暈風險高
+
+**影響**：`MASTER.md` 6.2、6.3（標註例外）、`pages/home.md`、
+`apps/web/components/home/PrincipleCardStack.tsx`、
+`runs/decisions/2026-12-22-principle-card-stack.md`。
+01 段落同時移除 `data-motion="permeate"`：`useMotion` 的 WAAPI
+`fill: 'both'` 會留下 transform，使段落成為 fixed 子元素的 containing block，
+釘住會失效。
 
 ---
 

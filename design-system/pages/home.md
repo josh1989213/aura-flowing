@@ -56,22 +56,27 @@
 - 五字：**墨・藍・流・間・滲**
 - 區段編號 `01 /`，標題走 `home.principle`（「服務理念」）
 - 開頭一句 `home.principleLead`：發案給我能拿到什麼
-- 五列清單，`divide-y` + `border-y` 的 1px 線，不用卡片：
+- 五張**堆疊卡牌**（`PrincipleCardStack`），每張卡：
   - 左 3 欄：mono 編號 + 漢字（Noto Serif 32px）
   - 中 4 欄：`quality`，一句服務品質（`--ink-300`）
   - 右 5 欄：`detail`，具體承諾（`--ink-100`）
+  - 卡面**透明** + 1px `--sumi-600` 邊框（不遮住背後的 three.js 墨暈），
+    零圓角零陰影，固定高度 `22rem`（桌機）
 - **不寫實作手段**（技術棧、動畫參數、色票名稱、遮罩做法）。那些屬於
   作品集卡片的「設計理念」與「動態解說」，不屬於首頁。
-- 桌機三欄、手機單欄堆疊
 - 不用磁吸、不用 hover 反轉：這一區是閱讀區，不是操作區
-- `data-motion="permeate"`，reduced-motion 下直接顯示
-- 隨讀提亮（PrincipleFocus，client wrapper 包住每列左側 mono 編號＋漢字）：
-  - ≥1024px：整段進場後，各列捲到時漢字再 `opacity 0.55→1` + `y 8px→0`
-    提亮一次（`0.6s` / `expo.out` / `once`），quality/detail 文字不參與
-  - <1024px（手機／平板）：只做一次 `opacity 0→1` + `y 8px→0` 浮現，
-    不叠第二段，避免小視窗抖動與超過每視窗 2 動畫元素
-  - reduced-motion：所有寬度直接 final state，不建立任何 tween
-  - 決策 chain 見 `runs/decisions/2026-12-22-principle-focus-motion.md`
+- 堆疊卡牌動效（`PrincipleCardStack.tsx`，client wrapper）：
+  - **≥1024px**：段落（含標題與 lead）被釘住約兩個視窗高，捲動以 `scrub`
+    驅動五張卡依序翻開；翻完才會看到下一段。可倒捲。翻開方向依序為
+    墨 左上、藍 右、流 右下、間 左、滲 右上；以「離開方向的邊」為鉸鏈，
+    所以右翻時右邊先縮小（近到遠）。3D 幅度 60–75 度、無 Z 軸位移、
+    縮到 0.85，避免動暈。翻走的卡落到堆疊最底層，只留邊緣。
+  - **<1024px（手機／平板）**：不釘住。橫向 `snap-x` 滑動，當前卡以
+    `IntersectionObserver` 做輕微 `scale`／`opacity` 過場；垂直捲動不受影響。
+  - **reduced-motion**：不建立任何 tween、不釘住；`motion-reduce` 下顯示
+    一般垂直清單，五張全部可見。
+  - 釘住是 `UX-018` 的唯一例外，見 `UX-027`
+  - 決策 chain 見 `runs/decisions/2026-12-22-principle-card-stack.md`
 
 ## 精選展示專案（3 個）
 
@@ -116,9 +121,9 @@
 每個動效依 `MASTER.md` 6.0 標上動詞（滲 `permeate` / 流 `current`）：
 
 - Hero 標題字元遮罩上升 → **滲**
-- 服務理念區段 → **滲**（進場淡入，reduced-motion 下直接顯示）
-- 服務理念漢字／編號 → **滲**（隨讀提亮；<1024px 降為單次浮現，
-  reduced-motion 下直接顯示），見 `PrincipleFocus.tsx`
+- 服務理念堆疊卡牌 → **滲**（進場翻開；<1024px 為橫向滑動過場，
+  reduced-motion 下直接顯示清單），見 `PrincipleCardStack.tsx`
+- 服務理念釘住捲動 → **流**（`pin` + `scrub`，`UX-027` 唯一例外，僅 ≥1024px）
 - Hero 場景滑鼠視差 → **流**；只做**一次**進場動畫，不要持續旋轉到訪客離開
 - 精選區的 ScrollTrigger `batch` stagger 0.06 → **滲**
 - 能力標籤磁吸 → **流**

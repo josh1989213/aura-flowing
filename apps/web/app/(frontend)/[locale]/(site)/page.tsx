@@ -97,15 +97,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      {/* 02 Design principle */}
-      <section data-motion="permeate" className="border-t border-sumi-600 px-4 py-24 md:px-12">
+      {/* 02 Design principle: the card stack owns its own motion (pin +
+          scrub on desktop), so the section does not declare data-motion.
+          An entrance animation would leave a transform on the section and
+          break the fixed pin inside it. */}
+      <section className="border-t border-sumi-600 px-4 py-24 md:px-12">
         <div className="mx-auto max-w-[1440px]">
-          <h2 className="flex items-baseline gap-4 font-serif text-[length:var(--type-h2)] leading-[1.15] text-ink-100">
-            <span className="font-mono text-[0.75rem] uppercase tracking-[0.28em] text-indigo-300">
-              01 /
-            </span>
-            {t('principle')}
-          </h2>
           <DesignPrinciple />
         </div>
       </section>

@@ -1,47 +1,38 @@
 import { getTranslations } from 'next-intl/server'
 
-import { PrincipleFocus } from './PrincipleFocus'
+import { PrincipleCardStack, type PrincipleCard } from './PrincipleCardStack'
 
 /**
  * Design principle: the five words behind the site (home.md section 02).
  *
- * A ruled list, not cards: each row is the character, what it means
- * visually, and what a client gets from it. Static copy from the message
- * files; server rendered, with only the client motion wrapper hydrated.
+ * The section heading, the lead and the five cards live here; the stack
+ * behaviour (desktop pin + flip, small-screen swipe, reduced-motion list) is
+ * the client component. Copy still comes from the message files, so this
+ * stays a server component.
  */
 const WORDS = ['ink', 'indigo', 'flow', 'space', 'seep'] as const
 
 export async function DesignPrinciple() {
   const t = await getTranslations('home')
 
+  const cards: PrincipleCard[] = WORDS.map((key, i) => ({
+    index: String(i + 1).padStart(2, '0'),
+    word: t(`principleWords.${key}.word`),
+    quality: t(`principleWords.${key}.quality`),
+    detail: t(`principleWords.${key}.detail`),
+  }))
+
   return (
-    <div className="mt-12">
-      <p className="max-w-[52ch] text-[1.125rem] leading-relaxed text-ink-300">
+    <PrincipleCardStack cards={cards}>
+      <h2 className="flex items-baseline gap-4 font-serif text-[length:var(--type-h2)] leading-[1.15] text-ink-100">
+        <span className="font-mono text-[0.75rem] uppercase tracking-[0.28em] text-indigo-300">
+          01 /
+        </span>
+        {t('principle')}
+      </h2>
+      <p className="mt-8 max-w-[52ch] text-[1.125rem] leading-relaxed text-ink-300">
         {t('principleLead')}
       </p>
-      <ul className="mt-12 divide-y divide-sumi-600 border-y border-sumi-600">
-        {WORDS.map((key, i) => (
-          <li
-            key={key}
-            className="grid grid-cols-1 gap-4 py-6 md:grid-cols-12 md:items-baseline md:gap-8"
-          >
-            <PrincipleFocus>
-              <span className="font-mono text-[0.75rem] text-indigo-300">
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <h3 className="font-serif text-[2rem] leading-none text-ink-100">
-                {t(`principleWords.${key}.word`)}
-              </h3>
-            </PrincipleFocus>
-            <p className="text-[0.9375rem] leading-relaxed text-ink-300 md:col-span-4">
-              {t(`principleWords.${key}.quality`)}
-            </p>
-            <p className="text-[0.9375rem] leading-relaxed text-ink-100 md:col-span-5">
-              {t(`principleWords.${key}.detail`)}
-            </p>
-          </li>
-        ))}
-      </ul>
-    </div>
+    </PrincipleCardStack>
   )
 }

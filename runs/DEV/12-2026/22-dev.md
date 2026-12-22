@@ -123,3 +123,31 @@ Cloudflare deployments 顯示 22:52 UTC（台灣 06:52）又有一筆 wrangler
 - 375 / 768 / 1024 / 1440 四寬度 headless Chrome 截圖皆成功
 - reduced-motion：`prefers-reduced-motion` DOM 中沒有 `opacity:0` 殘留；
   `PrincipleFocus` 在 reduce 下不建立 tween（靜態掃描 + DOM 檢查）
+
+## 追加：服務理念改為堆疊卡牌（17:23–）
+
+需求：使用者認為 0.55→1 的提亮幾乎無感，要求改為堆疊卡牌、隨捲動翻開、
+翻完才看下一段，並以「最佳 UX 體感」為最高優先。
+
+### 實作
+
+- 新增 `apps/web/components/home/PrincipleCardStack.tsx`（client）
+- `DesignPrinciple.tsx` 改為 server component 輸出標題／lead，並把五張卡交給卡堆
+- `page.tsx` 01 段落移除 `data-motion="permeate"` 與 `<h2>`：
+  `useMotion` 的 WAAPI `fill: 'both'` 會留下 transform，使段落成為 fixed 子元素的
+  containing block，釘住會失效
+- 刪除 `PrincipleFocus.tsx`
+
+### 驗證（headless Chrome + CDP 實測，非推測）
+
+- `pnpm --filter web typecheck`：exit 0
+- `pnpm --filter web lint`：exit 0（僅既有 `ConsentBanner.test.tsx` 的 `vi` 警告）
+- `pnpm --filter web test`：22 files / 128 tests 全綠
+- `pnpm check`：contrast / tokens / rules / pages / mcp / ports 六個 gate 全過
+- 1440×900：`.pin-spacer` 高度 2169px；逐段捲動時五張卡依序翻開
+  （第一張 opacity 1 → 0.51 → 落到 0.52 底層，第二張接著翻），可倒捲
+- reduced-motion（`Emulation.setEmulatedMedia`）：沒有 `.pin-spacer`、
+  五張卡 `transform: none`、`opacity: 1`，全部可見
+- 375 寬度：沒有 `.pin-spacer`，滑動容器 `display: flex`、`overflow-x: auto`、
+  `scroll-snap-type: x mandatory`，五張卡存在
+
