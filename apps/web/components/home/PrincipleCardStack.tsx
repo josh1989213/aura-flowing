@@ -40,17 +40,47 @@ const FLIP = [
 const DEPTH_STEP = 8
 
 /**
- * A card resting in the stack. Depth 0 is the top card.
+ * Position of a card resting in the stack. Depth 0 is the top card.
  *
  * Painting order is `order`, and later siblings paint on top, so the top card
  * needs the highest order: order = total - 1 - depth.
+ *
+ * Only the frame carries this style; the text is a separate layer whose
+ * opacity is driven by depth, so the edges of the cards below stay visible
+ * while exactly one card's copy is readable.
  */
 function stackStyle(depth: number, total: number): React.CSSProperties {
   return {
     transform: `translateY(${depth * DEPTH_STEP}px) scale(${1 - depth * 0.01})`,
     order: total - 1 - depth,
-    opacity: depth === 0 ? 1 : 1 - depth * 0.12,
   }
+}
+
+/** Only the top card's text is readable; the frame stays fully visible. */
+function contentStyle(depth: number): React.CSSProperties {
+  return { opacity: depth === 0 ? 1 : 0 }
+}
+
+/**
+ * Shared card body: index and character on the left, a 1px rule, then the
+ * quality as a label above the detail as body copy.
+ */
+function CardBody({ card }: { card: PrincipleCard }) {
+  return (
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-center md:gap-10">
+      <div className="flex flex-col gap-2 md:col-span-3">
+        <span className="font-mono text-[0.75rem] text-indigo-300">{card.index}</span>
+        <h3 className="font-serif text-[3.5rem] leading-none text-ink-100">{card.word}</h3>
+      </div>
+      <div aria-hidden="true" className="hidden h-full min-h-[6rem] w-px bg-sumi-600 md:col-span-1 md:block" />
+      <div className="md:col-span-8">
+        <p className="font-mono text-[0.75rem] uppercase tracking-[0.16em] text-ink-500">
+          {card.quality}
+        </p>
+        <p className="mt-4 max-w-[46ch] text-[1rem] leading-relaxed text-ink-100">{card.detail}</p>
+      </div>
+    </div>
+  )
 }
 
 type Props = {
@@ -79,6 +109,7 @@ export function PrincipleCardStack({ cards, children }: Props) {
       mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
         cardEls.forEach((card, i) => {
           gsap.set(card, { ...stackStyle(i, total), transformOrigin: HINGE[i] })
+          gsap.set(card.querySelector('[data-card-content]'), contentStyle(i))
         })
 
         const tl = gsap.timeline({
@@ -95,17 +126,24 @@ export function PrincipleCardStack({ cards, children }: Props) {
         })
 
         cardEls.forEach((card, i) => {
+          const content = card.querySelector('[data-card-content]')
           tl.to(
             card,
             {
               ...FLIP[i],
               scale: 0.85,
-              opacity: 0,
               duration: 1,
               ease: 'power1.inOut',
             },
             i,
           )
+          // Text clears before the card has turned far enough to read
+          // through to the next one; the next card's copy arrives after.
+          tl.to(content, { opacity: 0, duration: 0.2, ease: 'power1.out' }, i + 0.55)
+          const nextContent = cardEls[i + 1]?.querySelector('[data-card-content]')
+          if (nextContent) {
+            tl.to(nextContent, { opacity: 1, duration: 0.2, ease: 'power1.in' }, i + 0.7)
+          }
           // Settle at the back of the stack, ready for the next pass.
           tl.set(card, stackStyle(total - 1, total), i + 1)
         })
@@ -117,7 +155,10 @@ export function PrincipleCardStack({ cards, children }: Props) {
       })
 
       mm.add('(max-width: 1023px)', () => {
-        cardEls.forEach((card, i) => gsap.set(card, { ...stackStyle(i, total) }))
+        cardEls.forEach((card, i) => {
+          gsap.set(card, { ...stackStyle(i, total) })
+          gsap.set(card.querySelector('[data-card-content]'), contentStyle(i))
+        })
       })
 
       return () => mm.revert()
@@ -167,18 +208,14 @@ export function PrincipleCardStack({ cards, children }: Props) {
           <li
             key={card.index}
             data-card
-            className="col-start-1 row-start-1 grid h-[22rem] grid-cols-1 content-start gap-4 border border-sumi-600 p-8 md:grid-cols-12 md:items-baseline md:gap-8 motion-reduce:static motion-reduce:h-auto motion-reduce:row-auto motion-reduce:transform-none! motion-reduce:opacity-100! motion-reduce:order-none!"
+            className="col-start-1 row-start-1 border border-sumi-600 p-8 motion-reduce:static motion-reduce:row-auto motion-reduce:transform-none! motion-reduce:order-none!"
           >
-            <div className="flex items-baseline gap-4 md:col-span-3">
-              <span className="font-mono text-[0.75rem] text-indigo-300">{card.index}</span>
-              <h3 className="font-serif text-[2rem] leading-none text-ink-100">{card.word}</h3>
+            <div
+              data-card-content
+              className="motion-reduce:opacity-100!"
+            >
+              <CardBody card={card} />
             </div>
-            <p className="text-[0.9375rem] leading-relaxed text-ink-300 md:col-span-4">
-              {card.quality}
-            </p>
-            <p className="text-[0.9375rem] leading-relaxed text-ink-100 md:col-span-5">
-              {card.detail}
-            </p>
           </li>
         ))}
       </ul>
@@ -196,12 +233,7 @@ export function PrincipleCardStack({ cards, children }: Props) {
             data-swipe
             className="w-[85vw] shrink-0 snap-center border border-sumi-600 p-6"
           >
-            <div className="flex items-baseline gap-4">
-              <span className="font-mono text-[0.75rem] text-indigo-300">{card.index}</span>
-              <h3 className="font-serif text-[2rem] leading-none text-ink-100">{card.word}</h3>
-            </div>
-            <p className="mt-6 text-[0.9375rem] leading-relaxed text-ink-300">{card.quality}</p>
-            <p className="mt-3 text-[0.9375rem] leading-relaxed text-ink-100">{card.detail}</p>
+            <CardBody card={card} />
           </article>
         ))}
       </div>

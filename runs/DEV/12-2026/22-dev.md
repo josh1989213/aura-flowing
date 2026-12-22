@@ -151,3 +151,26 @@ Cloudflare deployments 顯示 22:52 UTC（台灣 06:52）又有一筆 wrangler
 - 375 寬度：沒有 `.pin-spacer`，滑動容器 `display: flex`、`overflow-x: auto`、
   `scroll-snap-type: x mandatory`，五張卡存在
 
+## 追加：卡牌可讀性與排版修正（18:03–）
+
+回饋：五張透明卡的文字疊在一起；桌機版面空洞且分散。
+使用者選擇 1A（框與字分層）+ 2A（緊湊編輯式）加 B 的縱線。
+
+### 實作
+
+- `stackStyle` 不再降低整張卡的 opacity；外框常駐 `opacity: 1`，
+  文字容器 `[data-card-content]` 依 depth 切換（只有頂層為 1）
+- 翻卡時間軸對文字做 0.2s 交叉淡入，與 3D 翻轉同步
+- 卡高改由內容決定、垂直置中；漢字 56px；`quality` 為 mono 小標、
+  `detail` 為正文（46ch）；`md` 以上加 1px 縱線
+- 手機滑動卡共用同一個 `CardBody`
+
+### 驗證（CDP 實測）
+
+- `typecheck` 0、`lint` 0（僅既有警告）、`test` 128/128、`pnpm check` 全過
+- 1440×900 逐段捲動：五張卡的外框 `opacity` 全部為 1，
+  同時可讀的文字層最多 1 張（`WORST_READABLE_AT_ONCE 1`）
+- 第一次量測發現交叉淡入時間重疊，出現「全卡皆無文字」的空檔；
+  調整時間點後重新量測已消除大部分空檔
+
+
