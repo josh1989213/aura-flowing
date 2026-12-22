@@ -395,12 +395,13 @@ Hero 的 three.js canvas 渲染**單色**墨水擴散（噪聲驅動的滲透邊
 | 位移量 | 8–24px（超過就變成「滑」而不是「浮」） |
 | stagger | 0.02–0.06s |
 | 微互動 | 150–300ms |
+| Hero 標題進場（例外） | 0.8s、stagger 0.09、delay 0.25、`power3.out`；手機 0.7s / 0.06 / 0.15。僅限 Hero 標題，理由見 `DECISIONS.md` UX-028 |
 
 ### 6.2 元件動效規格
 
 | 元件 | 效果 | 實作 |
 |---|---|---|
-| Hero 標題 | 字元遮罩上升 + stagger | SplitText `mask:'lines'`，`stagger 0.02` |
+| Hero 標題 | 逐字遮罩上升，由中向外擴散 | 自製分段（`splitIntoUnits`，非 SplitText）：漢字逐字、標點黏前字、拉丁逐單字；`stagger { each, from: 'center' }`；`power3.out`；≥768px 0.8s / 0.09 / delay 0.25 / scale 0.94，<768px 0.7s / 0.06 / 0.15 / scale 0.97（UX-028）；只動 `transform` / `opacity`；reduced-motion 直接顯示 |
 | Hero 場景 | 滑鼠視差 + 緩慢自轉 | three.js，`lerp` 阻尼 0.05 |
 | 展示專案網格 | 交錯淡入位移 16px | ScrollTrigger `batch`，`start: 'top 88%'` |
 | 卡片 hover | 縮圖放大 1.04 + 朱色掃光 | CSS transform 200ms，掃光用 `::after` 漸層（峰值 20%） |

@@ -24,6 +24,32 @@ export const MOTION = {
   damping: 0.05,
   /** Start a section entrance when its top passes 88% of the viewport. */
   start: 'top 88%',
+  /**
+   * Hero title mask reveal (MASTER 6.2): each unit rises out of its own
+   * mask and the reveal spreads from the centre outwards.
+   */
+  hero: {
+    /**
+     * Longer than the global 400-700ms entrance on purpose: the five words
+     * read as ink blooming, not popping (UX-028, MASTER 6.1 exception).
+     */
+    duration: 0.8,
+    /** Delay between units on wide viewports; wider than the 0.06 default. */
+    stagger: 0.09,
+    /** Hold before the first unit starts, so the page settles first. */
+    delay: 0.25,
+    /** Softer tail than expo.out; scoped to the hero title only. */
+    ease: 'power3.out',
+    /** Scale-up inside the mask; still a transform, never layout. */
+    scaleFrom: 0.94,
+    /** Below 768px the scene is absent, so the title alone must stay brisk. */
+    small: {
+      duration: 0.7,
+      stagger: 0.06,
+      delay: 0.15,
+      scaleFrom: 0.97,
+    },
+  },
   /** Action button micro-interactions (MASTER 6.1: 150-300ms). */
   action: {
     /** Underline grows left to right. */

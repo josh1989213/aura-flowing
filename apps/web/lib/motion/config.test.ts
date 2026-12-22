@@ -24,6 +24,24 @@ describe('MOTION config', () => {
     expect(MOTION.magnetic).toBeLessThanOrEqual(0.3)
   })
 
+  it('keeps the hero reveal inside its documented contract', () => {
+    expect(MOTION.hero.duration).toBeGreaterThanOrEqual(0.7)
+    expect(MOTION.hero.duration).toBeLessThanOrEqual(0.9)
+    expect(MOTION.hero.stagger).toBeGreaterThanOrEqual(0.06)
+    expect(MOTION.hero.stagger).toBeLessThanOrEqual(0.12)
+    expect(MOTION.hero.delay).toBeGreaterThanOrEqual(0)
+    expect(MOTION.hero.scaleFrom).toBeLessThan(1)
+    expect(MOTION.hero.scaleFrom).toBeGreaterThan(0.9)
+    const { duration, stagger, delay, scaleFrom } = MOTION.hero.small
+    expect(duration).toBeLessThan(MOTION.hero.duration)
+    expect(duration).toBeGreaterThanOrEqual(0.4)
+    expect(duration).toBeLessThanOrEqual(0.7)
+    expect(stagger).toBeLessThan(MOTION.hero.stagger)
+    expect(delay).toBeLessThan(MOTION.hero.delay)
+    expect(scaleFrom).toBeGreaterThan(MOTION.hero.scaleFrom)
+    expect(scaleFrom).toBeLessThan(1)
+  })
+
   it('keeps the action button micro-interactions inside 150-300ms', () => {
     const { underline, sweep, exit } = MOTION.action
     for (const ms of [underline, sweep, exit]) {

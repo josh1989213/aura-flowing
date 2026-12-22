@@ -34,7 +34,7 @@
 │                    變成                             │
 │                                                          │
 │                    GSAP × three.js for the web           │
-│                    台北 · 遠端接案                         │
+│                    立足台北 · 服務全球                     │
 │                                                          │
 │                    [ 查看展示專案 ]  [ WhatsApp 聊聊 ]     │
 └──────────────────────────────────────────────────────────┘
@@ -44,7 +44,10 @@
 - 字級 `--type-display`，`tracking -0.03em`，`line-height 0.95`
 - 場景在右 5 欄區域內，或全幅但只在前 7 欄有文字
 - 場景**不疊加漸層遮罩**，靠文字本身的對比（18.97）勝出
-- 底部一行 `台北 · 遠端接案` 用 mono label 12px，`--ink-500`
+- 底部一行 `立足台北 · 服務全球` 用 mono label 12px，`--ink-500`
+- 標題是**逐字遮罩由中擴散**（見下節「動效注意」）：漢字一字一單位、
+  標點黏在前一字、拉丁以單字為單位；`aria-label` 給完整標題，
+  字元 span 皆 `aria-hidden`
 - 主標讀 `Settings.tagline`（五字訣「墨、藍、流、間、滲」），message 檔的
   `home.heroTitle` 只是 fallback，兩者必須一致
 
@@ -127,7 +130,10 @@
 
 每個動效依 `MASTER.md` 6.0 標上動詞（滲 `permeate` / 流 `current`）：
 
-- Hero 標題字元遮罩上升 → **滲**
+- Hero 標題字元遮罩上升 → **滲**（逐字遮罩，`stagger from: 'center'` 由中向外；
+  `power3.out`；≥768px 0.8s / 0.09 / delay 0.25 / scale 0.94，
+  <768px 0.7s / 0.06 / 0.15 / scale 0.97（UX-028 例外）；
+  `origin-bottom`，遮罩 `pb/-mb 0.15em` 防切字；reduced-motion 輸出純文字）
 - 服務理念堆疊卡牌 → **滲**（進場翻開；<1024px 為橫向滑動過場，
   reduced-motion 下直接顯示清單），見 `PrincipleCardStack.tsx`
 - 服務理念釘住捲動 → **流**（`pin` + `scrub`，`UX-027` 唯一例外，僅 ≥1024px）

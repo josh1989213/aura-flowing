@@ -212,6 +212,53 @@ Cloudflare deployments 顯示 22:52 UTC（台灣 06:52）又有一筆 wrangler
 - `test` 134/134（23 檔）
 - `node scripts/check-all.mjs`：contrast / tokens / rules / pages / mcp / ports 全 PASS
 
+## Hero 文案與五字標題動效重做
+
+使用者要三件事：`heroLead` 更服務導向、地點改成服務全球、五字標題不要太呆板。
+提案後採用「版本 B 客戶所得導向」與「方案 B 由中擴散」。
+
+### 文案（`messages/zh-TW.json`、`en.json`）
+
+- `heroLead` → `您會拿到一個能操作、會說故事的網站，由 GSAP 與 three.js 的
+  前端動效工程完成。合作怎麼進行？五個字就說得完：墨、藍、流、間、滲。`
+  （en 同步）
+- `heroLocation` → `立足台北 · 服務全球`（en：`Based in Taipei · working worldwide`）
+
+### 動效（`MaskHeading.tsx`）
+
+- 舊版以空白斷詞，中文整串是一個 word，只上升一次，所以呆板。
+- `lib/motion/mask-lines.ts` 新增 `splitIntoUnits`：漢字逐字、標點黏前字
+  （`間、`）、拉丁逐單字、空白不遮罩。
+- 每字一個 `overflow-hidden` 遮罩，`origin-bottom`，`yPercent 110 → 0`
+  ＋ `scale` ＋ `opacity`，`stagger { from: 'center' }`。
+- `gsap.matchMedia` 兩支：≥768px `0.6s / 0.06 / 0.94`，
+  <768px `0.5s / 0.03 / 0.97`（手機沒有墨場景，標題是唯一動畫）。
+- 遮罩 `pb/-mb 0.15em`，避免 `line-height 0.95` 切掉逗號尾與襯線下緣。
+- `h1 aria-label` 給完整標題，字元 span `aria-hidden`；reduced-motion 直接輸出純文字。
+- 參數集中在 `MOTION.hero`，並由 `config.test.ts` 驗證範圍。
+
+### 驗證
+
+- `typecheck` exit 0、`lint` exit 0（僅 `ConsentBanner.test.tsx` 既有警告）
+- `test` 146/146（25 檔，含 `MaskHeading.test.tsx` 3 例與 mask-lines 10 例）
+- `node scripts/check-all.mjs`：contrast / tokens / rules / pages / mcp / ports 全 PASS
+- Headless Chrome（CDP）實測 375 / 768 / 1024 / 1440：五個遮罩單位、
+  0 個被遮罩裁切、動畫結束後 0 個仍在 transform / opacity 中途、
+  `aria-label` 為完整標題；reduced-motion（375）為純文字、無遮罩、無 canvas
+
+## Hero 五字標題放緩
+
+使用者覺得五字跑太快。放寬 `MASTER` 6.1 上限並改 easing（UX-028）。
+決策：`runs/decisions/2026-12-22-hero-title-slowdown.md`。
+
+- 桌機：`0.8s / stagger 0.09 / delay 0.25 / power3.out / scale 0.94`（總長約 1.41s）
+- 手機：`0.7s / 0.06 / 0.15 / scale 0.97`（總長約 1.09s）
+- `power3.out` 只限 Hero 標題；全站其餘進場仍 `expo.out`
+- `MOTION.hero` 現在含 `duration / delay / ease`，`MaskHeading` 與
+  `config.test.ts` 同步
+
+
+
 
 
 

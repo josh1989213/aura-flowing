@@ -44,6 +44,7 @@
 | [UX-025](#ux-025) | Demo 卡片＝hero 影片 + hover scrub | 已定案 | 2026-12-15 |
 | [UX-026](#ux-026) | 行動按鈕朱紅掃光（白名單第 6 處） | 已定案 | 2026-12-20 |
 | [UX-027](#ux-027) | 服務理念卡牌：首頁 01 的釘住捲動例外 | 已定案 | 2026-12-22 |
+| [UX-028](#ux-028) | Hero 標題放緩：`power3.out` 與 0.8s 例外 | 已定案 | 2026-12-22 |
 
 ---
 
@@ -719,6 +720,31 @@ on `#1B3A6B` = 5.01（AA）都可安全使用。
 01 段落同時移除 `data-motion="permeate"`：`useMotion` 的 WAAPI
 `fill: 'both'` 會留下 transform，使段落成為 fixed 子元素的 containing block，
 釘住會失效。
+
+---
+
+<a id="ux-028"></a>
+## UX-028 Hero 標題放緩：`power3.out` 與 0.8s 例外
+
+**決策**：首頁 Hero 的五字標題（「墨、藍、流、間、滲」）使用
+`0.8s`、`stagger 0.09`、`delay 0.25`、`power3.out`；<768px 為
+`0.7s / 0.06 / 0.15`，其餘動效仍守 6.1 的 400–700ms 與 `expo.out`。
+
+**理由**：五字總長原本約 0.84s，`expo.out` 尾段幾乎瞬間收斂，讀起來像
+「彈出」而不是墨暈開。放慢並改用尾段較綿長的 `power3.out`，讓五字依
+「流 → 間/藍 → 墨/滲」由中向外依序落定。手機沒有墨場景，標題是唯一動畫，
+因此仍比桌機短。
+
+**捨棄的選項**
+
+- 只改 stagger 到上限 0.06 → 變化太小，看不出差異
+- 全站改用 `power3.out` → 會連帶改動 `MotionAction`、`ProcessLine`、頁面轉場
+- 用 `expo.inOut` → 起步太慢，第一字出現前有空白感
+
+**影響**：`MASTER.md` 6.1（例外列）與 6.2、`pages/home.md`、
+`apps/web/lib/motion/config.ts` 的 `MOTION.hero`、
+`apps/web/components/hero/MaskHeading.tsx`、
+`runs/decisions/2026-12-22-hero-title-slowdown.md`。
 
 ---
 
