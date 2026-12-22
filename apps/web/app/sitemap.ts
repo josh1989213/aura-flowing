@@ -19,7 +19,7 @@ import { localePath, siteUrl } from '@/lib/seo'
  * full of example URLs is worse than no sitemap, and robots.txt already
  * blocks the whole site in that case.
  */
-const STATIC_PATHS = ['/', '/works', '/blog', '/inspiration', '/about', '/contact', '/terms', '/privacy']
+const STATIC_PATHS = ['/', '/works', '/blog', '/about', '/contact', '/terms', '/privacy']
 
 // Posts and projects are read from D1 through the Payload Local API, and the
 // Worker binding only exists at request time (next build has no DB). Rendering
@@ -53,9 +53,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const collections = [
     { collection: 'posts' as const, basePath: '/blog', priority: 0.8 },
     { collection: 'projects' as const, basePath: '/works', priority: 0.8 },
-    // Inspiration notes are technique references, not news: lower priority
-    // than the posts that carry the journal, still fully alternate-linked.
-    { collection: 'inspirations' as const, basePath: '/inspiration', priority: 0.7 },
   ]
 
   const dynamicEntries = await Promise.all(
