@@ -120,4 +120,21 @@ body {
       );
     transform: translateX(-100%);
   }
+
+  /* Card flip sweep (mobile): the same 20% vermilion light as the hover
+     sweep, whitelist item 2, replayed once each time a card becomes the
+     centred one in the swipe scroller. GSAP moves it with xPercent and
+     fades it only after it has fully left the card, so it never stops
+     visibly mid-way. Static transform parks it off-frame before hydration
+     and under reduced motion. */
+  .card-flip-sweep {
+    background: linear-gradient(
+      105deg,
+      transparent 35%,
+      color-mix(in srgb, var(--vermilion) 20%, transparent) 50%,
+      transparent 65%
+    );
+    transform: translateX(-100%);
+    opacity: 0;
+  }
 }

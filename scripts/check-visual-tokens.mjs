@@ -64,7 +64,7 @@ const SPACING_STEPS = new Set([0, 4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192]);
  */
 const VERMILION_ALLOWED = [
   { pattern: /seal|印記/i, why: 'AF seal' },
-  { pattern: /hover-sweep|hoverSweep|card-hover|掃光/i, why: 'card hover sweep' },
+  { pattern: /hover-sweep|hoverSweep|card-hover|card-flip-sweep|掃光/i, why: 'card sweep' },
   { pattern: /blockquote|quote-rule|引用直線/i, why: 'blockquote rule' },
   { pattern: /loader|loading|spinner|載入環/i, why: 'demo loading ring' },
   { pattern: /locale|lang-switch|language|語系切換/i, why: 'locale switch hint' },

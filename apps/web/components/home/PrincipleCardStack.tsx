@@ -211,6 +211,33 @@ export function PrincipleCardStack({ cards, children }: Props) {
             ease: 'expo.out',
             overwrite: 'auto',
           })
+
+          // One vermilion sweep per arrival, the first card included: the
+          // light crosses the card fully, then fades out of frame.
+          const light = el.querySelector<HTMLElement>('[data-swipe-sweep]')
+          if (!light) continue
+          if (!entry.isIntersecting) {
+            gsap.killTweensOf(light)
+            gsap.set(light, { xPercent: -100, opacity: 0 })
+            continue
+          }
+          gsap.killTweensOf(light)
+          gsap
+            .timeline()
+            // The CSS parks the light at translateX(-100%), which GSAP parses
+            // into a pixel x. Clearing x once makes the sweep run edge to edge.
+            .set(light, { x: 0, xPercent: -100, opacity: 1 })
+            .to(light, {
+              xPercent: 100,
+              duration: MOTION.enter,
+              ease: 'power1.out',
+              overwrite: 'auto',
+            })
+            .to(
+              light,
+              { opacity: 0, duration: MOTION.exit, ease: 'power1.out', overwrite: 'auto' },
+              '>-0.1',
+            )
         }
       },
       { root: scroller, threshold: 0.6 },
@@ -256,9 +283,17 @@ export function PrincipleCardStack({ cards, children }: Props) {
           <article
             key={card.index}
             data-swipe
-            className="w-[85vw] shrink-0 snap-center border border-sumi-600 p-6"
+            className="relative w-[85vw] shrink-0 snap-center overflow-hidden border border-sumi-600 p-6"
           >
             <CardBody card={card} />
+            {/* Whitelist item 2: the same 20% vermilion light as the hover
+                sweep, replayed on each arrival. Decorative, so hidden from
+                assistive tech. */}
+            <span
+              aria-hidden="true"
+              data-swipe-sweep
+              className="card-flip-sweep pointer-events-none absolute inset-0"
+            />
           </article>
         ))}
       </div>

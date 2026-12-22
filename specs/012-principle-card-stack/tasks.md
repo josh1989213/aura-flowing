@@ -65,3 +65,11 @@
 - [x] 同步 `MASTER.md` 6.2、`home.md`、decision log
 - [x] typecheck／lint／test／check 與 CDP 實測（快捲、snap、尾端停留）
 - [ ] 提交、推送並部署
+
+## 7. 手機翻卡光掃（第四次修正）
+
+- [x] `globals.css` 新增 `.card-flip-sweep`（105deg、峰值 20%、靜態 xPercent -100）
+- [x] 滑動卡加 `[data-swipe-sweep]`，`IntersectionObserver` 進入時重播、離開時重設
+- [x] 朱色白名單：`MASTER.md` 3.4 第 2 項、token gate pattern、`runs/decisions/2026-12-22-mobile-card-sweep.md`
+- [x] typecheck／lint／test／check 與 375／1440 CDP 實測、負向探針
+- [ ] 部署並驗證正式站
