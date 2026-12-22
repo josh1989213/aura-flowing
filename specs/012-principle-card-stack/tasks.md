@@ -52,7 +52,16 @@
 - [x] 375：沒有 pin，滑動容器 `snap-x`、五張卡存在
 - [x] 1440：釘住 + 翻卡、倒捲可逆（CDP 實測 transform 序列）
 - [x] reduced-motion：無 pin、無 tween、五張全部可見
-- [ ] 375 / 1440 第二次修正後的可讀性與墨可見度實測（只一張文字可讀）
-- [ ] 視覺回歸紀錄寫入 `runs/DEV/12-2026/22-dev.md`
+- [x] 375 / 1440 第二次修正後的可讀性與墨可見度實測（只一張文字可讀）
+- [x] 視覺回歸紀錄寫入 `runs/DEV/12-2026/22-dev.md`
 - [ ] `pnpm --filter web build` 與 `build:worker` exit 0
-- [ ] 部署到 Cloudflare Workers 並驗證正式站
+- [x] 部署到 Cloudflare Workers 並驗證正式站
+
+## 6. Snap + hold + 最後一張停留（第三次修正）
+
+- [x] 最後一張不翻走：迴圈改 `slice(0, -1)`，尾段加停留與 idle
+- [x] 每張卡翻轉改 0.5，文字淡出淡入延後到 hold 尾端
+- [x] ScrollTrigger 加 `snap` 吸附
+- [x] 同步 `MASTER.md` 6.2、`home.md`、decision log
+- [x] typecheck／lint／test／check 與 CDP 實測（快捲、snap、尾端停留）
+- [ ] 提交、推送並部署

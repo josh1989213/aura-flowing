@@ -407,7 +407,7 @@ Hero 的 three.js canvas 渲染**單色**墨水擴散（噪聲驅動的滲透邊
 | 卡片 hover CTA | 轉為藍底白字 | `transition: 200ms` |
 | 能力標籤 | 磁吸游標 | `gsap.quickTo`，拉曳強度 0.25–0.3 |
 | 合作流程 | SVG 線條繪製 | ScrollTrigger `scrub: true` |
-| 服務理念卡牌 | 堆疊翻卡（≥1024px）/ 橫向滑動（<1024px） | ScrollTrigger `pin` + `scrub`；以離開方向的邊為鉸鏈；3D 60–75 度、無 Z 位移、縮到 0.85；邊框常駐、只有頂層卡的文字可讀（翻卡時 0.2s 交叉淡入）；翻完落回堆疊底；reduced-motion 不建立 tween，退回清單 |
+| 服務理念卡牌 | 堆疊翻卡（≥1024px）/ 橫向滑動（<1024px） | ScrollTrigger `pin` + `scrub` + `snap`；以離開方向的邊為鉸鏈；3D 60–75 度、無 Z 位移、縮到 0.85；邊框常駐、只有頂層卡的文字可讀（翻卡時 0.2s 交叉淡入）；每張卡翻轉佔前 0.5、後 0.5 為停留期；最後一張「滲」不翻走、停留到 pin 結束；reduced-motion 不建立 tween，退回清單 |
 | 頁面轉場 | 覆蓋層上滑 | `yPercent`，離場 250ms、進場 400ms |
 | 作品頁大視覺 | 捲動視差 | `scrub: 0.6`，位移 ≤ 120px |
 

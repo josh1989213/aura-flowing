@@ -122,31 +122,56 @@ export function PrincipleCardStack({ cards, children }: Props) {
             scrub: MOTION.scrub,
             anticipatePin: 1,
             invalidateOnRefresh: true,
+            // Never settle mid-flip: snap to the middle of each hold, where the
+            // card is face up and its copy is readable.
+            snap: {
+              snapTo: (progress: number) => {
+                const holds = cardEls.map((_, i) =>
+                  i === cardEls.length - 1 ? (i + 0.5) / cardEls.length : (i + 0.35) / cardEls.length,
+                )
+                return holds.reduce((a, b) =>
+                  Math.abs(b - progress) < Math.abs(a - progress) ? b : a,
+                )
+              },
+              duration: { min: 0.2, max: 0.6 },
+              delay: 0.05,
+              ease: 'power1.inOut',
+            },
           },
         })
 
-        cardEls.forEach((card, i) => {
+        // The last card (滲) never flips away: it stays face up until the pin
+        // releases, so the tail of the section is a readable card instead of
+        // an empty frame.
+        cardEls.slice(0, -1).forEach((card, i) => {
           const content = card.querySelector('[data-card-content]')
+          // Each slot is mostly hold: the card stays face up and readable,
+          // then flips away in its last third.
           tl.to(
             card,
             {
               ...FLIP[i],
               scale: 0.85,
-              duration: 1,
+              duration: 0.35,
               ease: 'power1.inOut',
             },
-            i,
+            i + 0.65,
           )
-          // Text clears before the card has turned far enough to read
-          // through to the next one; the next card's copy arrives after.
-          tl.to(content, { opacity: 0, duration: 0.2, ease: 'power1.out' }, i + 0.55)
+          // Copy clears just before the flip starts.
+          tl.to(content, { opacity: 0, duration: 0.15, ease: 'power1.out' }, i + 0.6)
           const nextContent = cardEls[i + 1]?.querySelector('[data-card-content]')
           if (nextContent) {
-            tl.to(nextContent, { opacity: 1, duration: 0.2, ease: 'power1.in' }, i + 0.7)
+            tl.to(nextContent, { opacity: 1, duration: 0.2, ease: 'power1.in' }, i + 0.9)
           }
           // Settle at the back of the stack, ready for the next pass.
           tl.set(card, stackStyle(total - 1, total), i + 1)
         })
+
+        // Tail hold: the last card settles face up at depth 0 and breathes
+        // very slightly while the reader finishes it.
+        const lastCard = cardEls[total - 1]
+        tl.to(lastCard, { ...stackStyle(0, total), duration: 0.3, ease: 'power1.out' }, total - 1)
+        tl.to(lastCard, { scale: 1.02, duration: 0.7, ease: 'none' }, total - 0.7)
 
         return () => {
           tl.scrollTrigger?.kill()
