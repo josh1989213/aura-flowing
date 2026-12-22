@@ -59,7 +59,24 @@ robots 阻擋會讓 noindex 失效，URL 仍可能因為外鏈被索引。
 - [ ] 有對應的 JSON-LD 型別
 - [ ] `zh-TW` 版本有真正的中文內容（不是 fallback 的英文）
 - [ ] OG 圖走 R2 custom domain，不是 `r2.dev`
+- [ ] `og:image` / `twitter:image` 存在（預設 `apps/web/public/og/default.png`）
 - [ ] 若為工具型頁面，metadata 加 `noindex` 且 robots 不阻擋
+- [ ] 若是公開頁面，已加入 `app/llms.txt/route.ts` 的 `PAGES`
+
+## 五之一、AEO（AI 助手可讀性）
+
+AI 助手能不能引用一頁，取決於內容是否在初始 HTML 裡，不是 robots。
+
+- **不要**放路由層 `loading.tsx`：它把整頁包進 Suspense，內容以
+  `<template>` + hidden `<div>` 串流，需要 JS 才進 DOM。區段真的慢時，
+  只在該區塊外包窄範圍 `<Suspense>`。
+- 部署後用 `curl` 檢查該頁的 `<div hidden id="S:` 數量與主要文字是否在
+  初始 HTML；只看首頁不算驗證。
+- robots 的 AI 名單（`GPTBot`、`OAI-SearchBot`、`ChatGPT-User`、`ClaudeBot`、
+  `Claude-SearchBot`、`PerplexityBot`、`Perplexity-User`、`Google-Extended`、
+  `Applebot-Extended`）修改時同步 `decideLogs/09-seo.md`。
+- sitemap 靜態頁不帶 `lastModified`；只有 D1 動態項目帶真實 `updatedAt`。
+- 決策理由：`runs/decisions/2026-12-23-aeo-crawler-readability.md`。
 
 ## 六、關鍵詞
 

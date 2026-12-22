@@ -17,8 +17,23 @@ import { siteUrl } from '@/lib/seo'
  */
 const PRIVATE_PATHS = ['/admin', '/api', '/demos'] as const
 
-/** Crawlers that feed AI answers and training. Named so their access is explicit. */
-const AI_CRAWLERS = ['GPTBot', 'ClaudeBot', 'PerplexityBot', 'Google-Extended'] as const
+/**
+ * Crawlers that feed AI answers and training. Named so their access is
+ * explicit: the search-time fetchers (OAI-SearchBot, ChatGPT-User,
+ * Claude-SearchBot, Perplexity-User) decide whether the site can be cited in
+ * an answer, not just whether it can be trained on.
+ */
+const AI_CRAWLERS = [
+  'GPTBot',
+  'OAI-SearchBot',
+  'ChatGPT-User',
+  'ClaudeBot',
+  'Claude-SearchBot',
+  'PerplexityBot',
+  'Perplexity-User',
+  'Google-Extended',
+  'Applebot-Extended',
+] as const
 
 export default function robots(): MetadataRoute.Robots {
   const base = siteUrl()

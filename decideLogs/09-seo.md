@@ -51,8 +51,25 @@
 | `/admin`、`/api` | 阻擋 | 非公開 |
 | 未設定網域（預覽、本機） | 全部阻擋 | 預覽不得被索引 |
 
-AI 爬蟲（`GPTBot`、`ClaudeBot`、`PerplexityBot`、`Google-Extended`）
-具名宣告，不依賴 `User-agent: *` 的預設值。
+AI 爬蟲（`GPTBot`、`OAI-SearchBot`、`ChatGPT-User`、`ClaudeBot`、
+`Claude-SearchBot`、`PerplexityBot`、`Perplexity-User`、`Google-Extended`、
+`Applebot-Extended`）具名宣告，不依賴 `User-agent: *` 的預設值。
+名單在 `apps/web/app/robots.ts` 的 `AI_CRAWLERS`，兩處必須一致。
+
+## AEO / AI 可讀性
+
+AI 助手讀不讀得到一頁，取決於**內容是否在初始 HTML 裡**，不是 robots。
+robots 只決定「能不能抓」，能不能被引用取決於抓下來的內容完不完整。
+
+| 項目 | 規則 |
+|---|---|
+| 串流 | 路由層 `loading.tsx` 會把整頁包進 Suspense，內容以 `<template>` + hidden `<div>` 串流，需要 JS 才進 DOM。2026-12-23 已移除 `(site)/loading.tsx`。若區段真的慢，只在該區塊外包窄範圍 `<Suspense>`，不要放整頁 loading |
+| `llms.txt` | `apps/web/app/llms.txt/route.ts` 在請求時產生：頁面地圖、兩語系文章清單、feed 與 sitemap。新增公開路由時同步加進 `PAGES` |
+| OG 圖 | 每頁都要有 `og:image` / `twitter:image`。預設圖由 `scripts/make-og.mjs` 從 `tokens.css` 生成 `apps/web/public/og/default.png`；改 token 後重跑腳本 |
+| sitemap | 靜態頁不帶 `lastModified`（假的更新時間會被爬蟲忽略）；只有 D1 的動態項目帶真實 `updatedAt` |
+| 驗證 | 部署後用 `curl` 檢查各頁的 `<div hidden id="S:` 數量與文章標題是否在初始 HTML；不要只看首頁 |
+
+決策紀錄：`runs/decisions/2026-12-23-aeo-crawler-readability.md`。
 
 ## JSON-LD 型別表
 
