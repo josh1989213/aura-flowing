@@ -177,6 +177,13 @@ const THEMES = {
     band: 0.52,
     seal: 'bottom-right',
   },
+  // The principle card stack: five offset frames with only the top card's copy
+  // readable. Not ink - the subject is the layered outline itself.
+  'principle-card-stack': {
+    motif: 'stack',
+    cards: 5,
+    seal: 'bottom-right',
+  },
 }
 
 const THEME_NAMES = Object.keys(THEMES)
@@ -394,6 +401,57 @@ function sweepLayers(theme) {
   </g>`
 }
 
+/**
+ * The stack motif: the principle cards, frozen one layer deep.
+ *
+ * Five offset frames - outline only, each fainter than the one above - so the
+ * image reads as depth without any fill. Only the top card carries content: a
+ * vertical rule and a short line of copy, the same left/middle/right split the
+ * component uses. The seal is the stamp in the corner, as on every cover.
+ */
+function stackLayers(theme, rand) {
+  const count = theme.cards ?? 5
+  const step = 26
+  const cardW = SAFE_W * 0.52
+  const cardH = H * 0.4
+  const x0 = SAFE_X0 + SAFE_W * 0.12
+  const y0 = H * 0.3
+
+  // Back to front: the deepest card is drawn first and sits lowest.
+  const frames = Array.from({ length: count }, (_, i) => i)
+    .reverse()
+    .map((depth) => {
+      const x = x0 + depth * step * 0.35
+      const y = y0 + depth * step
+      const opacity = (0.4 - depth * 0.06).toFixed(3)
+      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${cardW.toFixed(1)}" height="${cardH.toFixed(1)}"
+        fill="none" stroke="${TOKEN.sumi}" stroke-width="2" opacity="${opacity}" filter="url(#raggedFine)"/>`
+    })
+    .join('\n    ')
+
+  // Top card content: index tick, the character block, a vertical rule, copy.
+  const tx = x0
+  const ty = y0
+  const ruleX = tx + cardW * 0.33
+  const content = `<g opacity="0.85">
+    <line x1="${ruleX.toFixed(1)}" y1="${(ty + cardH * 0.22).toFixed(1)}" x2="${ruleX.toFixed(1)}" y2="${(ty + cardH * 0.78).toFixed(1)}"
+      stroke="${TOKEN.sumi}" stroke-width="2" opacity="0.55" filter="url(#raggedFine)"/>
+    <rect x="${(tx + cardW * 0.08).toFixed(1)}" y="${(ty + cardH * 0.24).toFixed(1)}" width="${(cardW * 0.16).toFixed(1)}" height="${(cardH * 0.3).toFixed(1)}"
+      fill="${TOKEN.indigo900}" opacity="0.8" filter="url(#ragged)"/>
+    <line x1="${(tx + cardW * 0.4).toFixed(1)}" y1="${(ty + cardH * 0.34).toFixed(1)}" x2="${(tx + cardW * (0.72 + rand() * 0.12)).toFixed(1)}" y2="${(ty + cardH * 0.34).toFixed(1)}"
+      stroke="${TOKEN.indigo900}" stroke-width="6" opacity="0.7" filter="url(#raggedFine)"/>
+    <line x1="${(tx + cardW * 0.4).toFixed(1)}" y1="${(ty + cardH * 0.5).toFixed(1)}" x2="${(tx + cardW * (0.78 + rand() * 0.06)).toFixed(1)}" y2="${(ty + cardH * 0.5).toFixed(1)}"
+      stroke="${TOKEN.indigo800}" stroke-width="3" opacity="0.5" filter="url(#raggedFine)"/>
+    <line x1="${(tx + cardW * 0.4).toFixed(1)}" y1="${(ty + cardH * 0.6).toFixed(1)}" x2="${(tx + cardW * (0.62 + rand() * 0.1)).toFixed(1)}" y2="${(ty + cardH * 0.6).toFixed(1)}"
+      stroke="${TOKEN.indigo800}" stroke-width="3" opacity="0.4" filter="url(#raggedFine)"/>
+  </g>`
+
+  return `  <g>
+    ${frames}
+    ${content}
+  </g>`
+}
+
 export function coverSvg({ slug, seed = 0, theme: themeOverride }) {
   const rand = prng(hash(slug) ^ (seed * 2654435761))
   const theme = themeOverride
@@ -466,6 +524,22 @@ export function coverSvg({ slug, seed = 0, theme: themeOverride }) {
     ${sealEdgeDef}`
     subject = sweepLayers(theme)
     washOpacity = 0
+  } else if (motif === 'stack') {
+    // Outline subject: a fine displacement keeps the frames hand-drawn, and
+    // the wash stays faint so the hairlines survive it.
+    defs = `${washDef}
+    <filter id="ragged" x="-30%" y="-30%" width="160%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="4" seed="${seed + 3}" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="20" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="raggedFine" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" seed="${seed + 7}" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="8" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    ${grainDef}
+    ${sealEdgeDef}`
+    subject = stackLayers(theme, rand)
+    washOpacity = 0.3
   } else {
     defs = `<radialGradient id="ink" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="${TOKEN.sumi}" stop-opacity="0.95"/>

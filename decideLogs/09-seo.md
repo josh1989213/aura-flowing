@@ -88,6 +88,7 @@ posts 的 tags、`apps/demos/*` 的四個 demo。
 | `/blog/process-line-draw` | svg line draw scroll animation | 資訊 | 文章本體 |
 | `/blog/mobile-menu-motion` | gsap mobile menu animation | 資訊 | 文章本體 |
 | `/blog/ink-ring-to-seal` | canvas ink ring animation | 資訊 | 文章本體 |
+| `/blog/principle-card-stack` | gsap scrolltrigger card stack | 資訊 | 文章本體 |
 | `/about` | freelance web developer taipei | 商業 | `content/settings.md` 地點 |
 | `/contact` | hire gsap three.js developer | 商業 | `aboutIntro` |
 
@@ -112,6 +113,7 @@ posts 的 tags、`apps/demos/*` 的四個 demo。
 | `/zh-TW/blog/process-line-draw` | SVG 線條繪製 捲動動畫 | 資訊 | 文章本體 |
 | `/zh-TW/blog/mobile-menu-motion` | GSAP 手機選單 動畫 | 資訊 | 文章本體 |
 | `/zh-TW/blog/ink-ring-to-seal` | Canvas 墨環 動畫 | 資訊 | 文章本體 |
+| `/zh-TW/blog/principle-card-stack` | GSAP 卡片堆疊 翻卡 動效 | 資訊 | 文章本體 |
 | `/zh-TW/about` | 台北 自由接案 網頁開發 | 商業 | `content/settings.md` 地點 |
 | `/zh-TW/contact` | GSAP three.js 接案 開發 | 商業 | `zhAboutIntro` |
 
