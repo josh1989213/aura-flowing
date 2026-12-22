@@ -7,6 +7,7 @@ import { routing, type Locale } from '@/i18n/routing'
 import { personJsonLd, websiteJsonLd } from '@/lib/jsonld'
 
 import { ConsentBanner } from '@/components/layout/ConsentBanner'
+import { GoogleTagManager } from '@/components/analytics/GoogleTagManager'
 import { JsonLd } from '@/components/seo/JsonLd'
 
 /**
@@ -59,6 +60,7 @@ export default async function LocaleLayout({
       <JsonLd data={personJsonLd()} />
       {children}
       <ConsentBanner />
+      <GoogleTagManager containerId={process.env.NEXT_PUBLIC_GTM_ID} />
     </NextIntlClientProvider>
   )
 }

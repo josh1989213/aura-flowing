@@ -193,5 +193,25 @@ Cloudflare deployments 顯示 22:52 UTC（台灣 06:52）又有一筆 wrangler
 - pin 尾端：最後一張「滲」文字可讀、`scale` 約 1.01、`translateY` 0
 - 倒捲回起點仍只有一張可讀
 
+## GTM 以同意為前提載入
+
+使用者貼了 GTM 容器碼（`GTM-NVB6SQF5`）。
+
+- `lib/consent.ts`：新增 `CONSENT_EVENT`（`aura-consent-change`）、
+  `analyticsAllowed()`；`setConsent()` 每次決定都 dispatch 事件。
+- `components/analytics/GoogleTagManager.tsx`（新）：同意前不碰網路，
+  接受後才注入 `gtm.js`，並推送 Consent Mode 欄位（`analytics_storage`）。
+- `[locale]/layout.tsx` 掛載，ID 來自 `NEXT_PUBLIC_GTM_ID`
+  （`wrangler.jsonc` vars + `.env`），未設定則不渲染。
+- 同意文案兩語系更新，因為原文「不會儲存任何東西」在開啟分析後已不成立。
+- 決策：`runs/decisions/2026-12-22-gtm-consent-gated.md`。
+
+### 驗證
+
+- `typecheck` exit 0、`lint` exit 0（僅 `ConsentBanner.test.tsx` 既有警告）
+- `test` 134/134（23 檔）
+- `node scripts/check-all.mjs`：contrast / tokens / rules / pages / mcp / ports 全 PASS
+
+
 
 

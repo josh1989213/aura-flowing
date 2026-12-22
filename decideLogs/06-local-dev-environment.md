@@ -86,6 +86,25 @@ cd apps/web && npx next dev -p 5174
 因此所有 `cloudflare-api` / `cloudflare-bindings` 工具呼叫都**必須**顯式帶
 `account_id`，否則會退回錯誤訊息並列出所有可選帳號。
 
+### Google Analytics 現況
+
+| 項目 | 值 |
+|---|---|
+| GA4 帳戶 | `accounts/421730836`（aura-flowing）|
+| GA4 屬性 | `properties/571245010`（Aura flowing）|
+| 串流 ID | `16604756273` |
+| 評估 ID | `G-HZ51KES3PW` |
+| GTM 容器 | `GTM-NVB6SQF5` |
+| GCP 專案 | `aura-flowing`（編號 441231467693）|
+
+**串流 ID 不是屬性 ID。** `run_report`、`get_property_details` 這類
+`analytics-mcp` 工具要的是 `properties/571245010` 的數字部分；傳串流 ID 會回
+`403 User does not have sufficient permissions`。
+
+MCP 憑證是使用者 OAuth 的 ADC 檔 `~/.cursor/ga-adc.json`
+（`analytics-mcp` 在 `~/.cursor/mcp.json`）。憑證失效時重跑
+`node scripts/ga-mcp-login.cjs <client_secret.json>` 重新授權。
+
 ---
 
 ## 理由

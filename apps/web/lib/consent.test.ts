@@ -1,6 +1,14 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { CONSENT_KEY, LOCALE_COOKIE, getConsent, setConsent, setLocaleCookie } from './consent'
+import {
+  analyticsAllowed,
+  CONSENT_EVENT,
+  CONSENT_KEY,
+  LOCALE_COOKIE,
+  getConsent,
+  setConsent,
+  setLocaleCookie,
+} from './consent'
 
 function clearCookies() {
   for (const part of document.cookie.split(';')) {
@@ -46,5 +54,23 @@ describe('consent', () => {
     setConsent('accepted')
     expect(setLocaleCookie('zh-TW')).toBe(true)
     expect(document.cookie).toContain(`${LOCALE_COOKIE}=zh-TW`)
+  })
+
+  it('only allows analytics tags after an explicit acceptance', () => {
+    expect(analyticsAllowed(null)).toBe(false)
+    expect(analyticsAllowed('necessary')).toBe(false)
+    expect(analyticsAllowed('accepted')).toBe(true)
+  })
+
+  it('announces every decision so analytics can react immediately', () => {
+    const listener = vi.fn()
+    window.addEventListener(CONSENT_EVENT, listener)
+    setConsent('accepted')
+    setConsent('necessary')
+    window.removeEventListener(CONSENT_EVENT, listener)
+
+    expect(listener).toHaveBeenCalledTimes(2)
+    expect((listener.mock.calls[0][0] as CustomEvent).detail).toBe('accepted')
+    expect((listener.mock.calls[1][0] as CustomEvent).detail).toBe('necessary')
   })
 })

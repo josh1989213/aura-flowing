@@ -37,6 +37,7 @@ description: SEO 稽核與修復流程 — 檢查 robots / sitemap / canonical /
 | noindex | 各 `page.tsx` 的 metadata | 工具型頁面（`/demo`）是否 noindex |
 | JSON-LD | `apps/web/lib/jsonld.ts` | 每頁是否有對應型別；URL 是否絕對 |
 | meta / OG | 各頁 `generateMetadata` | title、description、og:image 是否完整；圖片是否非 `r2.dev` |
+| 成效資料 | `analytics-mcp`（GA4 `properties/571245010`）| 來源/到達頁流量；同意後的資料是否有進來 |
 | 內容 | `content/posts/*.md` | zh-TW 是否為真中文；excerpt 長度 |
 
 可搭配 `.agents/skills/` 的 `seo-strategy`、`xml-sitemap`、`robots-txt`、
@@ -92,6 +93,10 @@ description: SEO 稽核與修復流程 — 檢查 robots / sitemap / canonical /
 ## Step 6：部署後
 
 部署後重新抓正式站，並在 Search Console 重新提交 sitemap。
+
+用 GA MCP 的即時報表確認同意後的追蹤確實有送出（例如開一個無痕視窗、按同意、
+再查 realtime）。GA4 不提供搜尋查詢與排名，索引與查詢仍以 Search Console 為準，
+主查詢表的優先序不可只依 GA 資料決定。
 
 ## 檢查清單
 

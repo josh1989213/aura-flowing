@@ -17,6 +17,13 @@ export const LOCALE_COOKIE = 'NEXT_LOCALE'
 
 export type Consent = 'accepted' | 'necessary'
 
+/**
+ * Fired on window whenever the visitor makes (or changes) a decision.
+ * Analytics listens for this instead of polling localStorage, so the tag
+ * loads in the same interaction that granted consent.
+ */
+export const CONSENT_EVENT = 'aura-consent-change'
+
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365
 
 export function getConsent(): Consent | null {
@@ -38,6 +45,15 @@ export function setConsent(value: Consent): void {
   } catch {
     // Nothing to persist to; the banner simply reappears next visit.
   }
+  window.dispatchEvent(new CustomEvent<Consent>(CONSENT_EVENT, { detail: value }))
+}
+
+/**
+ * Whether marketing/analytics tags may load. Only the explicit "accepted"
+ * decision counts; "necessary" and "undecided" both mean no.
+ */
+export function analyticsAllowed(value: Consent | null): boolean {
+  return value === 'accepted'
 }
 
 /**

@@ -9,7 +9,8 @@
     "binding": "ASSETS"
   },
   "vars": {
-    "NEXT_PUBLIC_SITE_URL": "https://aura-flowing.com"
+    "NEXT_PUBLIC_SITE_URL": "https://aura-flowing.com",
+    "NEXT_PUBLIC_GTM_ID": "GTM-NVB6SQF5"
   },
   "observability": {
     "enabled": true,

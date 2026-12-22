@@ -98,6 +98,7 @@ user-cloudflare-builds-list_builds({});
 | 官方文件查證 | `cloudflare-docs` | http |
 | Hono 文件 | `hono-docs` | http |
 | GitHub 操作 | `github` | http |
+| GA4 報表 / 屬性查詢 | `analytics-mcp` | stdio（uvx）|
 
 設定檔位於使用者層 `~/.cursor/mcp.json`（跨專案共用）。
 
