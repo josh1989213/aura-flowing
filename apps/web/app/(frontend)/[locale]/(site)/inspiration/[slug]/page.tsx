@@ -4,7 +4,7 @@ import { notFound, redirect } from 'next/navigation'
 
 import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
-import { demoSteps, faqFromContent } from '@/lib/inspiration'
+import { demoSteps, faqFromContent, stagesFromContent } from '@/lib/inspiration'
 import { faqJsonLd, howToJsonLd, techArticleJsonLd } from '@/lib/jsonld'
 import { populated } from '@/lib/relationship'
 import {
@@ -19,6 +19,7 @@ import { whatsappHref } from '@/lib/whatsapp'
 import type { Inspiration, Media, Tag as TagDoc } from '@/payload-types'
 
 import { RichText, extractHeadings } from '@/components/blog/RichText'
+import { DemoStage } from '@/components/inspiration/DemoStage'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { ReadingTime } from '@/components/ui/ReadingTime'
 import { Seal } from '@/components/ui/Seal'
@@ -128,6 +129,7 @@ export default async function InspirationArticlePage({
 
   const path = `/inspiration/${doc.slug}`
   const stages = demoSteps(doc.content)
+  const stageBlocks = stagesFromContent(doc.content)
   const faq = faqFromContent(doc.content, FAQ_HEADING)
 
   return (
@@ -179,111 +181,132 @@ export default async function InspirationArticlePage({
           </figure>
         ) : null}
 
-        {headings.length >= 3 ? (
-          <nav
-            aria-label={t('toc')}
-            className="mt-12 max-w-[65ch] border-y border-border-on-light py-6"
-          >
-            <p className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-sumi-secondary">
-              {t('toc')}
-            </p>
-            <ol className="mt-3 space-y-2">
-              {headings.map((heading) => (
-                <li key={heading.id} className={heading.level === 3 ? 'pl-6' : ''}>
-                  <a
-                    href={`#${heading.id}`}
-                    className="text-[0.9375rem] text-sumi-text underline-offset-4 hover:text-indigo-800 hover:underline"
-                  >
-                    {heading.text}
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </nav>
-        ) : null}
-
-        <div className="mt-12 max-w-[65ch] text-[1rem] leading-[1.85] text-sumi-text">
-          <RichText data={doc.content} />
-        </div>
-
-        {stack.length > 0 ? (
-          <ul className="mt-12 flex max-w-[65ch] flex-wrap gap-x-4 gap-y-2 border-t border-border-on-light pt-6">
-            {stack.map((tag) => (
-              <li key={tag.id}>
-                <Link
-                  href={`/inspiration?stack=${tag.slug}`}
-                  className="font-mono text-[0.75rem] text-indigo-800 hover:underline"
-                >
-                  #{tag.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-
-        {whatsapp ? (
-          <div className="mt-12 max-w-[65ch] border border-border-on-light bg-paper p-6">
-            <a
-              href={whatsapp}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-between gap-4 text-[0.9375rem] text-sumi-text"
-            >
-              {t('whatsapp')}
-              <span aria-hidden="true" className="text-indigo-800">
-                →
-              </span>
-            </a>
-          </div>
-        ) : null}
-
-        {related.length > 0 ? (
-          <section className="mt-12 max-w-[65ch] border-t border-border-on-light pt-8">
-            <h2 className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-sumi-secondary">
-              {t('related')}
-            </h2>
-            <ul className="mt-4 space-y-3">
-              {related.map((item) => (
-                <li key={item.id}>
-                  <Link
-                    href={`/inspiration/${item.slug}`}
-                    className="font-serif text-[1.125rem] text-sumi-text underline-offset-4 hover:text-indigo-800 hover:underline"
-                  >
-                    {item.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        <div className="mt-12 flex max-w-[65ch] items-end justify-between border-t border-border-on-light pt-8">
-          <nav
-            aria-label={`${t('prev')} / ${t('next')}`}
-            className="flex flex-1 justify-between gap-4"
-          >
-            {prev ? (
-              <Link
-                href={`/inspiration/${prev.slug}`}
-                className="border border-border-on-light px-4 py-3 font-mono text-[0.75rem] text-sumi-secondary hover:border-indigo-800 hover:text-indigo-800"
+        <div className="mt-12 flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-12">
+          <div className="order-2 min-w-0 lg:order-1">
+            {headings.length >= 3 ? (
+              <nav
+                aria-label={t('toc')}
+                className="mb-12 max-w-[65ch] border-y border-border-on-light py-6"
               >
-                ← {t('prev')}
-              </Link>
-            ) : (
-              <span />
-            )}
-            {next ? (
-              <Link
-                href={`/inspiration/${next.slug}`}
-                className="border border-border-on-light px-4 py-3 font-mono text-[0.75rem] text-sumi-secondary hover:border-indigo-800 hover:text-indigo-800"
-              >
-                {t('next')} →
-              </Link>
+                <p className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-sumi-secondary">
+                  {t('toc')}
+                </p>
+                <ol className="mt-3 space-y-2">
+                  {headings.map((heading) => (
+                    <li key={heading.id} className={heading.level === 3 ? 'pl-6' : ''}>
+                      <a
+                        href={`#${heading.id}`}
+                        className="text-[0.9375rem] text-sumi-text underline-offset-4 hover:text-indigo-800 hover:underline"
+                      >
+                        {heading.text}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
             ) : null}
-          </nav>
-          <div className="ml-6 shrink-0">
-            <Seal size={52} />
+
+            <div className="max-w-[65ch] text-[1rem] leading-[1.85] text-sumi-text">
+              <RichText data={doc.content} renderStages={stageBlocks.length === 0} />
+            </div>
+
+            {stack.length > 0 ? (
+              <ul className="mt-12 flex max-w-[65ch] flex-wrap gap-x-4 gap-y-2 border-t border-border-on-light pt-6">
+                {stack.map((tag) => (
+                  <li key={tag.id}>
+                    <Link
+                      href={`/inspiration?stack=${tag.slug}`}
+                      className="font-mono text-[0.75rem] text-indigo-800 hover:underline"
+                    >
+                      #{tag.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+
+            {whatsapp ? (
+              <div className="mt-12 max-w-[65ch] border border-border-on-light bg-paper p-6">
+                <a
+                  href={whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between gap-4 text-[0.9375rem] text-sumi-text"
+                >
+                  {t('whatsapp')}
+                  <span aria-hidden="true" className="text-indigo-800">
+                    →
+                  </span>
+                </a>
+              </div>
+            ) : null}
+
+            {related.length > 0 ? (
+              <section className="mt-12 max-w-[65ch] border-t border-border-on-light pt-8">
+                <h2 className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-sumi-secondary">
+                  {t('related')}
+                </h2>
+                <ul className="mt-4 space-y-3">
+                  {related.map((item) => (
+                    <li key={item.id}>
+                      <Link
+                        href={`/inspiration/${item.slug}`}
+                        className="font-serif text-[1.125rem] text-sumi-text underline-offset-4 hover:text-indigo-800 hover:underline"
+                      >
+                        {item.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+
+            <div className="mt-12 flex max-w-[65ch] items-end justify-between border-t border-border-on-light pt-8">
+              <nav
+                aria-label={`${t('prev')} / ${t('next')}`}
+                className="flex flex-1 justify-between gap-4"
+              >
+                {prev ? (
+                  <Link
+                    href={`/inspiration/${prev.slug}`}
+                    className="border border-border-on-light px-4 py-3 font-mono text-[0.75rem] text-sumi-secondary hover:border-indigo-800 hover:text-indigo-800"
+                  >
+                    ← {t('prev')}
+                  </Link>
+                ) : (
+                  <span />
+                )}
+                {next ? (
+                  <Link
+                    href={`/inspiration/${next.slug}`}
+                    className="border border-border-on-light px-4 py-3 font-mono text-[0.75rem] text-sumi-secondary hover:border-indigo-800 hover:text-indigo-800"
+                  >
+                    {t('next')} →
+                  </Link>
+                ) : null}
+              </nav>
+              <div className="ml-6 shrink-0">
+                <Seal size={52} />
+              </div>
+            </div>
           </div>
+
+          {stageBlocks.length > 0 ? (
+            <aside
+              aria-label={t('stageLabel')}
+              className="order-1 mb-8 min-w-0 space-y-6 lg:order-2 lg:sticky lg:top-24 lg:mb-0 lg:self-start"
+            >
+              {stageBlocks.map((stage, index) => (
+                <DemoStage
+                  key={index}
+                  demo={stage}
+                  caption={stage.caption}
+                  code={stage.code}
+                  compact
+                />
+              ))}
+            </aside>
+          ) : null}
         </div>
       </div>
     </article>

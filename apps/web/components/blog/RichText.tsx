@@ -1,5 +1,8 @@
 import type { ReactNode } from 'react'
 
+import { DemoStage } from '@/components/inspiration/DemoStage'
+import type { DemoFromContent } from '@/lib/inspiration'
+
 /**
  * Lexical rich text renderer (Payload 3.x default editor).
  *
@@ -55,7 +58,11 @@ function renderChildren(children: LexicalNode[] | undefined, ctx: RenderContext)
   return (children ?? []).map((child, i) => renderNode(child, i, ctx))
 }
 
-type RenderContext = { nextHeadingId: () => string | undefined }
+type RenderContext = {
+  nextHeadingId: () => string | undefined
+  /** False when the article page renders stage blocks itself in the side column. */
+  renderStages: boolean
+}
 
 /** Plain text of a node subtree, for heading ids and TOC labels. */
 function nodeText(node: LexicalNode | undefined): string {
@@ -188,17 +195,68 @@ function renderNode(node: LexicalNode, key: number, ctx: RenderContext): ReactNo
           <code className="whitespace-pre">{renderChildren(node.children, ctx)}</code>
         </pre>
       )
+    case 'block':
+      return renderBlock(node, key, ctx)
     default:
       // Unknown block: still render its children so text is never lost.
       return node.children ? <div key={key}>{renderChildren(node.children, ctx)}</div> : null
   }
 }
 
-export function RichText({ data }: { data: RichTextDoc }) {
+/**
+ * Payload `block` nodes written by the repo-first markdown pipeline:
+ * - demoStage: the result stage (DemoStage mounts the inline demo)
+ * - codeSample: a fenced block with `filename=...`; rendered like a code
+ *   block, with the file name as a small caption above it
+ */
+function renderBlock(node: LexicalNode, key: number, ctx: RenderContext): ReactNode {
+  const fields = (node.fields ?? {}) as Record<string, unknown>
+  if (fields.blockType === 'demoStage') {
+    // The article page moves stages into the sticky column; don't mount twice.
+    if (!ctx.renderStages) return null
+    const demo: DemoFromContent = {
+      mode: fields.mode === 'iframe' ? 'iframe' : 'inline',
+      inlineKey: typeof fields.inlineKey === 'string' && fields.inlineKey ? fields.inlineKey : null,
+      demoPath: typeof fields.demoPath === 'string' && fields.demoPath ? fields.demoPath : null,
+    }
+    return (
+      <DemoStage
+        key={key}
+        demo={demo}
+        caption={typeof fields.caption === 'string' ? fields.caption : null}
+        code={typeof fields.code === 'string' ? fields.code : null}
+      />
+    )
+  }
+  if (fields.blockType === 'codeSample') {
+    const filename = typeof fields.filename === 'string' ? fields.filename : ''
+    const code = typeof fields.code === 'string' ? fields.code : ''
+    return (
+      <figure key={key} className="my-8">
+        {filename ? (
+          <figcaption className="border border-b-0 border-border-on-light px-4 py-2 font-mono text-[0.75rem] uppercase tracking-[0.12em] text-sumi-muted">
+            {filename}
+          </figcaption>
+        ) : null}
+        <pre className="overflow-x-auto bg-sumi-900 p-6 font-mono text-[0.875rem] leading-relaxed text-ink-300">
+          <code className="whitespace-pre">{code}</code>
+        </pre>
+      </figure>
+    )
+  }
+  return null
+}
+
+/**
+ * @param renderStages False when the caller renders `demoStage` blocks itself
+ *   (the article page puts them in the sticky side column). `codeSample`
+ *   blocks stay in the prose either way.
+ */
+export function RichText({ data, renderStages = true }: { data: RichTextDoc; renderStages?: boolean }) {
   if (!data?.root) return null
   const ids = extractHeadings(data).map((heading) => heading.id)
   let cursor = 0
-  const ctx: RenderContext = { nextHeadingId: () => ids[cursor++] }
+  const ctx: RenderContext = { nextHeadingId: () => ids[cursor++], renderStages }
   return <div className="rich-text">{renderNode(data.root, 0, ctx)}</div>
 }
 

@@ -22,7 +22,7 @@
 
 - `/inspiration` 列表頁背景 `--sumi-900`（暗底展牆，卡片 `--sumi-800`，hover `--sumi-700`）
 - `/inspiration/[slug]` 文章頁背景 `--washi`（與部落格文章頁相同的閱讀表面）
-- 成果舞台在文章頁內是 `--sumi-900` 的全寬暗色區塊，形成「亮 → 暗 → 亮」節奏
+- 成果舞台在文章頁的右欄（桌機）或正文前（手機）是 `--sumi-900` 的暗色區塊，形成「亮 → 暗 → 亮」節奏
 - 技術棧標籤：暗底用 `--indigo-300`，亮底用 `--indigo-800`
 - 朱色只用於既有白名單：AF 朱印，以及 iframe 載入環（白名單第 4 項）
 
@@ -49,6 +49,9 @@
 - 卡片：16:10 封面、標題（Serif）、技術棧 + 日期（mono 12px）
 - 篩選：`?stack=<slug>`，沿用 `FilterBar` 的 URL 狀態模式；
   標籤值來自 `tags`，不另建 taxonomy
+- chips 只列**上層**標籤（`lib/tag-tree.ts` 的 `topLevelTags`）。
+  `ScrollTrigger`、`motion` 掛在 `GSAP` 底下，選 `GSAP` 時用
+  `descendantIds` 連子項一起篩選；標籤樹的來源是 `content/tags.md`
 - 空狀態：`inspiration.empty` 訊息，頁面仍存在
 
 ### 迷你預覽的節能行為
@@ -82,32 +85,39 @@
 │  ┌──────────────────────────────────────────────────────┐  │
 │  │  封面 21:9                                            │  │
 │  └──────────────────────────────────────────────────────┘  │
-│  目錄（≥ 3 個 H2/H3 時顯示）                                  │
-│  正文（Noto Sans 16–17px, lh 1.85, max 40ch / 65ch）          │
 │                                                             │
-│  ╔══════════════════════════════════════════════════════╗  │
-│  ║ ▓ 成果舞台（全寬暗色）                                ║  │
-│  ║ ▓  [ 操作提示 ]  [ 重播 ]  [ 看程式碼 ]                ║  │
-│  ║ ▓  互動區（內嵌元件或 iframe）                         ║  │
-│  ╚══════════════════════════════════════════════════════╝  │
-│                                                             │
-│  ┌ 程式碼（--sumi-900 反白）─────────────────────────────┐  │
-│  │ const st = ScrollTrigger.create({...})               │  │
-│  └──────────────────────────────────────────────────────┘  │
-│  #gsap  #scrolltrigger                                       │
-│  ┌ 有問題？用 WhatsApp 討論你的專案 → ┐                       │
+│  ┌ 左：閱讀欄 ───────────────────┐ ┌ 右：sticky 舞台 ─────┐  │
+│  │  目錄（≥ 3 個 H2/H3 時顯示）    │ │ ╔═══════════════════╗ │  │
+│  │  正文（Noto Sans, lh 1.85）    │ │ ║ ▓ 成果舞台 420px  ║ │  │
+│  │                               │ │ ║ ▓ [重播] [程式碼]  ║ │  │
+│  │  ┌ 程式碼（--sumi-900）──────┐  │ │ ║ ▓  互動區         ║ │  │
+│  │  │ const st = ScrollTrigg… │  │ │ ╚═══════════════════╝ │  │
+│  │  └─────────────────────────┘  │ │                       │  │
+│  │  #gsap  #scrolltrigger        │ │                       │  │
+│  │  ┌ 有問題？用 WhatsApp → ┐    │ │                       │  │
+│  └───────────────────────────────┘ └───────────────────────┘  │
 │  ← 上一篇        下一篇 →           AF 朱印                   │
 └────────────────────────────────────────────────────────────┘
 ```
 
+桌機（`lg` 以上）是兩欄：左閱讀欄、右 sticky 舞台欄（420px 寬）。
+手機（`<lg`）單欄，順序改為 header → 封面 → 成果舞台 → 目錄 → 正文，
+讓讀者在讀長文前就能先玩到成果。舞台只掛載一次（由
+`stagesFromContent()` 取出，`RichText` 以 `renderStages={false}` 略過）。
+
 ### 成果舞台（DemoStage）
 
-- 全寬（`100vw` 脫離正文欄寬），背景 `--sumi-900`，上下 1px `--sumi-600`
+- 寬度隨容器（不再用 `100vw` 破出，`100vw` 含垂直捲軸寬度會造成水平溢出），
+  背景 `--sumi-900`，上下 1px `--sumi-600`
+- `compact`（文章頁右欄用）：內容區固定上限 420px、`overflow-hidden`，
+  工具列與 caption 照舊；同一時間只顯示一個舞台區塊的互動
 - 工具列：操作提示文字、重播按鈕、切換程式碼可見性
 - 兩種模式：
   - `inline`：React 元件，`dynamic(..., { ssr: false })`
   - `iframe`：`sandbox="allow-scripts"`（不含 `allow-same-origin`），載入環為朱色 1px
 - 舞台內同一時間只允許一個動畫元素
+- `compact` 時以 `pinned={false}` 傳給 demo：sticky 欄內不可再 `pin`
+  （ScrollTrigger 的 pin 會與 sticky 衝突），改以 `scrub` 跟著舞台自身位移推進
 - reduced-motion：不載入 three.js，顯示封面 poster 與說明文字
 - 舞台若無對應 demo（key 不存在 / 路徑不存在）：顯示 fallback 說明與連到作品頁的連結
 
@@ -163,3 +173,37 @@
 
 - 列表頁只取 `_status = published`
 - collection 欄位定義見 [`decideLogs/08-content-model.md`](../../decideLogs/08-content-model.md)
+
+## repo-first 撰寫格式
+
+文章與標籤字典都放在 repo（`content/`），再由 `sync-core.ts` 同步進 D1：
+
+| 檔案 | 內容 |
+|---|---|
+| `content/inspirations/<slug>.md` | 靈感庫文章。frontmatter：`title` / `zhTitle` / `slug` / `zhSlug` / `excerpt` / `zhExcerpt` / `stack` / `related` / `cover` / `coverAlt` / `ogImage` / `publishedAt` / `status` |
+| `content/tags.md` | 標籤字典，一行 `slug \| title \| parent` |
+
+正文的雙語分界是 `<!--:zh-TW-->`：之前是英文、之後是 zh-TW。
+
+### 自訂 fenced block
+
+| 寫法 | 轉成 | 渲染 |
+|---|---|---|
+| ```` ```demo ```` + `mode:` / `inlineKey:` / `demoPath:` / `caption:` / `code: \|` | `demoStage` block | `DemoStage`（成果舞台） |
+| ```` ```ts filename=ring.ts ```` | `codeSample` block（`language` / `filename` / `code`） | 檔名標頭 + 程式碼區塊 |
+| ```` ```glsl ```` | `code` 節點 | 一般程式碼區塊 |
+
+未知的 directive key 會被忽略，但不會丟掉其他內容。
+
+### inline demo 清單
+
+`lib/inspiration.ts` 的 `DEMO_KEYS` 是唯一清單，必須與
+`components/inspiration/registry.ts` 的 `REGISTRY` 及
+`Inspirations.ts` 的 `inlineKey` 選項三方一致：
+
+| key | 內容 |
+|---|---|
+| `hover-ink` | GSAP 墨痕 hover |
+| `ink-particles` | three.js 粒子 |
+| `ring-to-ink` | three.js shader：同心圓經 domain warp 被墨吃掉 |
+| `card-stack` | GSAP ScrollTrigger：3D 卡片堆疊，隨捲動逐張翻出（釘住段落） |

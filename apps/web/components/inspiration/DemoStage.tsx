@@ -24,10 +24,17 @@ export function DemoStage({
   demo,
   caption,
   code,
+  compact = false,
 }: {
   demo: DemoFromContent
   caption?: string | null
   code?: string | null
+  /**
+   * Side-column variant: the stage is capped at 420px so the sticky column
+   * never outgrows the viewport, and the demo is told not to pin itself
+   * (a ScrollTrigger pin inside a sticky container fights the sticky).
+   */
+  compact?: boolean
 }) {
   const t = useTranslations('inspiration')
   const reduced = useReducedMotion()
@@ -42,7 +49,9 @@ export function DemoStage({
     <section
       aria-label={t('stageLabel')}
       data-motion="permeate"
-      className="relative left-1/2 my-12 w-screen -translate-x-1/2 border-y border-sumi-600 bg-sumi-900 px-4 py-8 md:px-12"
+      className={`my-8 border-y border-sumi-600 bg-sumi-900 ${
+        compact ? 'px-4 py-6' : 'px-4 py-8 md:px-12'
+      }`}
     >
       <div className="mx-auto max-w-[1440px]">
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -70,15 +79,21 @@ export function DemoStage({
           </div>
         </div>
 
-        <div className="mt-4 overflow-hidden border border-sumi-600">
+        <div
+          className={`mt-4 overflow-hidden border border-sumi-600 ${
+            compact ? 'flex h-[420px] items-stretch' : ''
+          }`}
+        >
           {target.kind === 'inline' && Demo ? (
             reduced ? (
               <p className="bg-sumi-800 p-8 text-[0.875rem] text-ink-300">{t('reducedNotice')}</p>
             ) : (
-              <Demo runKey={runKey} />
+              <div className={compact ? 'h-full w-full' : undefined}>
+                <Demo runKey={runKey} pinned={!compact} />
+              </div>
             )
           ) : target.kind === 'iframe' ? (
-            <div className="relative">
+            <div className={`relative ${compact ? 'h-full w-full' : ''}`}>
               {!loaded ? (
                 <span
                   aria-hidden="true"
@@ -93,7 +108,7 @@ export function DemoStage({
                 loading="lazy"
                 sandbox="allow-scripts"
                 onLoad={() => setLoaded(true)}
-                className="h-[420px] w-full bg-sumi-900"
+                className={`w-full bg-sumi-900 ${compact ? 'h-full' : 'h-[420px]'}`}
               />
             </div>
           ) : (

@@ -8,6 +8,7 @@ import {
   filterByStack,
   resolveDemoTarget,
   sortByPublishedAt,
+  stagesFromContent,
 } from './inspiration'
 
 const doc = (overrides: Record<string, unknown> = {}) => ({
@@ -36,9 +37,17 @@ describe('filterByStack', () => {
   it('matches by tag slug, and by id when the stack is bare ids', () => {
     const docs = [doc({ id: 1 }), doc({ id: 2, stack: [{ id: 11, slug: 'three' }] })]
     expect(filterByStack(docs, 'gsap').map((d) => d.id)).toEqual([1])
-    expect(filterByStack([doc({ id: 4, stack: [10] })], 'gsap', 10).map((d) => d.id)).toEqual([4])
-    // A bare id with no id to compare against cannot match by slug.
+    expect(
+      filterByStack([doc({ id: 4, stack: [10] })], 'gsap', new Set([10])).map((d) => d.id),
+    ).toEqual([4])
+    // A bare id with no id set to compare against cannot match by slug.
     expect(filterByStack([doc({ id: 4, stack: [10] })], 'gsap')).toEqual([])
+  })
+
+  it('keeps docs tagged with a child when the parent subtree is selected', () => {
+    const docs = [doc({ id: 5, stack: [2] }), doc({ id: 6, stack: [3] })]
+    expect(filterByStack(docs, 'gsap', new Set([1, 2, 3])).map((d) => d.id)).toEqual([5, 6])
+    expect(filterByStack(docs, 'gsap', new Set([1]))).toEqual([])
   })
 
   it('returns everything when nothing is selected', () => {
@@ -79,6 +88,58 @@ describe('demoFromContent', () => {
     ).toEqual({ mode: 'iframe', inlineKey: null, demoPath: '/inspiration-demos/x/' })
     expect(demoFromContent(content({ blockType: 'codeSample', code: 'x' }))).toBeNull()
     expect(demoFromContent(null)).toBeNull()
+  })
+})
+
+describe('stagesFromContent', () => {
+  const content = (blocks: Record<string, unknown>[]) => ({
+    root: {
+      type: 'root',
+      children: [
+        { type: 'paragraph', children: [{ type: 'text', text: 'intro' }] },
+        {
+          type: 'list',
+          children: [{ type: 'listitem', children: blocks.map((fields) => ({ type: 'block', fields })) }],
+        },
+      ],
+    },
+  })
+
+  it('returns every demoStage in document order with caption and code', () => {
+    expect(
+      stagesFromContent(
+        content([
+          { blockType: 'demoStage', mode: 'inline', inlineKey: 'hover-ink', caption: 'Hover.' },
+          { blockType: 'codeSample', code: 'ignored' },
+          {
+            blockType: 'demoStage',
+            mode: 'iframe',
+            demoPath: '/inspiration-demos/x/',
+            code: 'gsap.to(x)',
+          },
+        ]),
+      ),
+    ).toEqual([
+      {
+        mode: 'inline',
+        inlineKey: 'hover-ink',
+        demoPath: null,
+        caption: 'Hover.',
+        code: null,
+      },
+      {
+        mode: 'iframe',
+        inlineKey: null,
+        demoPath: '/inspiration-demos/x/',
+        caption: null,
+        code: 'gsap.to(x)',
+      },
+    ])
+  })
+
+  it('returns an empty list when there is no stage', () => {
+    expect(stagesFromContent(content([{ blockType: 'codeSample', code: 'x' }]))).toEqual([])
+    expect(stagesFromContent(null)).toEqual([])
   })
 })
 

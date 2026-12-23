@@ -66,6 +66,10 @@
 - [x] `registry.ts` inline 對照 + `dynamic(..., { ssr: false })`
 - [x] iframe 模式 `sandbox="allow-scripts"` + `public/inspiration-demos/ink-particles/index.html`
 - [x] 無對應 demo 時顯示 fallback 說明
+- [x] 桌機兩欄（左正文、右 sticky 舞台 420px），手機單欄且舞台在正文前
+- [x] `lib/inspiration.ts` `stagesFromContent`；`RichText` 支援 `renderStages={false}`（舞台只掛載一次）
+- [x] `DemoStage` 移除 `w-screen` 破版；`compact` 時內容區固定上限 420px
+- [x] `DemoProps.pinned`；`CardStack3D` 在 sticky 欄改 `scrub` 不 `pin`、移除 `70vh`
 
 ## 七、SEO / AEO
 

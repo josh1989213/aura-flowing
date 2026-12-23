@@ -1,7 +1,17 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { RichText, extractHeadings, lexicalToPlainText, slugifyHeading } from './RichText'
+
+// DemoStage (mounted for a demoStage block) calls useTranslations, which needs
+// a NextIntlClientProvider tree. The block tests only care about the fields
+// reaching the stage, so the hook is stubbed to return the key itself.
+vi.mock('next-intl', () => ({
+  useTranslations: () => (key: string) => key,
+}))
+
+// jsdom has no matchMedia, which useReducedMotion (inside DemoStage) calls.
+vi.mock('@/lib/motion/reduced-motion', () => ({ useReducedMotion: () => false }))
 
 const doc = {
   root: {
@@ -111,6 +121,73 @@ describe('RichText', () => {
     const { container } = render(<RichText data={doc as never} />)
     expect(container.querySelector('h2')?.id).toBe('heading')
     expect(extractHeadings(doc as never)[0]?.id).toBe('heading')
+  })
+
+  it('renders a codeSample block with its filename caption', () => {
+    const sampleDoc = {
+      root: {
+        type: 'root',
+        children: [
+          {
+            type: 'block',
+            fields: {
+              blockType: 'codeSample',
+              language: 'ts',
+              filename: 'ring.ts',
+              code: 'const a = 1',
+            },
+          },
+        ],
+      },
+    }
+    const { container } = render(<RichText data={sampleDoc as never} />)
+    expect(container.querySelector('figcaption')?.textContent).toBe('ring.ts')
+    expect(container.querySelector('pre code')?.textContent).toBe('const a = 1')
+  })
+
+  it('hands a demoStage block to the result stage with its fields', () => {
+    const demoDoc = {
+      root: {
+        type: 'root',
+        children: [
+          {
+            type: 'block',
+            fields: {
+              blockType: 'demoStage',
+              mode: 'inline',
+              inlineKey: 'ring-to-ink',
+              caption: 'Hover the rings.',
+              code: 'const t = 1',
+            },
+          },
+        ],
+      },
+    }
+    const { container } = render(<RichText data={demoDoc as never} />)
+    expect(container.querySelector('section')).toBeInTheDocument()
+    expect(screen.getByText('Hover the rings.')).toBeInTheDocument()
+  })
+
+  it('skips demoStage blocks when renderStages is false, keeping code samples', () => {
+    const mixedDoc = {
+      root: {
+        type: 'root',
+        children: [
+          {
+            type: 'block',
+            fields: { blockType: 'demoStage', mode: 'inline', inlineKey: 'ring-to-ink', caption: 'Stage caption.' },
+          },
+          {
+            type: 'block',
+            fields: { blockType: 'codeSample', filename: 'stack.ts', code: 'const b = 2' },
+          },
+        ],
+      },
+    }
+    const { container } = render(<RichText data={mixedDoc as never} renderStages={false} />)
+    expect(container.querySelector('section')).toBeNull()
+    expect(screen.queryByText('Stage caption.')).toBeNull()
+    expect(container.querySelector('pre code')?.textContent).toBe('const b = 2')
   })
 })
 

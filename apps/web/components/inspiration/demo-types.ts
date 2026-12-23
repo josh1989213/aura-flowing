@@ -12,4 +12,10 @@ export type DemoProps = {
   budgetMs?: number
   /** Bumped by the "replay" button to restart the demo from scratch. */
   runKey?: number
+  /**
+   * False when the demo is mounted inside a sticky side column: the demo must
+   * then not pin itself (a ScrollTrigger pin fights the sticky) and must fill
+   * its fixed-height container instead of a viewport-relative one.
+   */
+  pinned?: boolean
 }

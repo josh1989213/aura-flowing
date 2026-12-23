@@ -40,19 +40,22 @@ export function sortByPublishedAt<T extends InspirationLike>(docs: T[]): T[] {
 /**
  * Keep docs carrying a stack tag. `stack` may come back populated (depth 1)
  * or as bare ids (depth 0): a populated entry matches by slug, a bare id
- * matches only when the caller passes the selected tag's id.
+ * matches when it is in `stackIds`.
+ *
+ * `stackIds` is the selected tag's whole subtree (lib/tag-tree.ts
+ * `descendantIds`), so selecting GSAP also keeps ScrollTrigger docs.
  */
 export function filterByStack<T extends InspirationLike>(
   docs: T[],
   stackSlug: string | null,
-  stackId?: number | null,
+  stackIds?: ReadonlySet<number> | null,
 ): T[] {
-  if (!stackSlug && stackId == null) return docs
+  if (!stackSlug && !stackIds) return docs
   return docs.filter((doc) =>
     (doc.stack ?? []).some((entry) =>
       typeof entry === 'object' && entry !== null
         ? entry.slug === stackSlug
-        : stackId != null && entry === stackId,
+        : stackIds != null && stackIds.has(entry),
     ),
   )
 }
@@ -82,6 +85,37 @@ export function demoFromContent(content: unknown): DemoFromContent | null {
 
   walk(root)
   return found
+}
+
+/**
+ * Every demoStage in document order, with the fields DemoStage renders.
+ * The article page moves these into the sticky side column, so RichText
+ * renders the prose with `renderStages={false}` and the stage is mounted
+ * exactly once.
+ */
+export type StageFields = DemoFromContent & { caption: string | null; code: string | null }
+
+export function stagesFromContent(content: unknown): StageFields[] {
+  const root = (content as { root?: LexicalNode } | null)?.root
+  const stages: StageFields[] = []
+
+  const walk = (node: LexicalNode | undefined) => {
+    if (!node) return
+    if (node.type === 'block' && node.fields?.blockType === 'demoStage') {
+      const fields = node.fields
+      stages.push({
+        mode: fields.mode === 'iframe' ? 'iframe' : 'inline',
+        inlineKey: typeof fields.inlineKey === 'string' && fields.inlineKey ? fields.inlineKey : null,
+        demoPath: typeof fields.demoPath === 'string' && fields.demoPath ? fields.demoPath : null,
+        caption: typeof fields.caption === 'string' && fields.caption ? fields.caption : null,
+        code: typeof fields.code === 'string' && fields.code ? fields.code : null,
+      })
+    }
+    for (const child of node.children ?? []) walk(child)
+  }
+
+  walk(root)
+  return stages
 }
 
 /**
@@ -184,7 +218,7 @@ export function faqFromContent(
  * component registry) so the server, the tests and the Payload admin all use
  * one list without importing any client code.
  */
-export const DEMO_KEYS = ['hover-ink', 'ink-particles'] as const
+export const DEMO_KEYS = ['hover-ink', 'ink-particles', 'ring-to-ink', 'card-stack'] as const
 export type DemoKey = (typeof DEMO_KEYS)[number]
 
 const DEMO_BASE = '/inspiration-demos/'
