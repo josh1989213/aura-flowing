@@ -168,7 +168,7 @@ async function main() {
   })
   client.setToken(login.token)
 
-  const { posts, projects } = await client.syncContent()
+  const { posts, projects, inspirations } = await client.syncContent()
 
   const settings = loadSettings()
   const contact: Json = {
@@ -183,7 +183,9 @@ async function main() {
   })
   await client.translateGlobal('settings', settings.zh)
 
-  console.log(`Synced ${projects} projects and ${posts} posts from content/, plus settings (en + zh-TW).`)
+  console.log(
+    `Synced ${projects} projects, ${posts} posts and ${inspirations} inspirations from content/, plus settings (en + zh-TW).`,
+  )
   if (!CONTACT_EMAIL || !WHATSAPP) {
     console.log('Contact details untouched (set SEED_EMAIL / SEED_WHATSAPP to overwrite).')
   }

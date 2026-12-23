@@ -19,11 +19,13 @@ import type { DemoProps } from './demo-types'
 // imported inside the demo, so a page that never mounts it never pays for it.
 const hoverInk = dynamic(() => import('./demos/HoverInk'), { ssr: false })
 const inkParticles = dynamic(() => import('./demos/InkParticles'), { ssr: false })
+const ringToInk = dynamic(() => import('./demos/RingToInk'), { ssr: false })
 const cardStack = dynamic(() => import('./demos/CardStack3D'), { ssr: false })
 
 const REGISTRY = {
   'hover-ink': hoverInk,
   'ink-particles': inkParticles,
+  'ring-to-ink': ringToInk,
   'card-stack': cardStack,
 } satisfies Record<DemoKey, ComponentType<DemoProps>>
 

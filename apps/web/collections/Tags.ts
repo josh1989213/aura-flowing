@@ -23,5 +23,13 @@ export const Tags: CollectionConfig = {
       required: true,
       unique: true,
     },
+    {
+      name: 'parent',
+      type: 'relationship',
+      relationTo: 'tags',
+      admin: {
+        description: 'Optional parent tag. Filter chips only list top-level tags.',
+      },
+    },
   ],
 }

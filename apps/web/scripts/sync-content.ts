@@ -41,8 +41,10 @@ async function main() {
   })
   client.setToken(login.token)
 
-  const { posts, projects } = await client.syncContent()
-  console.log(`Synced ${posts} posts and ${projects} projects to ${BASE} from content/.`)
+  const { posts, projects, inspirations } = await client.syncContent()
+  console.log(
+    `Synced ${posts} posts, ${projects} projects and ${inspirations} inspirations to ${BASE} from content/.`,
+  )
 }
 
 main().catch((error: Json | Error) => {

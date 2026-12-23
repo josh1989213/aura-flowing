@@ -111,6 +111,18 @@ const THEMES = {
     squish: [0.85, 1.05],
     seal: 'top-right',
   },
+  // The post is about a ring turning into a blot, so the cover reuses the ink
+  // motif but leans on the rings: more rings than blots, one dense centre.
+  'ring-to-ink': {
+    motif: 'ink',
+    blots: 3,
+    rings: 9,
+    spreadX: 0.22,
+    spreadY: 0.24,
+    radius: [0.22, 0.36],
+    squish: [0.9, 1.1],
+    seal: 'top-right',
+  },
   'payload-on-workers': {
     motif: 'ink',
     blots: 9,

@@ -10,7 +10,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { extname, join } from 'node:path'
 
 import { markdownToLexical } from '../lib/lexical-from-markdown.ts'
-import { loadPosts, loadProjects } from './content-loader.ts'
+import { loadInspirations, loadPosts, loadProjects, loadTags } from './content-loader.ts'
 
 export type Json = Record<string, unknown>
 
@@ -120,7 +120,70 @@ export function createClient(base: string) {
   }
 
   async function tagId(title: string): Promise<number> {
-    return upsert('tags', slugify(title), { title, slug: slugify(title) })
+    // The shared dictionary is authoritative: an unknown tag is an authoring
+    // mistake, not something to invent a slug for (slugify gives `three-js`).
+    const entry = loadTags(ROOT).find(
+      (tag) => tag.slug === title || tag.title.toLowerCase() === title.toLowerCase(),
+    )
+    if (!entry) {
+      throw new Error(`Tag "${title}" is missing from content/tags.md`)
+    }
+    return stackId(entry.slug)
+  }
+
+  /**
+   * content/tags.md is the tag dictionary: create every tag (parents first),
+   * then PATCH each child's `parent`, then delete tags no longer listed.
+   * Tag slugs in the file are authoritative, so `three.js` stays `three.js`
+   * instead of being re-slugified to `three-js`.
+   */
+  async function syncTags(): Promise<number> {
+    const entries = loadTags(ROOT)
+    if (entries.length === 0) return 0
+    const ids = new Map<string, number>()
+    for (const entry of entries) {
+      ids.set(entry.slug, await upsert('tags', entry.slug, { title: entry.title, slug: entry.slug }))
+    }
+    for (const entry of entries) {
+      if (!entry.parent) continue
+      const parent = ids.get(entry.parent)
+      if (parent === undefined) {
+        throw new Error(`content/tags.md: "${entry.slug}" has unknown parent "${entry.parent}"`)
+      }
+      const id = ids.get(entry.slug)
+      if (id === undefined) continue
+      await jsonApi(`/api/tags/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ parent }),
+      })
+    }
+    // Prune is a separate step, run after content sync (see syncContent):
+    // a tag still referenced by a doc must surface as an error there first.
+    return entries.length
+  }
+
+  /** Delete tags that are no longer in content/tags.md. */
+  async function pruneTags(): Promise<number> {
+    const entries = loadTags(ROOT)
+    if (entries.length === 0) return 0
+    const keep = new Set(entries.map((entry) => entry.slug))
+    const existing = await jsonApi<{ docs: { id: number; slug: string }[] }>(
+      '/api/tags?limit=500&depth=0',
+    )
+    let removed = 0
+    for (const tag of existing.docs) {
+      if (keep.has(tag.slug)) continue
+      await jsonApi(`/api/tags/${tag.id}`, { method: 'DELETE' })
+      removed++
+    }
+    return removed
+  }
+
+  /** Stack slugs are resolved through content/tags.md first, then created. */
+  async function stackId(slug: string): Promise<number> {
+    const entry = loadTags(ROOT).find((tag) => tag.slug === slug)
+    return upsert('tags', slug, { title: entry?.title ?? slug, slug })
   }
 
   async function categoryId(title: string): Promise<number> {
@@ -249,10 +312,60 @@ export function createClient(base: string) {
     return projects.length
   }
 
-  async function syncContent(): Promise<{ posts: number; projects: number }> {
+  async function syncInspirations(): Promise<number> {
+    const entries = loadInspirations(ROOT)
+    for (const entry of entries) {
+      const cover = entry.cover
+        ? await media(entry.cover, entry.title, entry.coverAlt ?? entry.title)
+        : undefined
+      const ogImage = entry.ogImage
+        ? await media(entry.ogImage, entry.title, `${entry.title} (social card)`)
+        : undefined
+      const stack = await Promise.all(entry.stack.map(stackId))
+      const related = (await Promise.all(entry.related.map(upsertInspirationRef))).filter(
+        (id): id is number => id !== null,
+      )
+      const id = await upsert('inspirations', entry.slug, {
+        title: entry.title,
+        slug: entry.slug,
+        excerpt: entry.excerpt,
+        ...(cover ? { cover } : {}),
+        ...(ogImage ? { ogImage } : {}),
+        content: markdownToLexical(entry.body.en),
+        stack,
+        ...(related.length > 0 ? { related } : {}),
+        publishedAt: entry.publishedAt,
+        _status: entry.status,
+      })
+      if (entry.zhTitle || entry.body.zh) {
+        await translate('inspirations', id, {
+          ...(entry.zhTitle ? { title: entry.zhTitle } : {}),
+          ...(entry.zhSlug ? { slug: entry.zhSlug } : {}),
+          ...(entry.zhExcerpt ? { excerpt: entry.zhExcerpt } : {}),
+          ...(entry.body.zh ? { content: markdownToLexical(entry.body.zh) } : {}),
+        })
+      }
+    }
+    return entries.length
+  }
+
+  /** `related:` is a list of inspiration slugs; a missing target is skipped. */
+  async function upsertInspirationRef(slug: string): Promise<number | null> {
+    const found = await jsonApi<{ docs: { id: number }[] }>(
+      `/api/inspirations?where[slug][equals]=${encodeURIComponent(slug)}&limit=1&depth=0`,
+    )
+    return found.docs[0]?.id ?? null
+  }
+
+  async function syncContent(): Promise<{ posts: number; projects: number; inspirations: number }> {
+    await syncTags()
     const posts = await syncPosts()
     const projects = await syncProjects()
-    return { posts, projects }
+    const inspirations = await syncInspirations()
+    // Only after every doc is written: a tag still referenced would fail the
+    // delete here, which is the signal that content/tags.md is out of date.
+    await pruneTags()
+    return { posts, projects, inspirations }
   }
 
   return { api, jsonApi, setToken, upsert, translate, translateGlobal, media, syncContent }

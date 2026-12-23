@@ -33,6 +33,7 @@ export const demoStageBlock: Block = {
       options: [
         { label: 'Hover Ink（GSAP）', value: 'hover-ink' },
         { label: 'Ink Particles（three.js）', value: 'ink-particles' },
+        { label: 'Ring to Ink（three.js shader）', value: 'ring-to-ink' },
         { label: 'Card Stack 3D（GSAP ScrollTrigger）', value: 'card-stack' },
       ],
     },

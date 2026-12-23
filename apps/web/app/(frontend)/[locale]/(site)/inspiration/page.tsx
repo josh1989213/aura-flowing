@@ -6,6 +6,7 @@ import { collectionPageJsonLd, itemListJsonLd } from '@/lib/jsonld'
 import { filterByStack } from '@/lib/inspiration'
 import { getInspirations, getTags } from '@/lib/queries'
 import { alternates } from '@/lib/seo'
+import { descendantIds, topLevelTags } from '@/lib/tag-tree'
 import type { Media, Tag as TagDoc } from '@/payload-types'
 
 import { JsonLd } from '@/components/seo/JsonLd'
@@ -55,7 +56,13 @@ export default async function InspirationPage({
   const [all, tags] = await Promise.all([getInspirations(locale as Locale), getTags()])
   const selected = stack ?? null
   const selectedTag = selected ? tags.find((tag) => tag.slug === selected) : null
-  const items = filterByStack(all, selected, selectedTag?.id)
+  const items = filterByStack(
+    all,
+    selected,
+    selectedTag ? descendantIds(tags, selectedTag.id) : null,
+  )
+  // Chips only list top-level tags: children stay reachable through their parent.
+  const chips = topLevelTags(tags)
 
   const wallItems = items.map((item) => ({
     id: item.id,
@@ -88,7 +95,7 @@ export default async function InspirationPage({
         <div className="mt-10">
           <WallFilter
             selected={selected}
-            options={tags.map((tag) => ({ value: tag.slug, label: tag.title }))}
+            options={chips.map((tag) => ({ value: tag.slug, label: tag.title }))}
           />
         </div>
 

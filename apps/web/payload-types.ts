@@ -236,6 +236,10 @@ export interface Tag {
   id: number;
   title: string;
   slug: string;
+  /**
+   * Optional parent tag. Filter chips only list top-level tags.
+   */
+  parent?: (number | null) | Tag;
   updatedAt: string;
   createdAt: string;
 }
@@ -592,6 +596,7 @@ export interface CategoriesSelect<T extends boolean = true> {
 export interface TagsSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
+  parent?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -61,4 +61,41 @@ describe('markdownToLexical', () => {
   it('turns a rule into a horizontalrule node', () => {
     expect(nodes('before\n\n---\n\n after')[1].type).toBe('horizontalrule')
   })
+
+  it('turns a demo fence into a demoStage block', () => {
+    const [demo] = nodes(
+      '```demo\nmode: inline\ninlineKey: ring-to-ink\ncaption: Hover the rings.\n```',
+    ) as {
+      type: string
+      fields: Record<string, string>
+    }[]
+    expect(demo.type).toBe('block')
+    expect(demo.fields).toMatchObject({
+      blockType: 'demoStage',
+      mode: 'inline',
+      inlineKey: 'ring-to-ink',
+      caption: 'Hover the rings.',
+    })
+  })
+
+  it('reads an indented code: | payload inside a demo fence', () => {
+    const [demo] = nodes(
+      '```demo\nmode: inline\ninlineKey: ring-to-ink\ncode: |\n  const a = 1\n  const b = 2\n```',
+    ) as { type: string; fields: Record<string, string> }[]
+    expect(demo.fields.code).toBe('const a = 1\nconst b = 2')
+  })
+
+  it('turns a fence with a filename suffix into a codeSample block', () => {
+    const [sample] = nodes('```ts filename=ring.ts\nconst a = 1\n```') as {
+      type: string
+      fields: Record<string, string>
+    }[]
+    expect(sample.type).toBe('block')
+    expect(sample.fields).toMatchObject({
+      blockType: 'codeSample',
+      language: 'ts',
+      filename: 'ring.ts',
+      code: 'const a = 1',
+    })
+  })
 })

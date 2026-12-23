@@ -136,12 +136,24 @@
 |---|---|---|---|---|
 | `title` | text | ❌ | ✅ | 標籤名稱。技術棧標籤如 `GSAP`、`three.js`、`WebGL` |
 | `slug` | text（unique） | ❌ | ✅ | URL 片段。`/works?tag=gsap` 的查詢值 |
+| `parent` | relationship → `tags` | ❌ | ❌ | 選填：上層標籤。只有上層標籤出現在篩選 chips，選上層會連同子孫一起篩選 |
 
 > `tags` 同時服務兩個用途：文章的內容標籤，以及展示專案的技術棧標籤。
 > 共用一個 collection 讓「文章提到 GSAP」與「這個專案用 GSAP」
 > 在後台可以用同一組標籤管理。
 > 技術棧標籤與文章標籤混在同一個列表是可接受的（本專案只有六種技術棧）。
 > 若未來文章標籤數量暴增，再拆成兩個 collection。
+>
+> **兩層樹**：`ScrollTrigger`、`motion` 是 `GSAP` 的子項，`shaders` 是
+> `three.js` 的子項。字典的單一真實來源是 repo 的 `content/tags.md`
+> （一行 `slug | title | parent`），由 `sync-core.ts` 的 `syncTags()` 寫入 D1。
+> 篩選邏輯在 `lib/tag-tree.ts`：`topLevelTags` 給 chips，`descendantIds`
+> 讓選上層時也能命中子項。
+>
+> **靈感庫內容**也是 repo-first：`content/inspirations/<slug>.md`，正文可用
+> 自訂 fenced block ```` ```demo ````（轉成 `demoStage` block）與
+> ```` ```ts filename=... ````（轉成 `codeSample` block），由
+> `lib/lexical-from-markdown.ts` 解析、`components/blog/RichText.tsx` 渲染。
 
 ### `settings` — 全域設定（global）
 

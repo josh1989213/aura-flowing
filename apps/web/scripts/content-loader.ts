@@ -1,5 +1,6 @@
 /**
- * Loads the repo-first content files (content/posts, content/projects).
+ * Loads the repo-first content files (content/posts, content/projects,
+ * content/inspirations, content/tags.md).
  *
  * A file is markdown with a small frontmatter header (lib/frontmatter.ts).
  * The body may contain a `<!--:zh-TW-->` line: everything after it is the
@@ -67,6 +68,30 @@ export type ProjectEntry = {
   cover?: string
   status: 'published' | 'draft'
   body: Pair
+}
+
+export type InspirationEntry = {
+  slug: string
+  zhSlug?: string
+  title: string
+  zhTitle?: string
+  excerpt: string
+  zhExcerpt?: string
+  publishedAt: string
+  stack: string[]
+  related: string[]
+  cover?: string
+  coverAlt?: string
+  ogImage?: string
+  status: 'published' | 'draft'
+  body: Pair
+}
+
+/** One row of content/tags.md: the shared tag dictionary, with an optional parent. */
+export type TagEntry = {
+  slug: string
+  title: string
+  parent?: string
 }
 
 function mdFiles(dir: string): string[] {
@@ -145,4 +170,46 @@ export function loadProjects(root: string): ProjectEntry[] {
       body,
     }
   })
+}
+
+export function loadInspirations(root: string): InspirationEntry[] {
+  const dir = join(root, 'content', 'inspirations')
+  return mdFiles(dir).map((file) => {
+    const { data, body } = read(dir, file)
+    const slug = asString(data.slug) ?? file.replace(/\.md$/, '')
+    return {
+      slug,
+      zhSlug: asString(data.zhSlug),
+      title: asString(data.title) ?? slug,
+      zhTitle: asString(data.zhTitle),
+      excerpt: asString(data.excerpt) ?? '',
+      zhExcerpt: asString(data.zhExcerpt),
+      publishedAt: asString(data.publishedAt) ?? new Date().toISOString(),
+      stack: asList(data.stack),
+      related: asList(data.related),
+      cover: asString(data.cover),
+      coverAlt: asString(data.coverAlt),
+      ogImage: asString(data.ogImage),
+      status: status(data),
+      body,
+    }
+  })
+}
+
+/**
+ * content/tags.md: one tag per line, `slug | title | parent` (parent empty
+ * for a top-level tag). Lines that do not have at least slug and title are
+ * skipped, and `#` comments are ignored, so the file can carry notes.
+ */
+export function loadTags(root: string): TagEntry[] {
+  const file = join(root, 'content', 'tags.md')
+  if (!existsSync(file)) return []
+  return readFileSync(file, 'utf8')
+    .replace(/\r\n/g, '\n')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith('#'))
+    .map((line) => line.split('|').map((part) => part.trim()))
+    .filter((parts) => parts[0] && parts[1])
+    .map(([slug, title, parent]) => (parent ? { slug, title, parent } : { slug, title }))
 }
