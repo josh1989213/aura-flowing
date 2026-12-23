@@ -69,6 +69,7 @@ const VERMILION_ALLOWED = [
   { pattern: /loader|loading|spinner|載入環/i, why: 'demo loading ring' },
   { pattern: /locale|lang-switch|language|語系切換/i, why: 'locale switch hint' },
   { pattern: /action-hover-sweep|CTA 掃光|行動按鈕掃光/i, why: 'action hover sweep' },
+  { pattern: /card-stack|CardStack|number-seal|NumberSeal|編號朱印/i, why: 'inspiration demo number seal' },
 ];
 
 /**
@@ -312,7 +313,7 @@ for (const file of sourceFiles) {
         rel,
         lineNo,
         'vermilion-scope',
-        `${token} used outside the six permitted places (AF seal, card hover sweep, blockquote rule, demo loading ring, locale switch hint, action hover sweep)`
+        `${token} used outside the seven permitted places (AF seal, card hover sweep, blockquote rule, demo loading ring, locale switch hint, action hover sweep, inspiration demo number seal)`
       );
     }
 

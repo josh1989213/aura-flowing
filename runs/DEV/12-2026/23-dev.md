@@ -105,3 +105,47 @@ collection、動效、SEO/AEO）。規格：`specs/014-inspiration-library/`，
 
 - 預覽節能行為（hover 換卡、手機 tap、捲出視窗、切分頁、reduced-motion、
   saveData）需人工在瀏覽器驗收，見 `tasks.md` 最後一項。
+
+## 靈感庫 3D 卡片堆疊 demo（specs/015）
+
+把「3D 滾動卡片堆疊」做成靈感庫的 inline demo。級距 L3 Heavy（GSAP 動效）。
+規格：`specs/015-inspiration-card-stack-3d/`，
+決策：`runs/decisions/2026-12-23-card-stack-scroll.md`、`UX-029`。
+
+### 變更
+
+- `apps/web/lib/motion/card-stack.ts`（新）＋ `card-stack.test.ts`（13 tests）：
+  `getSegment`、`stackTransform`、`waitingTransform`、`backOut`、`interpolate`。
+- `apps/web/components/inspiration/demos/CardStack3D.tsx`（新）：五張編號朱印卡、
+  桌機 `ScrollTrigger` 釘住 `+=300%` + `scrub`、手機一次性進場、preview 一次性時間軸。
+- `DEMO_KEYS`、`registry.ts`、`Inspirations.inlineKey`、`inspiration.md` 四方同步。
+- `MASTER.md` 3.4 白名單第 7 項、`DECISIONS.md` `UX-029`、
+  `check-visual-tokens.mjs` 的 `VERMILION_ALLOWED`。
+
+### 遇到的問題與修正
+
+- 原提示詞的 `+=800%` 釘住距離在文章閱讀欄裡等於挾持八個視窗高；縮為 `+=300%`。
+- 原提示詞的 Lenis 與 `scrub` 是雙重平滑，且 `lenis` 未安裝；不加。
+- 朱印是第七種朱色用途，先立 `UX-029` 再實作，並用負向探針確認 gate 仍會擋。
+- reduced-motion 下仍有 `pin-spacer`：`useReducedMotion()` 初始為 `false`，
+  effect 首跑就建立了 pin，而 `matchMedia` 查詢只寫 `(min-width: 1024px)`。
+  修正：查詢併入 `(prefers-reduced-motion: no-preference)`，
+  `reduced` 分支只 `rest()` 不建立 tween。重測 `pin-spacer: false`。
+
+### 驗證
+
+- `npx tsc --noEmit`：exit 0。
+- `npx eslint`（改動檔案）：exit 0。
+- `npx vitest run`：30 檔 / 203 tests 全綠。
+- `node scripts/check-all.mjs`：六支 gate 全 PASS。
+- `next build`：exit 0。
+- headless Chrome DOM 斷言（暫時探針頁，已刪除）：
+  - 1440：`pin-spacer` 存在、5 張卡、5 枚朱印、5 個 `Card n of 5` aria-label。
+  - 375 / 768 / 1024（有效內容寬 < 1024）：無 `pin-spacer`，五張卡全在。
+  - `--force-prefers-reduced-motion`：無 `pin-spacer`。
+- 負向探針：未白名單的 `var(--vermilion)` 仍使 token gate FAIL（exit 1）。
+
+### 留下的問題
+
+- 截圖已移除：本 session 的模型收不到圖片，無法目視判讀，視覺驗收需人工在
+  瀏覽器確認。倒捲可逆性同屬人工項目。

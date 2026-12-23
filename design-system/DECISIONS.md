@@ -45,6 +45,7 @@
 | [UX-026](#ux-026) | 行動按鈕朱紅掃光（白名單第 6 處） | 已定案 | 2026-12-20 |
 | [UX-027](#ux-027) | 服務理念卡牌：首頁 01 的釘住捲動例外 | 已定案 | 2026-12-22 |
 | [UX-028](#ux-028) | Hero 標題放緩：`power3.out` 與 0.8s 例外 | 已定案 | 2026-12-22 |
+| [UX-029](#ux-029) | 靈感庫 demo 編號朱印（白名單第 7 處） | 已定案 | 2026-12-23 |
 
 ---
 
@@ -745,6 +746,37 @@ on `#1B3A6B` = 5.01（AA）都可安全使用。
 `apps/web/lib/motion/config.ts` 的 `MOTION.hero`、
 `apps/web/components/hero/MaskHeading.tsx`、
 `runs/decisions/2026-12-22-hero-title-slowdown.md`。
+
+---
+
+<a id="ux-029"></a>
+## UX-029 靈感庫 demo 的編號朱印（白名單第 7 處）
+
+**決策**：靈感庫成果舞台內的 3D 卡片堆疊 demo，每張卡左上一枚數字方印
+（01–05），納入朱色白名單第 7 處。
+
+- 單枚尺寸 ≤ 44px，五枚合計面積在 3% 上限內
+- 朱底 `--vermilion`，數字用 `--washi`
+- 數字是**圖形標記**不是正文：容器 `role="img"` +
+  `aria-label="Card 1 of 5"`（`MASTER.md` 5.4(b) 的同一原則）
+- 卡片上的可讀文字一律墨色或藍色 token，不疊在朱底上
+
+**理由**
+
+- 朱是印章的稀有色。編號卡本身就是「第幾枚」的概念，用印記表達比純數字
+  更符合東亞印記的語意（UX-001）。
+- 對比：`--washi` on `--vermilion` 約 2.8，未達文字 AA，因此只能當圖形標記。
+  這與 AF 朱印的既有處理完全一致，不是新標準。
+
+**捨棄的選項**
+
+- 藍色數字標籤 → 失去「章」的語意，且與直排側標的藍色編號重複。
+- 外部 PNG 印章圖 → 無法隨 token 換色，也過不了 `hardcoded-hex` 與資產檢查。
+- 朱色數字直接當正文 → 對比不足且違反白名單精神。
+
+**影響**：`MASTER.md` 3.4、`scripts/check-visual-tokens.mjs` 的
+`VERMILION_ALLOWED`、`apps/web/components/inspiration/demos/CardStack3D.tsx`、
+`design-system/pages/inspiration.md`、`specs/015-inspiration-card-stack-3d/`。
 
 ---
 
