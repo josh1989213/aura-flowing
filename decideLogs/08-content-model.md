@@ -12,6 +12,7 @@
 | Collection | 類型 | 用途 | 公開讀取 |
 |---|---|---|---|
 | `posts` | collection | 部落格文章 | ✅ 已發佈 |
+| `inspirations` | collection | 靈感庫：可執行的技術筆記 | ✅ 已發佈 |
 | `projects` | collection | 展示專案 | ✅ 已發佈 |
 | `media` | collection | 媒體檔案（封面、縮圖、OG 圖） | ✅ |
 | `categories` | collection | 文章分類 | ✅ |
@@ -53,6 +54,34 @@
 > 頁面渲染時從 `content` 取出純文字長度換算（中英文字元加權不同）。
 > 若實作階段覺得推導太脆弱，改為數字欄位並接受內容與時間漂移的風險
 > （見 `specs/001-site-inventory/spec.md` 待確認事項）。
+
+### `inspirations` — 靈感庫
+
+> 與 `posts` 同構（多語 title / slug / excerpt / content、草稿、封面），
+> 差別在正文是「成果 + 解說」，且技術棧用 `stack` 而非 `tags`。
+
+| 欄位 | 型別 | 多語 | 必填 | 說明 |
+|---|---|---|---|---|
+| `title` | text | ✅ | ✅ | 筆記標題。AEO：寫成明確的問題或任務 |
+| `slug` | text（unique） | ✅ | ✅ | URL 片段。中文 slug 可手動輸入 |
+| `excerpt` | textarea | ✅ | ✅ | 摘要。展牆卡片與 meta description |
+| `cover` | upload → `media` | ❌ | ✅ | 封面。展牆 16:10、文章頁 21:9 |
+| `ogImage` | upload → `media` | ❌ | ❌ | 社群分享圖（1200×630）。未填時退回 `cover` |
+| `content` | richText（Lexical） | ✅ | ✅ | 正文。含 `demoStage` 與 `codeSample` 兩個自訂 block |
+| `stack` | relationship → `tags` | ❌ | ❌ | 技術棧標籤，多選。沿用 `tags`，不另建 taxonomy |
+| `publishedAt` | date | ❌ | ✅ | 發佈時間。展牆排序與上下篇依據 |
+| `related` | relationship → `inspirations` | ❌ | ❌ | 選填：手動指定相關筆記；未填時自動取同技術棧 |
+
+**自訂 block（嵌在 `content` 內）**
+
+| Block | 欄位 | 說明 |
+|---|---|---|
+| `demoStage` | `mode`（radio `inline` / `iframe`）、`inlineKey`（select）、`demoPath`（text）、`caption`（textarea，多語）、`code`（code） | 成果舞台。`inlineKey` 必須對應 `registry.ts` 的 key；`demoPath` 必須以 `/inspiration-demos/` 開頭，前台會再驗一次 |
+| `codeSample` | `language`（select）、`filename`（text）、`code`（code，必填） | 程式碼區塊。等寬字、橫向捲動不換行 |
+
+> `demoPath` 來自 CMS，前台視為不可信輸入：只接受同源、以
+> `/inspiration-demos/` 開頭、不含 `..` 或反斜線的路徑，其餘顯示 unavailable。
+> iframe 以 `sandbox="allow-scripts"`（不含 `allow-same-origin`）載入。
 
 ### `projects` — 展示專案
 

@@ -34,6 +34,8 @@ collection 的欄位定義見 [`08-content-model.md`](./08-content-model.md)。
 | `/blog/[slug]` | `/zh-TW/blog/[slug]` | `blog.md` | `Posts`, `Categories`, `Tags`, `Media` | 同上 | meta / 封面 21:9 / 正文 / 目錄 / 標籤 / WhatsApp CTA / AF 簽名 / 相關文章 / 上下篇 |
 | `/blog/tag/[slug]` | `/zh-TW/blog/tag/[slug]` | `blog.md` | `Posts`, `Tags`, `Media` | 社群 | 標題 / 文章列表 |
 | `/blog/category/[slug]` | `/zh-TW/blog/category/[slug]` | `blog.md` | `Posts`, `Categories`, `Media` | 社群 | 標題 / 文章列表 |
+| `/inspiration` | `/zh-TW/inspiration` | `inspiration.md` | `Inspirations`, `Tags`, `Media` | 開發者 | 標題 / 技術棧篩選 / 展牆網格（單例預覽） |
+| `/inspiration/[slug]` | `/zh-TW/inspiration/[slug]` | `inspiration.md` | `Inspirations`, `Tags`, `Media` | 開發者 | meta / 封面 21:9 / 目錄 / 正文（含成果舞台與程式碼區塊）/ 標籤 / WhatsApp CTA / 相關 / 上下篇 |
 | `/about` | `/zh-TW/about` | `about.md` | `Settings` | 潛在客戶 | 自我介紹 / 技能定義列表 / 合作方式 |
 | `/contact` | `/zh-TW/contact` | `contact.md` | `Settings` | 潛在客戶 | 大標語 / WhatsApp CTA / email / 語系切換 |
 | `/terms` | `/zh-TW/terms` | `terms.md` | `Settings` | 訪客 | 標題 / 最後更新日 / 條款各節 / 聯絡方式 |

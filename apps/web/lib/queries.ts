@@ -2,7 +2,7 @@ import type { Locale } from '@/i18n/routing'
 
 import { LOCALES, otherLocale, localeHref } from './i18n'
 import { getPayloadClient } from './payload'
-import type { Post, Project } from '@/payload-types'
+import type { Inspiration, Post, Project } from '@/payload-types'
 
 /**
  * Common reads, all through the Local API.
@@ -82,11 +82,11 @@ export type SlugResolution<T> =
   | null
 
 export async function resolveLocalizedSlug(
-  collection: 'posts' | 'projects',
+  collection: 'posts' | 'projects' | 'inspirations',
   locale: Locale,
   basePath: string,
   slug: string,
-): Promise<SlugResolution<Post | Project>> {
+): Promise<SlugResolution<Post | Project | Inspiration>> {
   const payload = await getPayloadClient()
 
   const findIn = async (candidate: Locale) => {
@@ -290,6 +290,94 @@ export async function getAdjacentPosts(locale: Locale, publishedAt: string) {
     }),
     payload.find({
       collection: 'posts',
+      locale,
+      depth: 0,
+      limit: 1,
+      sort: 'publishedAt',
+      where: { and: [PUBLISHED, { publishedAt: { greater_than: publishedAt } }] },
+    }),
+  ])
+  return { prev: older.docs[0] ?? null, next: newer.docs[0] ?? null }
+}
+
+/* ---------------------------------------------------------------- inspiration */
+
+export async function getInspirations(locale: Locale, options: { limit?: number } = {}) {
+  const payload = await getPayloadClient()
+  const { limit = 60 } = options
+  const result = await payload.find({
+    collection: 'inspirations',
+    locale,
+    depth: 1,
+    limit,
+    sort: '-publishedAt',
+    where: PUBLISHED,
+  })
+  return result.docs
+}
+
+export async function getInspirationBySlug(locale: Locale, slug: string) {
+  const payload = await getPayloadClient()
+  const result = await payload.find({
+    collection: 'inspirations',
+    locale,
+    depth: 2,
+    limit: 1,
+    where: { and: [PUBLISHED, { slug: { equals: slug } }] },
+  })
+  return result.docs[0] ?? null
+}
+
+/**
+ * Related notes: the manual `related` list when the author set one, else the
+ * notes sharing the most stack tags, newest first, excluding this one.
+ */
+export async function getRelatedInspirations(locale: Locale, doc: Inspiration, limit = 3) {
+  const payload = await getPayloadClient()
+  const manual = (doc.related ?? []).map((entry) => (typeof entry === 'object' ? entry.id : entry))
+  if (manual.length > 0) {
+    const result = await payload.find({
+      collection: 'inspirations',
+      locale,
+      depth: 0,
+      limit,
+      where: { and: [PUBLISHED, { id: { in: manual } }] },
+    })
+    return result.docs
+  }
+
+  const stack = (doc.stack ?? []).map((entry) => (typeof entry === 'object' ? entry.id : entry))
+  const result = await payload.find({
+    collection: 'inspirations',
+    locale,
+    depth: 0,
+    limit,
+    sort: '-publishedAt',
+    where: {
+      and: [
+        PUBLISHED,
+        { id: { not_equals: doc.id } },
+        ...(stack.length > 0 ? [{ stack: { in: stack } }] : []),
+      ],
+    },
+  })
+  return result.docs
+}
+
+/** Neighbouring notes by publish date, for the article footer. */
+export async function getAdjacentInspirations(locale: Locale, publishedAt: string) {
+  const payload = await getPayloadClient()
+  const [older, newer] = await Promise.all([
+    payload.find({
+      collection: 'inspirations',
+      locale,
+      depth: 0,
+      limit: 1,
+      sort: '-publishedAt',
+      where: { and: [PUBLISHED, { publishedAt: { less_than: publishedAt } }] },
+    }),
+    payload.find({
+      collection: 'inspirations',
       locale,
       depth: 0,
       limit: 1,

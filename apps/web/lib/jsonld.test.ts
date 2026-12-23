@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
 
-import { breadcrumbJsonLd, blogPostingJsonLd, collectionPageJsonLd, creativeWorkJsonLd, itemListJsonLd, personJsonLd, websiteJsonLd } from './jsonld'
-import type { Post, Project } from '@/payload-types'
+import { breadcrumbJsonLd, blogPostingJsonLd, collectionPageJsonLd, creativeWorkJsonLd, faqJsonLd, howToJsonLd, itemListJsonLd, personJsonLd, techArticleJsonLd, websiteJsonLd } from './jsonld'
+import type { Inspiration, Post, Project } from '@/payload-types'
 
 const BASE = 'https://aura-flowing.com'
 
@@ -119,5 +119,60 @@ describe('jsonld', () => {
     expect(list.numberOfItems).toBe(2)
     expect(list.itemListElement[1]).toMatchObject({ position: 2 })
     expect(itemListJsonLd('en', [])).toBeNull()
+  })
+
+  describe('inspiration structured data', () => {
+    const note = {
+      id: 9,
+      title: 'How to keep ScrollTrigger smooth',
+      slug: 'smooth-scrolltrigger',
+      excerpt: 'Pinning without jank.',
+      cover: { id: 1, alt: 'ink', url: '/media/cover.webp' },
+      stack: [{ id: 3, title: 'GSAP', slug: 'gsap' }],
+      publishedAt: '2026-12-20T10:00:00.000Z',
+      updatedAt: '2026-12-21T10:00:00.000Z',
+      content: {
+        root: {
+          type: 'root',
+          children: [{ type: 'paragraph', children: [{ type: 'text', text: 'Words here' }] }],
+        },
+      },
+    } as unknown as Inspiration
+
+    it('builds a TechArticle with absolute canonical URL and stack keywords', () => {
+      const data = techArticleJsonLd(note, 'en') as unknown as Record<string, unknown>
+      expect(data['@type']).toBe('TechArticle')
+      expect(data.url).toBe(`${BASE}/inspiration/smooth-scrolltrigger`)
+      expect(data.keywords).toBe('GSAP')
+      expect(data.image).toEqual([`${BASE}/media/cover.webp`])
+      expect((data.author as { '@id': string })['@id']).toBe(`${BASE}/#person`)
+    })
+
+    it('returns null without a site URL', () => {
+      vi.stubEnv('NEXT_PUBLIC_SITE_URL', '')
+      expect(techArticleJsonLd(note, 'en')).toBeNull()
+    })
+
+    it('builds HowTo only when a stage has steps', () => {
+      expect(howToJsonLd({ title: 'T', steps: [] }, 'en', '/inspiration/a')).toBeNull()
+      const data = howToJsonLd(
+        { title: 'T', steps: ['Hover the canvas', '  ', 'Click replay'] },
+        'zh-TW',
+        '/inspiration/a',
+      ) as unknown as { step: { position: number; text: string }[] }
+      expect(data.step.map((s) => s.text)).toEqual(['Hover the canvas', 'Click replay'])
+      expect(data.step[1].position).toBe(2)
+    })
+
+    it('builds FAQPage only from complete question/answer pairs', () => {
+      expect(faqJsonLd([])).toBeNull()
+      expect(faqJsonLd([{ question: 'Q?', answer: ' ' }])).toBeNull()
+      const data = faqJsonLd([
+        { question: 'Q?', answer: 'A.' },
+        { question: '', answer: 'orphan' },
+      ]) as unknown as { mainEntity: { name: string }[] }
+      expect(data.mainEntity).toHaveLength(1)
+      expect(data.mainEntity[0].name).toBe('Q?')
+    })
   })
 })

@@ -1,7 +1,19 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { FilterBar } from './FilterBar'
+
+// next-intl's navigation helper imports next/navigation through an ESM
+// subpath that Vitest cannot resolve; a Link that renders a plain anchor is
+// all this test needs. The locale prefix itself is next-intl's job, covered
+// by the LocaleSwitch tests, not here.
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}))
 
 const OPTIONS = [
   { value: 'all', label: 'All' },
@@ -23,6 +35,14 @@ describe('FilterBar', () => {
     expect(screen.getByRole('link', { name: 'SaaS' })).toHaveAttribute(
       'href',
       '/works?industry=saas',
+    )
+  })
+
+  it('uses the param prop for the query string', () => {
+    render(<FilterBar options={OPTIONS} selected={null} basePath="/inspiration" param="stack" />)
+    expect(screen.getByRole('link', { name: 'Coffee' })).toHaveAttribute(
+      'href',
+      '/inspiration?stack=coffee',
     )
   })
 

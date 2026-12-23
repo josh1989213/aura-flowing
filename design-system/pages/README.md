@@ -19,6 +19,7 @@
 | [`home.md`](./home.md) | `/` | `/zh-TW` | 潛在客戶 | Hero / 精選專案 3 / 能力 / 合作流程 / 最新文章 3 / CTA | `Settings`、`Projects`、`Posts` |
 | [`works.md`](./works.md) | `/works`、`/works/[slug]` | `/zh-TW/works`、`/zh-TW/works/[slug]` | 潛在客戶 | 篩選列 + 錯位網格 / 說明頁 | `Projects`、`Tags`、`Media` |
 | [`blog.md`](./blog.md) | `/blog`、`/blog/[slug]`、`/blog/tag/[slug]`、`/blog/category/[slug]` | `/zh-TW/blog`、`/zh-TW/blog/[slug]`、`/zh-TW/blog/tag/[slug]`、`/zh-TW/blog/category/[slug]` | 潛在客戶 + 社群 | 分類篩選 + 置頂大卡 + 兩欄列表 / 文章正文 / 標籤與分類集合頁 | `Posts`、`Categories`、`Tags`、`Media` |
+| [`inspiration.md`](./inspiration.md) | `/inspiration`、`/inspiration/[slug]` | `/zh-TW/inspiration`、`/zh-TW/inspiration/[slug]` | 開發者 | 技術棧篩選 + 展牆網格（單例預覽）/ 工作坊文章頁（成果舞台 + 程式碼區塊） | `Inspirations`、`Tags`、`Media` |
 | [`demo.md`](./demo.md) | `/demo/[slug]` | `/zh-TW/demo/[slug]` | 潛在客戶 | 浮動工具列 + 全螢幕 iframe | `Projects` |
 | [`about.md`](./about.md) | `/about` | `/zh-TW/about` | 潛在客戶 | 自我介紹 / 技能定義列表 / 合作方式 | `Settings` |
 | [`contact.md`](./contact.md) | `/contact` | `/zh-TW/contact` | 潛在客戶 | 大標語 / WhatsApp CTA / email / 語系切換 | `Settings` |
@@ -42,6 +43,7 @@
 | [`home.md`](./home.md) | 首頁，六個區塊的節奏設計 | 已定案 |
 | [`works.md`](./works.md) | 作品網格與專案說明頁 | 已定案 |
 | [`blog.md`](./blog.md) | 部落格列表與文章閱讀頁（唯一淺色閱讀區） | 已定案 |
+| [`inspiration.md`](./inspiration.md) | 靈感庫展牆與工作坊文章頁（可執行的技術筆記） | 已定案 |
 | [`demo.md`](./demo.md) | 互動體驗包裝頁（全螢幕 iframe） | 已定案 |
 | [`about.md`](./about.md) | 關於頁，技能定義列表 | 已定案 |
 | [`contact.md`](./contact.md) | 聯絡頁，只有 WhatsApp 與 email | 已定案 |

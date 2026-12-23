@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--
+      Sandboxed demo page for a demoStage block (iframe mode).
+      It is loaded inside sandbox="allow-scripts" and is never a destination:
+      noindex keeps it out of search results so it cannot dilute the main site.
+    -->
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Ink particles demo</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --sumi-900: #0a0a0a;
+        --indigo-300: #8fb0dc;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: var(--sumi-900);
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="ink"></canvas>
+    <script>
+      // Self-contained on purpose: no imports, no network, nothing shared with
+      // the parent page (the sandbox has no same-origin access).
+      const canvas = document.getElementById('ink')
+      const ctx = canvas.getContext('2d')
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+      // Cap the pixel ratio like every other canvas in the project.
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+      let width = 0
+      let height = 0
+      const resize = () => {
+        width = canvas.clientWidth
+        height = canvas.clientHeight
+        canvas.width = Math.round(width * dpr)
+        canvas.height = Math.round(height * dpr)
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      }
+      resize()
+      window.addEventListener('resize', resize)
+
+      const count = 90
+      const particles = Array.from({ length: count }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        vx: (Math.random() - 0.5) * 0.0009,
+        vy: (Math.random() - 0.5) * 0.0009,
+        r: 0.6 + Math.random() * 1.6,
+      }))
+
+      let frame = 0
+      let last = 0
+      const minDelta = 1000 / 30 // 30fps target
+      const draw = (now) => {
+        if (now - last >= minDelta) {
+          last = now
+          ctx.clearRect(0, 0, width, height)
+          ctx.fillStyle = 'rgba(143, 176, 220, 0.75)'
+          for (const p of particles) {
+            if (!reduced) {
+              p.x += p.vx
+              p.y += p.vy
+              if (p.x < 0 || p.x > 1) p.vx *= -1
+              if (p.y < 0 || p.y > 1) p.vy *= -1
+            }
+            ctx.fillRect(p.x * width, p.y * height, p.r, p.r)
+          }
+        }
+        frame = requestAnimationFrame(draw)
+      }
+      frame = requestAnimationFrame(draw)
+
+      // Nothing should outlive the page: cancel the loop when it is hidden.
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          cancelAnimationFrame(frame)
+        } else {
+          frame = requestAnimationFrame(draw)
+        }
+      })
+    </script>
+  </body>
+</html>

@@ -2,6 +2,7 @@
   "nav": {
     "work": "Work",
     "blog": "Blog",
+    "inspiration": "Inspiration",
     "about": "About",
     "contact": "Contact",
     "home": "AURA FLOWING home",
@@ -120,6 +121,27 @@
     "toc": "On this page",
     "related": "Related posts",
     "empty": "No articles yet."
+  },
+  "inspiration": {
+    "title": "Inspiration",
+    "lead": "Techniques I actually shipped: GSAP and three.js, the code, and the result running right there.",
+    "all": "All",
+    "empty": "Nothing here yet.",
+    "back": "Inspiration",
+    "minRead": "{minutes} min read",
+    "toc": "On this page",
+    "whatsapp": "Want this effect in your site? Message on WhatsApp",
+    "related": "More inspiration",
+    "prev": "Previous",
+    "next": "Next",
+    "filterLabel": "Filter by stack",
+    "previewHint": "Hover or tap to preview",
+    "stageLabel": "Live result",
+    "replay": "Replay",
+    "showCode": "Show code",
+    "hideCode": "Hide code",
+    "reducedNotice": "Motion is reduced in your system settings, so this demo is paused. A static preview is shown instead.",
+    "unavailable": "This demo could not be loaded. The code below still runs on its own."
   },
   "about": {
     "label": "About",

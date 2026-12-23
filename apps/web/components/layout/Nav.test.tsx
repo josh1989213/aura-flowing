@@ -60,6 +60,7 @@ describe('Nav', () => {
     const primary = screen.getByRole('navigation', { name: 'Primary' })
     expect(within(primary).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual([
       '/works',
+      '/inspiration',
       '/blog',
       '/about',
       '/contact',

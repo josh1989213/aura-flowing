@@ -24,7 +24,7 @@
 - [`design-system/DECISIONS.md`](../design-system/DECISIONS.md) — UI/UX 決策紀錄：
   每個決策了什麼、為什麼、捨棄哪些選項、影響哪些檔案
 - [`design-system/pages/`](../design-system/pages/) — 各頁面覆寫規則
-  （`home.md` / `works.md` / `blog.md` / `demo.md` / `about.md` /
+  （`home.md` / `works.md` / `blog.md` / `inspiration.md` / `demo.md` / `about.md` /
   `contact.md` / `not-found.md` / `admin.md`）
 - [`design-system/pages/README.md`](../design-system/pages/README.md) —
   頁面清單總表，實作者查表時的入口

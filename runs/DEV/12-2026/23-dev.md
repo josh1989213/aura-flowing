@@ -56,3 +56,52 @@ robots.txt。實測後確認 robots 與 Cloudflare 防火牆都不是原因（�
 
 - 尚未部署。部署後需對正式站重跑 hidden 區塊與 TTFB 量測，並實際請
   ChatGPT / Gemini 讀一次部落格文章確認可引用。
+
+## 靈感庫（Inspiration Library）
+
+新增第三種內容軸：可執行的技術筆記。級距 L3 Escape Hatch（新頁面、新
+collection、動效、SEO/AEO）。規格：`specs/014-inspiration-library/`，
+決策：`runs/decisions/2026-12-23-inspiration-library.md`，
+介面規格：`design-system/pages/inspiration.md`。
+
+### 變更
+
+- `apps/web/collections/Inspirations.ts`（新）＋ 註冊 `payload.config.ts`；
+  `content` 支援 `demoStage` 與 `codeSample` block；本機 D1 migration 已套用。
+- `apps/web/lib/inspiration.ts`、`lib/preview-arbiter.ts`、`lib/relationship.ts`（新）
+  與對應單元測試。
+- `apps/web/components/inspiration/`：`PreviewContext`（單例仲裁）、
+  `PreviewCard`（hover/tap + IntersectionObserver + visibilitychange）、
+  `WallGrid`、`DemoStage`、`registry`、`demos/HoverInk`、`demos/InkParticles`。
+- `apps/web/public/inspiration-demos/ink-particles/index.html`（新）：iframe 沙盒 demo。
+- `apps/web/lib/queries.ts`、`lib/jsonld.ts`（TechArticle / HowTo / FAQPage /
+  CollectionPage / ItemList）、`components/blog/RichText.tsx`（兩個 block）、
+  `components/ui/FilterBar.tsx`（新增 `param` / `label`）、`components/layout/Nav.tsx`。
+- 路由 `/inspiration`、`/inspiration/[slug]`（含 zh-TW）；`sitemap.ts` 與
+  `robots.ts`（阻擋 `/inspiration-demos`）。
+
+### 遇到的問題與修正
+
+- `WallGrid.tsx` 是 client component，卻從 `lib/payload.ts` 匯入 `populated`，
+  連帶把 Payload 設定（`node:assert`）拉進瀏覽器 bundle。
+  修正：抽出純函式到 `lib/relationship.ts`，`lib/payload.ts` 反向 re-export。
+- `getLocalizedEntries` 的型別只允許 `'posts' | 'projects'`，
+  加入 `'inspirations'`。
+- `jsdom` 沒有 `window.matchMedia`，在 `vitest.setup.ts` 補上預設 stub。
+- `faqFromContent` 在 FAQ 段後遇到無關 `h2` 仍繼續收集；
+  改為追蹤 `faqLevel`，遇到同層或更淺的標題即結束。
+- `FilterBar` 原本把 `?industry=` 寫死；泛化為 `param` 後 `Nav.test.tsx`
+  的導覽路由期望值也需同步加入 `/inspiration`。
+
+### 驗證
+
+- `node scripts/check-all.mjs`：contrast / tokens / rules / pages / mcp / ports 全 PASS。
+- `npx tsc --noEmit -p apps/web/tsconfig.json`：exit 0。
+- `npx vitest run`：27 檔 / 171 tests 全綠。
+- `pnpm --filter web build`：exit 0。
+- 負向探針：token gate 與 MCP gate 各用一個違規樣本確認會擋下。
+
+### 留下的問題
+
+- 預覽節能行為（hover 換卡、手機 tap、捲出視窗、切分頁、reduced-motion、
+  saveData）需人工在瀏覽器驗收，見 `tasks.md` 最後一項。

@@ -1,0 +1,32 @@
+/**
+ * Registry of inline demos (design-system/pages/inspiration.md).
+ *
+ * A demoStage block stores a key, not a component: the CMS never decides what
+ * code runs, only which of these known demos to mount. Keys live in
+ * `DEMO_KEYS` (lib/inspiration.ts) so the server can validate a block without
+ * importing any client code, and `satisfies` keeps the registry and the key
+ * list from drifting.
+ */
+import dynamic from 'next/dynamic'
+import type { ComponentType } from 'react'
+
+import { DEMO_KEYS, type DemoKey } from '@/lib/inspiration'
+
+import type { DemoProps } from './demo-types'
+
+// Demos are browser-only (GSAP / three.js touch window and canvas), so they
+// are always client-loaded, never server-rendered. three.js is additionally
+// imported inside the demo, so a page that never mounts it never pays for it.
+const hoverInk = dynamic(() => import('./demos/HoverInk'), { ssr: false })
+const inkParticles = dynamic(() => import('./demos/InkParticles'), { ssr: false })
+
+const REGISTRY = {
+  'hover-ink': hoverInk,
+  'ink-particles': inkParticles,
+} satisfies Record<DemoKey, ComponentType<DemoProps>>
+
+export const DEMO_KEY_SET: ReadonlySet<string> = new Set(DEMO_KEYS)
+
+export function getDemo(key: string): ComponentType<DemoProps> | null {
+  return (REGISTRY as Record<string, ComponentType<DemoProps>>)[key] ?? null
+}

@@ -20,7 +20,7 @@ import type { Locale } from '@/i18n/routing'
 // Reads posts from D1, which is only bound at request time on the Worker.
 export const dynamic = 'force-dynamic'
 
-const PAGES = ['/', '/works', '/blog', '/about', '/contact'] as const
+const PAGES = ['/', '/works', '/inspiration', '/blog', '/about', '/contact'] as const
 
 const LOCALE_LABELS: Record<Locale, string> = { en: 'English', 'zh-TW': '中文' }
 

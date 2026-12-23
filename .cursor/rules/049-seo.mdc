@@ -78,6 +78,17 @@ AI 助手能不能引用一頁，取決於內容是否在初始 HTML 裡，不�
 - sitemap 靜態頁不帶 `lastModified`；只有 D1 動態項目帶真實 `updatedAt`。
 - 決策理由：`runs/decisions/2026-12-23-aeo-crawler-readability.md`。
 
+### 撰寫 AEO 友善的內容（部落格與靈感庫）
+
+- 標題是明確的**問題或任務**（「怎麼讓 ScrollTrigger 不 jank」而不是「捲動動效」）。
+- 開頭一句 **TL;DR**，直接給結論。
+- 每個 H2 是一問一答的形狀，答案第一句就是完整答案。
+- 成果展示的**操作步驟要以文字寫出來**，不只放在畫面上。
+- 程式碼片段前後用自然語言說明「這行在做什麼」。
+- 有「什麼時候不要用」段落。
+- 靈感庫文章另有結構化資料要求：`TechArticle`、有成果舞台步驟時 `HowTo`、
+  有 FAQ 段落時 `FAQPage`。完整規範見 `design-system/pages/inspiration.md`。
+
 ## 六、關鍵詞
 
 - 每個頁面只能有一個主查詢，且必須記錄在

@@ -1,6 +1,6 @@
 import type { Locale } from '@/i18n/routing'
 import { localePath, siteUrl } from '@/lib/seo'
-import type { Media, Post, Project } from '@/payload-types'
+import type { Inspiration, Media, Post, Project } from '@/payload-types'
 
 /**
  * JSON-LD builders (decideLogs/09-seo.md).
@@ -175,6 +175,89 @@ export function breadcrumbJsonLd(
       position: index + 1,
       name: item.name,
       item: `${base}${localePath(locale, item.path)}`,
+    })),
+  }
+}
+
+/**
+ * TechArticle for an inspiration note (design-system/pages/inspiration.md).
+ * `proficiencyLevel` is always "Beginner" onward, never a claim of expertise:
+ * the note shows one technique, it does not certify anything.
+ */
+export function techArticleJsonLd(doc: Inspiration, locale: Locale): JsonLd | null {
+  const base = siteUrl()
+  if (!base) return null
+  const url = `${base}${localePath(locale, `/inspiration/${doc.slug}`)}`
+  const cover = populated<Media>(doc.cover)
+  const og = populated<Media>(doc.ogImage)
+  const images = [absolute(cover?.url, base), absolute(og?.url, base)].filter(
+    (image): image is string => Boolean(image),
+  )
+  const keywords = (doc.stack ?? [])
+    .map((tag) => (typeof tag === 'object' ? tag.title : null))
+    .filter((title): title is string => Boolean(title))
+  const words = countWords((doc.content as { root?: unknown } | null)?.root)
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    '@id': `${url}#article`,
+    headline: doc.title,
+    description: doc.excerpt,
+    datePublished: doc.publishedAt,
+    dateModified: doc.updatedAt,
+    inLanguage: locale,
+    mainEntityOfPage: url,
+    url,
+    isPartOf: { '@type': 'WebSite', '@id': `${base}/#website`, name: SITE_NAME, url: base },
+    ...(images.length > 0 ? { image: images } : {}),
+    ...(keywords.length > 0 ? { keywords: keywords.join(', '), about: keywords } : {}),
+    ...(words > 0 ? { wordCount: words, timeRequired: `PT${Math.max(1, Math.round(words / 200))}M` } : {}),
+    proficiencyLevel: 'Beginner',
+    dependencies: 'A modern browser',
+    author: { '@type': 'Person', '@id': `${base}/#person`, name: PERSON_NAME },
+    publisher: { '@type': 'Organization', name: SITE_NAME, url: base },
+  }
+}
+
+/**
+ * HowTo for one demo stage. The stage caption is the step text, because the
+ * reader's task on the live result is exactly what the caption describes.
+ * Returns null for a stage without steps: an empty HowTo is invalid.
+ */
+export function howToJsonLd(
+  input: { title: string; steps: string[] },
+  locale: Locale,
+  path: string,
+): JsonLd | null {
+  const base = siteUrl()
+  const steps = input.steps.filter((step) => step.trim().length > 0)
+  if (!base || steps.length === 0) return null
+  const url = `${base}${localePath(locale, path)}`
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    '@id': `${url}#howto-${steps.length}`,
+    name: input.title,
+    inLanguage: locale,
+    step: steps.map((text, index) => ({
+      '@type': 'HowToStep',
+      position: index + 1,
+      text,
+    })),
+  }
+}
+
+/** FAQPage; null when the document has no FAQ pairs (an empty FAQ is invalid). */
+export function faqJsonLd(pairs: { question: string; answer: string }[]): JsonLd | null {
+  const valid = pairs.filter((pair) => pair.question.trim() && pair.answer.trim())
+  if (valid.length === 0) return null
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: valid.map((pair) => ({
+      '@type': 'Question',
+      name: pair.question,
+      acceptedAnswer: { '@type': 'Answer', text: pair.answer },
     })),
   }
 }

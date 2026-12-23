@@ -33,6 +33,7 @@ import { LocaleSwitch } from './LocaleSwitch'
  */
 const NAV_ITEMS = [
   { key: 'work', href: '/works' },
+  { key: 'inspiration', href: '/inspiration' },
   { key: 'blog', href: '/blog' },
   { key: 'about', href: '/about' },
   { key: 'contact', href: '/contact' },

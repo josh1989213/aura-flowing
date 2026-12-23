@@ -405,6 +405,7 @@ Refs: specs/00N-<slug>/spec.md
 | `specs/008-design-system-landing/` | 設計系統落地：token、Tailwind theme、核心元件與首頁版面 |
 | `specs/009-motion-system/` | 動效系統：Hero 墨場景、ScrollTrigger、reduced-motion 降級 |
 | `specs/010-seo-growth/` | SEO 成長基礎：robots、sitemap、JSON-LD、關鍵詞表（L3 Escape Hatch） |
+| `specs/014-inspiration-library/` | 靈感庫：`inspirations` collection、展牆列表、成果舞台、單例預覽仲裁（L3 Escape Hatch） |
 
 **工作期紀錄**
 

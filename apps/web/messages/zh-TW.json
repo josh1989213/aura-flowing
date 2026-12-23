@@ -2,6 +2,7 @@
   "nav": {
     "work": "作品",
     "blog": "部落格",
+    "inspiration": "靈感庫",
     "about": "關於",
     "contact": "聯絡",
     "home": "AURA FLOWING 首頁",
@@ -120,6 +121,27 @@
     "toc": "本頁目錄",
     "related": "相關文章",
     "empty": "目前還沒有文章。"
+  },
+  "inspiration": {
+    "title": "靈感庫",
+    "lead": "真正上線過的技術手法：GSAP 與 three.js，程式碼在這裡，成果就在旁邊跑給你看。",
+    "all": "全部",
+    "empty": "目前還沒有靈感。",
+    "back": "靈感庫",
+    "minRead": "{minutes} 分鐘閱讀",
+    "toc": "本頁目錄",
+    "whatsapp": "想把這個效果放進你的網站？用 WhatsApp 聊聊",
+    "related": "更多靈感",
+    "prev": "上一篇",
+    "next": "下一篇",
+    "filterLabel": "依技術篩選",
+    "previewHint": "懸停或輕觸即可預覽",
+    "stageLabel": "成果展示",
+    "replay": "重播",
+    "showCode": "顯示程式碼",
+    "hideCode": "收合程式碼",
+    "reducedNotice": "你的系統設定了減少動態效果，因此這個展示已暫停，改為顯示靜態預覽。",
+    "unavailable": "這個展示無法載入，下方的程式碼仍可獨立運行。"
   },
   "about": {
     "label": "關於",

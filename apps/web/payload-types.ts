@@ -71,6 +71,7 @@ export interface Config {
     media: Media;
     posts: Post;
     projects: Project;
+    inspirations: Inspiration;
     categories: Category;
     tags: Tag;
     'payload-kv': PayloadKv;
@@ -84,6 +85,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
+    inspirations: InspirationsSelect<false> | InspirationsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -319,6 +321,51 @@ export interface Project {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inspirations".
+ */
+export interface Inspiration {
+  id: number;
+  title: string;
+  /**
+   * URL 片段。中文 slug 可手動輸入。
+   */
+  slug: string;
+  excerpt: string;
+  cover: number | Media;
+  /**
+   * 社群分享圖（1200×630）。未填時 OpenGraph 退回使用封面。
+   */
+  ogImage?: (number | null) | Media;
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  /**
+   * 技術棧。沿用 tags collection，不另建 taxonomy。
+   */
+  stack?: (number | Tag)[] | null;
+  publishedAt: string;
+  /**
+   * 選填：手動指定相關筆記，未填時自動取同技術棧。
+   */
+  related?: (number | Inspiration)[] | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -356,6 +403,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'projects';
         value: number | Project;
+      } | null)
+    | ({
+        relationTo: 'inspirations';
+        value: number | Inspiration;
       } | null)
     | ({
         relationTo: 'categories';
@@ -502,6 +553,24 @@ export interface ProjectsSelect<T extends boolean = true> {
   demoKind?: T;
   featured?: T;
   order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inspirations_select".
+ */
+export interface InspirationsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  excerpt?: T;
+  cover?: T;
+  ogImage?: T;
+  content?: T;
+  stack?: T;
+  publishedAt?: T;
+  related?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
