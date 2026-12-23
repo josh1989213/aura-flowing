@@ -149,3 +149,31 @@ collection、動效、SEO/AEO）。規格：`specs/014-inspiration-library/`，
 
 - 截圖已移除：本 session 的模型收不到圖片，無法目視判讀，視覺驗收需人工在
   瀏覽器確認。倒捲可逆性同屬人工項目。
+
+---
+
+## 下午：靈感庫上正式站（小批次同步）
+
+推 ring-to-ink 到 `aura-flowing.com` 時一直撞 `503 Worker exceeded resource limits`
+（正式站 Worker CPU 上限）。一次灌太多文件請求就會被打斷，中途還在 `posts`
+留下一筆空殼文件（id 10，無 title/slug，已刪除）。
+
+### 變更
+
+- `apps/web/scripts/sync-core.ts`
+  - 寫入節流 `SYNC_THROTTLE_MS`（預設 400ms）＋ `SYNC_MAX_RETRIES`（預設 6），
+    503 / 429 以遞增等待重試。
+  - `jsonApi` 先讀 body 再解析，空或非 JSON 回應給明確錯誤，不再噴
+    `Unexpected end of JSON input`。
+  - `SYNC_SECTIONS`：只跑指定區塊（如 `inspirations`）。
+  - `SYNC_ONLY_INSPIRATION=<slug>`：一次只推一篇文章。
+
+### 驗證
+
+- `npx tsc --noEmit`：exit 0；`npx eslint scripts/sync-core.ts`：exit 0。
+- `SYNC_SECTIONS=inspirations SYNC_ONLY_INSPIRATION=ring-to-ink`：
+  `SYNCED {"posts":0,"projects":0,"inspirations":1}`。
+- 正式站：`/api/inspirations` total 1（`ring-to-ink`）；
+  `/inspiration/ring-to-ink` 200 且標題正確；`/zh-TW/inspiration/ring-to-ink`
+  200 且中文標題正確。
+

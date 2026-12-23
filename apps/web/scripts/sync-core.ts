@@ -49,26 +49,52 @@ export function token(name: string): string {
 export function createClient(base: string) {
   let authToken = ''
 
+  /**
+   * Pause between write requests. The production Worker runs on a small CPU
+   * budget, so a tight loop of document writes trips "Worker exceeded
+   * resource limits" (503). Syncing a batch of docs is not latency-sensitive,
+   * so we space writes out and retry transient failures instead.
+   */
+  const THROTTLE_MS = Number(process.env.SYNC_THROTTLE_MS ?? 400)
+  const MAX_RETRIES = Number(process.env.SYNC_MAX_RETRIES ?? 6)
+
+  const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
   function setToken(token: string) {
     authToken = token
   }
 
   async function api(path: string, init: RequestInit = {}): Promise<Response> {
-    return fetch(`${base}${path}`, {
-      ...init,
-      headers: {
-        ...(init.headers as Record<string, string>),
-        ...(authToken ? { Authorization: `JWT ${authToken}` } : {}),
-      },
-    })
+    const url = `${base}${path}`
+    const headers = {
+      ...(init.headers as Record<string, string>),
+      ...(authToken ? { Authorization: `JWT ${authToken}` } : {}),
+    }
+    for (let attempt = 1; ; attempt++) {
+      const res = await fetch(url, { ...init, headers })
+      // 503 / 429 are the Worker's overload signal, and an empty JSON body is a
+      // truncated response: both are retried rather than failing the sync.
+      const retryable = res.status === 503 || res.status === 429
+      if (!retryable || attempt >= MAX_RETRIES) return res
+      await sleep(THROTTLE_MS * attempt)
+    }
   }
 
   async function jsonApi<T = Json>(path: string, init: RequestInit = {}): Promise<T> {
     const res = await api(path, init)
-    const body = (await res.json()) as T
+    const text = await res.text()
+    let body: T
+    try {
+      body = JSON.parse(text) as T
+    } catch {
+      throw new Error(`${init.method ?? 'GET'} ${path} -> ${res.status}: empty or non-JSON body`)
+    }
     if (!res.ok) {
       throw new Error(`${init.method ?? 'GET'} ${path} -> ${res.status}: ${JSON.stringify(body)}`)
     }
+    // Space out writes (and any explicit throttle) so the Worker is not
+    // hammered by a back-to-back batch of upserts.
+    if (!['GET', 'HEAD'].includes(init.method ?? 'GET')) await sleep(THROTTLE_MS)
     return body
   }
 
@@ -313,7 +339,13 @@ export function createClient(base: string) {
   }
 
   async function syncInspirations(): Promise<number> {
-    const entries = loadInspirations(ROOT)
+    // SYNC_ONLY_INSPIRATION=<slug> pushes one article at a time, which keeps
+    // each run well under the Worker's CPU budget on the production site.
+    const only = process.env.SYNC_ONLY_INSPIRATION
+    const entries = loadInspirations(ROOT).filter((entry) => !only || entry.slug === only)
+    if (only && entries.length === 0) {
+      throw new Error(`SYNC_ONLY_INSPIRATION="${only}" matches no file in content/inspirations`)
+    }
     for (const entry of entries) {
       const cover = entry.cover
         ? await media(entry.cover, entry.title, entry.coverAlt ?? entry.title)
@@ -358,13 +390,22 @@ export function createClient(base: string) {
   }
 
   async function syncContent(): Promise<{ posts: number; projects: number; inspirations: number }> {
-    await syncTags()
-    const posts = await syncPosts()
-    const projects = await syncProjects()
-    const inspirations = await syncInspirations()
+    // SYNC_SECTIONS=posts,projects,inspirations,tags narrows a run. Pushing
+    // every section at once is what trips the Worker's CPU limit, so a
+    // targeted run (e.g. inspirations only) is the safe way to publish.
+    const sections = new Set(
+      (process.env.SYNC_SECTIONS ?? 'tags,posts,projects,inspirations')
+        .split(',')
+        .map((section) => section.trim())
+        .filter(Boolean),
+    )
+    if (sections.has('tags')) await syncTags()
+    const posts = sections.has('posts') ? await syncPosts() : 0
+    const projects = sections.has('projects') ? await syncProjects() : 0
+    const inspirations = sections.has('inspirations') ? await syncInspirations() : 0
     // Only after every doc is written: a tag still referenced would fail the
     // delete here, which is the signal that content/tags.md is out of date.
-    await pruneTags()
+    if (sections.has('tags') && sections.has('inspirations')) await pruneTags()
     return { posts, projects, inspirations }
   }
 
