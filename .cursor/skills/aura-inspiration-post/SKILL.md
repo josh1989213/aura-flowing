@@ -56,16 +56,18 @@ node scripts/make-cover.mjs --slug <slug> --theme <slug>
 
 ## Step 4：本機驗證
 
-dev server（:5174）跑著的前提下：
+本機 sync 走 `getPlatformProxy` + Payload Local API，必須**先停 dev servers**
+（見 `.cursor/rules/045-local-dev.mdc` 第三之一節）：
 
 ```powershell
-$env:SEED_ADMIN_EMAIL='dev@aura.local'
-$env:SEED_ADMIN_PASSWORD='dev-password-1234'
+.\scripts\dev-servers.cmd -Stop
 $env:SYNC_SECTIONS='inspirations'
 pnpm --filter web sync:content
+.\scripts\dev-servers.cmd -Restart
 ```
 
-打開 `/inspiration/<slug>` 與 `/zh-TW/inspiration/<zhSlug>`：
+不需 `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`；5174／8789 仍被佔用時
+sync 會主動拒絕執行。重啟後打開 `/inspiration/<slug>` 與 `/zh-TW/inspiration/<zhSlug>`：
 
 - 標題是效果名稱
 - 封面與 alt 正確
