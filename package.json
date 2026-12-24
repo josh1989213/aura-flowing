@@ -12,6 +12,7 @@
     "check:mcp": "node scripts/check-mcp-calls.mjs",
     "check:ports": "node scripts/check-dev-ports.mjs",
     "check:local-seed": "node scripts/check-local-seed.mjs",
+    "check:demo-isolation": "node scripts/check-demo-isolation.mjs",
     "check": "node scripts/check-all.mjs",
     "dev": "pnpm --filter web dev",
     "dev:worker": "pnpm --filter web dev:worker",

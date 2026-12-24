@@ -158,6 +158,42 @@ aura-flowing/
 - [ ] 對應文件已同步更新
 - [ ] 能在本機跑起來（不只看 code review）
 
+---
+
+## 八、Demo 專屬規範
+
+### 8.1 package.json scripts
+
+每個 demo 的 `package.json` 必須包含：
+
+```json
+{
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src/",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  }
+}
+```
+
+目前 architecture-studio 的 package.json 只有 `dev` 和 `build`，需補齊。
+
+### 8.2 建置順序
+
+1. Demo 先建置（`apps/demos/<slug>/` → `apps/web/public/demos/<slug>/`）
+2. Web 後建置（`apps/web/`，依賴 `public/demos/` 產出）
+
+`build-demos.mjs` 負責打包所有 demo。部署前必須先跑 `pnpm build:demos`。
+
+### 8.3 版本鎖定
+
+- Demo 的 Vite 版本應與 web 的相容
+- 新增 demo 相依套件前先確認 Cloudflare Workers 相容性
+- `nodejs_compat` 已啟用，但不代表所有 Node API 都可用
+
 **專案層 gate（P0 階段起即適用）**
 
 | 指令 | 適用範圍 |

@@ -64,6 +64,30 @@
 | 鍵盤可達 | 可用 Tab 操作的主要互動要有 focus 樣式 |
 | `prefers-reduced-motion` | 停止自動動畫，顯示靜態構圖 |
 
+## demo 錯誤處理
+
+| 情境 | 行為 |
+|---|---|
+| iframe 載入失敗（onError） | 顯示「無法載入展示專案」訊息 + 重試按鈕 |
+| demo 內部 JS 錯誤 | iframe 不送 ready → 10 秒後顯示載入逾時提示 |
+| 網路中斷 | 瀏覽器原生錯誤頁面（不攔截） |
+
+## demo 效能預算
+
+| 指標 | 預算 | 測量方式 |
+|---|---|---|
+| LCP | < 3s | Lighthouse / WebPageTest |
+| JS bundle（gzip） | < 500KB | Vite build output |
+| 首幀渲染 | < 1.5s | postMessage ready 時間戳 |
+| 互動延遲（INP） | < 200ms | Chrome UX Report |
+
+## demo 分析追蹤
+
+- Demo 內部**不**嵌入 GA4（避免重複計算 pageview）
+- 主站 `/demo/[slug]` 頁面追蹤 demo 的載入、全螢幕、新分頁開啟事件
+- 事件名稱：`demo_load`、`demo_fullscreen`、`demo_open_new_tab`
+- 參數：`demo_slug`、`load_time_ms`
+
 ## SEO
 
 ```html

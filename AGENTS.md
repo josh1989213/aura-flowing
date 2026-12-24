@@ -509,6 +509,7 @@ crash 後的 stale lock 會自動回收。見 `.cursor/rules/045-local-dev.mdc` 
 | `node scripts/check-mcp-calls.mjs` | `CallMcpTool` 是否包住 pre-listed server | MCP 呼叫會出現 descriptor not found |
 | `node scripts/check-dev-ports.mjs` | 埠號在事實來源與各消費檔案間一致，且開機腳本確實把埠號傳給程序 | 埠號漂移，或宣告了卻沒接線 |
 | `node scripts/check-local-seed.mjs` | 本機 seed 走 Local API、listener 守衛與 config factory 接線 | seed 走回 :5174 或守衛被移除 |
+| `node scripts/check-demo-isolation.mjs` | demo 是否引用本站 token/元件/字體 | 本站設計系統汙染 demo |
 
 pnpm workspace 已初始化，`pnpm check`（一次跑完）、`pnpm check:contrast`、
 `pnpm check:tokens`、`pnpm check:rules`、`pnpm check:pages`、

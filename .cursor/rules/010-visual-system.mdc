@@ -45,6 +45,95 @@ globs:
 
 ---
 
+## 八、Demo 站開發規定
+
+> 本節適用於 `apps/demos/*` 底下的所有展示專案。
+> Demo 是獨立品牌宇宙（見 UX-024），但品質底線與本站一致。
+
+### 8.1 任務級距分流
+
+所有 demo 改動**必須先經** `aura-task-router` 分流，級距判斷標準與本站一致：
+
+| 等級 | Demo 場景 | 必走流程 |
+|---|---|---|
+| L1 Trivial | 調 token 值、修 typo、改文案 | 直接做 → typecheck |
+| L2 Standard | 新增元件、修 bug、加 i18n key | TDD → 驗證 |
+| L3 Heavy | 新區塊、新動效模組、three.js 場景、新增路由 | Brainstorming → Decision Log → TDD → 視覺回歸 |
+| L3 Escape Hatch | 換技術棧、Breaking change、跨 demo 共用元件 | L3 Heavy + 完整 SDD |
+
+**自動升級**：動效、three.js、Canvas 改動自動升 L3（與本站一致）。
+
+### 8.2 TDD 與測試
+
+| 層 | 對象 | 工具 | 門檻 |
+|---|---|---|---|
+| 單元 | 純函式：slug 產生、i18n key 解析、postMessage 契約 | Vitest | ≥ 80% |
+| 元件 | React 元件渲染、互動 | Vitest + RTL | ≥ 70% |
+| 視覺 | 色彩對比、token 合規 | `check-contrast.mjs`（demo 子集） | 0 違規（僅 a11y 底線） |
+| 動效 | three.js / GSAP | 不做單元測試，用視覺回歸 + 靜態掃描 | 見 AGENTS.md 7.3 |
+
+**動效不做單元測試**的原則與本站一致（AGENTS.md 7.3）。
+
+### 8.3 提交前檢查清單（Demo 版）
+
+在本站清單基礎上，demo 專屬項目：
+
+- [ ] `pnpm typecheck` 通過（demo 有獨立 tsconfig）
+- [ ] `pnpm lint` 通過
+- [ ] `pnpm test` 全綠（demo 有獨立 test runner）
+- [ ] `prefers-reduced-motion` 已處理
+- [ ] 動畫只動 `transform` / `opacity`
+- [ ] 同一視窗動畫元素 ≤ 2 個
+- [ ] `renderer.dispose()` + `cancelAnimationFrame()` 存在
+- [ ] three.js 動態 `import()` + `setPixelRatio` 上限
+- [ ] 無殘留 `console.log`
+- [ ] 對應 UIUX spec 已同步更新
+- [ ] `node scripts/check-demo-isolation.mjs` 通過（無本站汙染）
+
+### 8.4 UIUX 文件獨立存放
+
+每個 demo 的 UIUX 設計文件存放於：
+
+```
+specs/002-demo-repertoire/<slug>/
+├─ uiux-spec.md          # ui-ux-pro-max 產出的設計系統（色票、字體、版面、動效）
+├─ design-decisions.md   # 介面層決策（UX-0xx，比照 design-system/DECISIONS.md 格式）
+└─ (其他 spec 檔)
+```
+
+**ui-ux-pro-max 產出流程**：每個新 demo 建立時，必須執行：
+
+```bash
+python3 ~/.cursor/skills/ui-ux-pro-max/scripts/search.py "<brand_keywords>" --design-system -p "<Demo Name>"
+```
+
+產出的設計系統寫入 `specs/002-demo-repertoire/<slug>/uiux-spec.md`，包含色票（獨立品牌色）、字體配對、版面模式、動效規範、反模式。
+
+**禁止**將 ui-ux-pro-max 產出直接寫入本站的 `design-system/MASTER.md` 或 `decideLogs/04-visual-design.md`。
+
+### 8.5 本站汙染防護（硬性）
+
+Demo 的 `src/` 目錄**禁止**引用以下本站資源：
+
+| 禁止引用 | 原因 |
+|---|---|
+| `apps/web` 的任何 CSS token（`--indigo-*`、`--vermilion`、`--sumi-*`、`--paper`、`--washi`） | 本站色彩階層 |
+| `apps/web` 的任何元件（`Seal`、`VerticalLabel`、`ui/*`） | 本站元件庫 |
+| `apps/web` 的字體堆疊（Noto Serif JP / Noto Sans JP / JetBrains Mono） | 本站字體 |
+| `apps/web` 的 Tailwind theme 或 `tailwind.config` | 本站設計 token |
+| `apps/web/public/demos/` 的任何檔案 | 建置產出，不可手改 |
+
+Demo 只能使用自身 `src/styles/tokens.css` 中定義的 token。
+
+**允許引用**（品質底線，非品牌風格）：
+
+- `postMessage` 契約（`{ type: 'ready' }`）
+- `?preview=1` 預覽模式
+- `prefers-reduced-motion` 降級策略
+- 響應式斷點（375px 最低支援）
+
+---
+
 ## 一、色彩階層：藍主朱輔
 
 四層結構，全站只有兩個彩色角色加一個備用：

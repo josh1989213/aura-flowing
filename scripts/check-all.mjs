@@ -30,6 +30,7 @@ const GATES = [
   { name: 'mcp', script: 'check-mcp-calls.mjs', purpose: 'MCP 工具呼叫方式' },
   { name: 'ports', script: 'check-dev-ports.mjs', purpose: '本機埠號一致且已接線' },
   { name: 'local-seed', script: 'check-local-seed.mjs', purpose: '本機 seed 與 dev server 隔離' },
+  { name: 'demo-isolation', script: 'check-demo-isolation.mjs', purpose: 'demo 與本站設計系統隔離' },
 ];
 
 let failed = 0;
