@@ -63,7 +63,8 @@ cd apps/web && npx next dev -p 5174
 | Edge 預覽 | `wrangler dev --port 8789 --remote` | 真實資源，跑在 Cloudflare edge |
 
 `next dev` 要拿到遠端 D1 / R2，`next.config` 需呼叫
-`initOpenNextCloudflareForDev({ experimental: { remoteBindings: true } })`。
+`initOpenNextCloudflareForDev({ remoteBindings: true })`（頂層參數；
+`@opennextjs/cloudflare@1.21` 不支援 `experimental` 區塊）。
 
 ### GitHub 遠端
 
@@ -197,6 +198,19 @@ D1 與 R2 的名稱都是 `aura-flowing`，與 Worker 名稱 `aura-flowing` 相�
 但概念不同：
 資源名是帳號層的辨識名，Worker 名是部署單元。binding 由
 `apps/web/wrangler.jsonc` 的 `DB` 與 `MEDIA` 指定。
+
+### 共用 `.wrangler/state/v3` 與 Miniflare 無跨行程鎖
+
+`wrangler dev --port 8789`、`initOpenNextCloudflareForDev()` 與
+`getPlatformProxy()` 預設都讀 `apps/web/wrangler.jsonc`，並持久化到
+`apps/web/.wrangler/state/v3`（`cli.js:224509-224512`）。三者看到同一份
+D1 / R2 資料，但 Miniflare 的跨行程共用儲存（`unsafeEnableSharedStorage`）
+在 Wrangler 中**未啟用**，兩個 process 同時寫同一份 SQLite 可能 `SQLITE_BUSY`。
+
+因此本機 `seed` / `sync:content` 改走 `getPlatformProxy()` + Payload Local API，
+並在 5174／8789 有 listener 時拒絕執行；標準順序是停 dev servers → seed → 重啟。
+`next dev` 與 production build 又共用 `apps/web/.next`，故建置也必須在停機狀態進行。
+見 [`runs/decisions/2026-12-24-local-seed-via-local-api.md`](../runs/decisions/2026-12-24-local-seed-via-local-api.md)。
 
 ### 開機腳本的 Windows 注意事項
 
