@@ -77,3 +77,40 @@ export function backOut(t: number, overshoot = 1.70158): number {
 export function interpolate(from: number, to: number, t: number): number {
   return from + (to - from) * t
 }
+
+/** Maximum progress reached by the wall preview (1.8 of 4 segments). */
+export const PREVIEW_MAX_PROGRESS = 0.45
+
+/**
+ * Pointer y (px, relative to the vertical scroll track) as a 0..1 progress.
+ *
+ * The article stage uses a vertical browser-style scrollbar: the top is the
+ * resting stack, the bottom is the last card gone. A zero height returns 0
+ * instead of dividing by zero before layout.
+ */
+export function progressFromVertical(y: number, height: number): number {
+  if (height <= 0) return 0
+  return Math.min(Math.max(y / height, 0), 1)
+}
+
+/**
+ * Steady preview progress over `budgetMs` (0 → PREVIEW_MAX_PROGRESS).
+ *
+ * The wall peels roughly the first two cards at a constant rate, then holds
+ * the last frame until the reader hovers again. A zero budget returns 0.
+ */
+export function previewProgress(elapsed: number, budgetMs: number): number {
+  if (budgetMs <= 0) return 0
+  return Math.min(Math.max(elapsed / budgetMs, 0), 1) * PREVIEW_MAX_PROGRESS
+}
+
+/**
+ * One card forward or back, clamped to 0..1.
+ *
+ * `count` is the number of cards, so the step is one segment (1 / (count - 1)).
+ * Used by keyboard stepping on the stage.
+ */
+export function advanceProgress(progress: number, count: number, direction: 1 | -1): number {
+  const step = 1 / Math.max(count - 1, 1)
+  return Math.min(Math.max(progress + direction * step, 0), 1)
+}

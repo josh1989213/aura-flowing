@@ -14,6 +14,10 @@ description: 端到端部落格文章流程 — 選級距、寫 content/posts/*.
 只改文案 → L1。改 frontmatter／換圖 → L2。新頁面、新 collection 欄位、
 動到 Worker 寫入路徑 → L3。
 
+**若是靈感庫條目（`/inspiration` 的可玩 demo），不要走這條流程**，
+改走 `.cursor/skills/aura-inspiration-post/SKILL.md` 與
+`.cursor/rules/050-inspiration-authoring.mdc`。
+
 ## Step 0.5：選定主查詢
 
 讀 `decideLogs/09-seo.md` 的關鍵詞表，選定本篇的主查詢：
@@ -83,7 +87,7 @@ dev server（:5174）跑著的前提下：
 
 ```powershell
 $env:SEED_ADMIN_EMAIL='dev@aura.local'
-$env:SEED_ADMIN_PASSWORD='dev-password-123'
+$env:SEED_ADMIN_PASSWORD='dev-password-1234'
 pnpm --filter web seed
 ```
 

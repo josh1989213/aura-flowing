@@ -196,6 +196,13 @@ const THEMES = {
     cards: 5,
     seal: 'bottom-right',
   },
+  // The 3D sticky card stack: five cards in perspective, the nearest one
+  // carrying a numbered seal. Not the flat `stack` - the subject is depth.
+  'card-stack-3d': {
+    motif: 'deck',
+    cards: 5,
+    seal: 'top-right',
+  },
 }
 
 const THEME_NAMES = Object.keys(THEMES)
@@ -464,6 +471,109 @@ function stackLayers(theme, rand) {
   </g>`
 }
 
+/**
+ * The deck motif: the 3D card stack seen in perspective.
+ *
+ * Unlike `stack`, where frames sit offset in one plane, the cards here recede:
+ * each deeper card is smaller, higher and further right, as if the stack were
+ * tilted away from the viewer. The nearest card is drawn last and carries the
+ * numbered seal plus a short line of copy, mirroring the demo's card. The AF
+ * stamp stays in the corner as on every cover.
+ */
+function deckLayers(theme, rand) {
+  const count = theme.cards ?? 5
+  const cardW = SAFE_W * 0.46
+  const cardH = H * 0.36
+  // The front card (02, after 01 leaves) sits low-left; the rest recede.
+  const baseX = SAFE_X0 + SAFE_W * 0.16
+  const baseY = H * 0.46
+  const stepX = 18
+  const stepY = 30
+  const shrink = 0.05
+
+  // Cards 03..05 and then 02: the front card is index 1 (02), deeper ones
+  // follow it. Drawn deepest first so each overlaps the one behind.
+  const behind = Array.from({ length: count - 1 }, (_, i) => count - 1 - i)
+    .filter((n) => n >= 2)
+    .map((n) => {
+      const depth = n - 1
+      const scale = 1 - depth * shrink
+      const w = cardW * scale
+      const h = cardH * scale
+      const x = baseX + depth * stepX
+      const y = baseY - depth * stepY
+      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"
+        fill="${TOKEN.washi}" fill-opacity="0.35" stroke="${TOKEN.indigo800}" stroke-width="2"
+        opacity="${(0.5 - depth * 0.06).toFixed(3)}" filter="url(#raggedFine)"/>`
+    })
+    .join('\n    ')
+
+  // The front card (02): the one that stepped up into 01's place.
+  const front = `<rect x="${baseX.toFixed(1)}" y="${baseY.toFixed(1)}" width="${cardW.toFixed(1)}" height="${cardH.toFixed(1)}"
+    fill="${TOKEN.washi}" fill-opacity="0" stroke="${TOKEN.sumi}" stroke-width="3"
+    opacity="0.85" filter="url(#raggedFine)"/>`
+
+  // The big numbered seal, dead centre on the front card.
+  const sealSize = H * 0.14
+  const cx = baseX + cardW / 2
+  const cy = baseY + cardH / 2
+  const seal = `<g transform="rotate(-3 ${cx.toFixed(1)} ${cy.toFixed(1)})" filter="url(#raggedFine)">
+    <rect x="${(cx - sealSize / 2).toFixed(1)}" y="${(cy - sealSize / 2).toFixed(1)}"
+      width="${sealSize.toFixed(1)}" height="${sealSize.toFixed(1)}" fill="${TOKEN.vermilion}" opacity="0.92"/>
+    <rect x="${(cx - sealSize / 2 + 10).toFixed(1)}" y="${(cy - sealSize / 2 + 10).toFixed(1)}"
+      width="${(sealSize - 20).toFixed(1)}" height="${(sealSize - 20).toFixed(1)}"
+      fill="none" stroke="${TOKEN.washi}" stroke-width="3" opacity="0.8"/>
+    <text x="${cx.toFixed(1)}" y="${(cy + sealSize * 0.18).toFixed(1)}" text-anchor="middle"
+      font-family="Consolas, 'Courier New', monospace" font-size="${(sealSize * 0.5).toFixed(1)}"
+      font-weight="700" fill="${TOKEN.washi}">02</text>
+  </g>`
+
+  // Two faint copy rules near the bottom, kept clear of the seal.
+  const rules = `<g opacity="0.5">
+    <line x1="${(baseX + cardW * 0.08).toFixed(1)}" y1="${(baseY + cardH * 0.86).toFixed(1)}"
+      x2="${(baseX + cardW * (0.5 + rand() * 0.12)).toFixed(1)}" y2="${(baseY + cardH * 0.86).toFixed(1)}"
+      stroke="${TOKEN.indigo800}" stroke-width="3" filter="url(#raggedFine)"/>
+    <line x1="${(baseX + cardW * 0.08).toFixed(1)}" y1="${(baseY + cardH * 0.92).toFixed(1)}"
+      x2="${(baseX + cardW * (0.32 + rand() * 0.1)).toFixed(1)}" y2="${(baseY + cardH * 0.92).toFixed(1)}"
+      stroke="${TOKEN.indigo800}" stroke-width="3" opacity="0.7" filter="url(#raggedFine)"/>
+  </g>`
+
+  // Card 01, caught leaving: lifted up and right, tilted, faded.
+  const exitX = baseX + cardW * 0.62
+  const exitY = baseY - cardH * 0.74
+  const exitScale = 0.92
+  const exitW = cardW * exitScale
+  const exitH = cardH * exitScale
+  const leaving = `<g transform="rotate(10 ${(exitX + exitW / 2).toFixed(1)} ${(exitY + exitH / 2).toFixed(1)})" opacity="0.38">
+    <rect x="${exitX.toFixed(1)}" y="${exitY.toFixed(1)}" width="${exitW.toFixed(1)}" height="${exitH.toFixed(1)}"
+      fill="${TOKEN.washi}" fill-opacity="0.2" stroke="${TOKEN.indigo900}" stroke-width="2" filter="url(#raggedFine)"/>
+    <text x="${(exitX + 34).toFixed(1)}" y="${(exitY + 62).toFixed(1)}"
+      font-family="Consolas, 'Courier New', monospace" font-size="34"
+      font-weight="700" fill="${TOKEN.indigo900}">01</text>
+  </g>`
+
+  // Arrow: where 01 was, to where it is going. Indigo, never vermilion, and it
+  // starts to the right of the central seal so the two never overlap.
+  const ax0 = baseX + cardW * 0.8
+  const ay0 = baseY + cardH * 0.62
+  const ax1 = exitX + exitW * 0.28
+  const ay1 = exitY + exitH * 0.82
+  const midX = (ax0 + ax1) / 2 + 60
+  const midY = (ay0 + ay1) / 2
+  const arrow = `<path d="M ${ax0.toFixed(1)} ${ay0.toFixed(1)} Q ${midX.toFixed(1)} ${midY.toFixed(1)} ${ax1.toFixed(1)} ${ay1.toFixed(1)}"
+    fill="none" stroke="${TOKEN.indigo800}" stroke-width="4" opacity="0.55"
+    marker-end="url(#deckArrow)"/>`
+
+  return `  <g>
+    ${behind}
+    ${front}
+    ${rules}
+    ${seal}
+    ${leaving}
+    ${arrow}
+  </g>`
+}
+
 export function coverSvg({ slug, seed = 0, theme: themeOverride }) {
   const rand = prng(hash(slug) ^ (seed * 2654435761))
   const theme = themeOverride
@@ -551,6 +661,21 @@ export function coverSvg({ slug, seed = 0, theme: themeOverride }) {
     ${grainDef}
     ${sealEdgeDef}`
     subject = stackLayers(theme, rand)
+    washOpacity = 0.3
+  } else if (motif === 'deck') {
+    // Outline subject like `stack`, but the frames recede: a fine displacement
+    // keeps them hand-drawn and the wash stays faint so the hairlines survive.
+    defs = `${washDef}
+    <filter id="raggedFine" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" seed="${seed + 7}" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="8" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <marker id="deckArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="${TOKEN.indigo800}" opacity="0.55"/>
+    </marker>
+    ${grainDef}
+    ${sealEdgeDef}`
+    subject = deckLayers(theme, rand)
     washOpacity = 0.3
   } else {
     defs = `<radialGradient id="ink" cx="50%" cy="50%" r="50%">

@@ -163,7 +163,7 @@
 | `tagline` | text | ✅ | ✅ | 標語。Hero 副標 |
 | `aboutIntro` | richText（Lexical） | ✅ | ✅ | About 頁的自我介紹 |
 | `skills` | array `{name, note, level}` | ✅ | ✅ | 技能定義列表。`level` 為 0–100 的數字，對應技能指示線的填充比例 |
-| `processSteps` | array `{title, note}` | ✅ | ✅ | 合作流程 4 步。`title` 為步驟名、`note` 為說明 |
+| `processSteps` | array `{title, note}` | ✅ | ✅ | 合作流程 6 步。`title` 為步驟名、`note` 為說明 |
 | `email` | text | ❌ | ✅ | 聯絡 email |
 | `whatsappNumber` | text | ❌ | ✅ | WhatsApp 號碼，E.164 格式（`886` 開頭，不含 `+`、`-`、空白） |
 | `socialLinks` | array `{label, url}` | ❌ | ❌ | 頁尾社交連結 |

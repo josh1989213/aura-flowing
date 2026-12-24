@@ -114,7 +114,7 @@ function loadSettings(): { en: Json; zh: Json } {
     level: Number(required(data, `skill${n}Level`)),
   }))
 
-  const stepIds = ['1', '2', '3', '4'].map((n) => ({
+  const stepIds = ['1', '2', '3', '4', '5', '6'].map((n) => ({
     id: required(data, `processStep${n}Id`),
     title: required(data, `processStep${n}Title`),
     zhTitle: required(data, `zhProcessStep${n}Title`),

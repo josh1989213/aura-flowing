@@ -1,0 +1,142 @@
+---
+description: 靈感庫文章規範 — content/inspirations/*.md 的 frontmatter、標題命名（永遠是效果的名稱）、必須內嵌可玩的 demo、demo key 三方一致性、發佈流程。寫靈感庫、改靈感庫條目、新增 demo 時必讀。
+alwaysApply: false
+globs:
+  - "content/inspirations/*.md"
+  - "apps/web/components/inspiration/**/*"
+---
+
+# 靈感庫文章撰寫（MANDATORY）
+
+> 觸發：新增或修改 `content/inspirations/*.md`、新增 inline demo、
+> 改 `registry.ts` / `DEMO_KEYS` / `Inspirations.ts` 的 `inlineKey`。
+
+## 一、放對位置
+
+靈感庫不是部落格。兩者的檔案、路由、渲染都不同：
+
+| | 部落格 | 靈感庫 |
+|---|---|---|
+| 檔案 | `content/posts/<slug>.md` | `content/inspirations/<slug>.md` |
+| 路由 | `/blog/<slug>` | `/inspiration/<slug>` |
+| 舞台 | 無（純文章） | 右欄 sticky `DemoStage`（`compact`） |
+| 規則 | `046` / `047` / `048` | 本規則 |
+
+**把靈感庫條目寫進 `content/posts/` 是錯誤**，反之亦然。
+使用者說「靈感庫」「/inspiration」「可玩的 demo」時，走的是這一條。
+
+## 二、標題鐵律
+
+**靈感庫的標題永遠是「這個效果的名稱」，不是句子、不是文章標題。**
+
+| ❌ 錯誤 | ✅ 正確 |
+|---|---|
+| A 3D card stack that knows when to stop pinning | Card Stack 3D / 卡片堆疊 3D |
+| How one blot of ink is made | Ring to Ink / 同心圓到墨 |
+| 怎麼讓 ScrollTrigger 不 jank | Scroll Reveal / 捲動揭示 |
+
+- 英文 `title` 與中文 `zhTitle` 是同一效果名的兩種語言，不是兩句話。
+- 技術細節、問題意識、結論一律放 `excerpt` 與正文。
+- `title` 是展牆卡片與 `<title>` 的主體，句子會讓整個列表失去可掃讀性。
+
+## 三、frontmatter 必填欄位
+
+| 欄位 | 說明 |
+|---|---|
+| `title` / `zhTitle` | 效果名稱（英 / 中），見上節 |
+| `slug` / `zhSlug` | 英中路由片段；`zhSlug` 可用中文，不可含空格 |
+| `excerpt` / `zhExcerpt` | 一句話摘要，列表與 SEO description 用 |
+| `stack` | 技術標籤陣列，值必須存在於 `content/tags.md` |
+| `cover` | 封面檔名 `<slug>-cover.webp` |
+| `ogImage` | OpenGraph 檔名 `<slug>-og.webp` |
+| `coverAlt` | 封面替代文字，規範同 `047` 第三節 |
+| `publishedAt` | ISO 8601 UTC |
+| `status` | `published` / `draft` |
+
+`related` 是選填。collection 定義見
+[`decideLogs/08-content-model.md`](../../decideLogs/08-content-model.md)。
+
+## 四、正文必須有可玩的 demo
+
+每一則都要有一個 `demo` fenced block，讓訪客能動手玩，而不只是看：
+
+````markdown
+```demo
+mode: inline
+inlineKey: card-stack
+caption: Move the pointer across the stage to peel cards, click to push one more.
+code: |
+  const PIN_DISTANCE = 3
+```
+````
+
+- `caption` 要寫**操作步驟**（AEO）：讀者在這段成果上做什麼。
+- `code` 選填，是舞台旁「看程式碼」的片段。
+- 展牆的 hover 預覽也讀正文第一個 `demoStage` 的 `inlineKey`，所以
+  沒有 demo block 的條目在展牆上不會有預覽。
+- 不可玩的視覺（純靜態）必須在正文說明原因，並在 `runs/decisions/`
+  留下決策；預設是「要可玩」。
+- 預覽與舞台都**不得讓游標一移入就跳到中段**：預覽走均速時間軸，
+  舞台用明確的控制（如垂直捲軸 bar），讓訪客看得到第一幀的五張卡。
+
+### inline demo 必須是互動的
+
+一個只會自動播放的 demo 不算 demo。互動至少要有下列其中一種：
+指標移動、點擊、鍵盤、拖曳。並遵守：
+
+- `preview` 模式保留 `budgetMs` 上限（展牆三秒預算）。
+- reduced motion 下不建立 tween、不載入 three.js。
+- 同一視窗最多兩個動畫元素（`MASTER.md` 6.3）。
+
+## 五、demo key 三方一致
+
+新增或改 demo 時，以下三處必須同時更新，否則舞台顯示 fallback：
+
+| 檔案 | 內容 |
+|---|---|
+| `apps/web/lib/inspiration.ts` | `DEMO_KEYS`（伺服端驗證、測試） |
+| `apps/web/components/inspiration/registry.ts` | `REGISTRY` 的 lazy dynamic 匯入 |
+| `apps/web/collections/Inspirations.ts` | `inlineKey` select 選項（後台） |
+
+另外在 [`design-system/pages/inspiration.md`](../../design-system/pages/inspiration.md)
+的 inline demo 清單補一列。
+
+## 六、可測的數學
+
+互動參數（指標 → 進度、推進步長、分段）放在
+`apps/web/lib/motion/<demo>.ts` 的純函式，並在 `.test.ts` 補案例。
+動畫本身不做單元測試（`AGENTS.md` 7.3），但算式要。
+
+## 七、發佈
+
+與部落格相同：本機同步 → 目視 → 有程式改動才部署 → 正式站同步 → 驗證。
+
+```powershell
+$env:SEED_ADMIN_EMAIL='dev@aura.local'
+$env:SEED_ADMIN_PASSWORD='dev-password-1234'
+$env:SYNC_SECTIONS='inspirations'
+pnpm --filter web sync:content
+```
+
+打開 `/inspiration/<slug>` 與 `/zh-TW/inspiration/<zhSlug>`，確認
+封面、alt、demo 舞台可互動、程式碼區塊完整。正式站流程見 `046` 第四節，
+把 `/blog/` 換成 `/inspiration/`。
+
+**sync 只新增／更新，不刪除。** 條目改名或搬移後，舊文件要手動刪除。
+
+## 八、禁止
+
+| ❌ 禁止 | ✅ 改成 |
+|---|---|
+| 靈感庫條目寫進 `content/posts/` | `content/inspirations/` |
+| 標題用句子或文章式標題 | 效果的名稱 |
+| 只有自動播放的 demo | 指標／點擊／鍵盤互動 |
+| 只改 `registry.ts`，忘了 `DEMO_KEYS` 或後台選項 | 三處一起改 |
+| 只同步本機就說完成 | 正式站同步並驗證 |
+
+## 參照
+
+- `.cursor/rules/046-content-publishing.mdc` — 發佈與同步
+- `.cursor/rules/047-blog-authoring.mdc` — coverAlt 規範
+- `.cursor/skills/aura-inspiration-post/SKILL.md` — 端到端流程
+- `design-system/pages/inspiration.md` — 頁面規格

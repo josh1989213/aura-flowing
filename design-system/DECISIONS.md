@@ -46,6 +46,7 @@
 | [UX-027](#ux-027) | 服務理念卡牌：首頁 01 的釘住捲動例外 | 已定案 | 2026-12-22 |
 | [UX-028](#ux-028) | Hero 標題放緩：`power3.out` 與 0.8s 例外 | 已定案 | 2026-12-22 |
 | [UX-029](#ux-029) | 靈感庫 demo 編號朱印（白名單第 7 處） | 已定案 | 2026-12-23 |
+| [UX-030](#ux-030) | 靈感庫標題＝效果名稱，舞台必須可玩 | 已定案 | 2026-12-24 |
 
 ---
 
@@ -752,10 +753,10 @@ on `#1B3A6B` = 5.01（AA）都可安全使用。
 <a id="ux-029"></a>
 ## UX-029 靈感庫 demo 的編號朱印（白名單第 7 處）
 
-**決策**：靈感庫成果舞台內的 3D 卡片堆疊 demo，每張卡左上一枚數字方印
+**決策**：靈感庫成果舞台內的 3D 卡片堆疊 demo，每張卡正中央一枚數字方印
 （01–05），納入朱色白名單第 7 處。
 
-- 單枚尺寸 ≤ 44px，五枚合計面積在 3% 上限內
+- 單枚尺寸 ≤ 64px，置於卡片正中央，五枚合計面積在 3% 上限內
 - 朱底 `--vermilion`，數字用 `--washi`
 - 數字是**圖形標記**不是正文：容器 `role="img"` +
   `aria-label="Card 1 of 5"`（`MASTER.md` 5.4(b) 的同一原則）
@@ -777,6 +778,41 @@ on `#1B3A6B` = 5.01（AA）都可安全使用。
 **影響**：`MASTER.md` 3.4、`scripts/check-visual-tokens.mjs` 的
 `VERMILION_ALLOWED`、`apps/web/components/inspiration/demos/CardStack3D.tsx`、
 `design-system/pages/inspiration.md`、`specs/015-inspiration-card-stack-3d/`。
+
+---
+
+<a id="ux-030"></a>
+## UX-030 靈感庫標題＝效果名稱，舞台必須可玩
+
+**決策**：靈感庫（`/inspiration`）的條目標題永遠是「這個效果的名稱」
+（英文原詞 + 中文對應），技術論述放 `excerpt` 與正文；且文章頁右欄的
+成果舞台必須是**可互動**的，不能只是自動播放。
+
+- 展牆 hover 預覽：均速播放 3 秒，抽走前 1–2 張卡後停住，不隨游標位置跳段。
+- 文章頁舞台（`compact`、`pinned=false`）：右側一條垂直捲軸 bar，
+  往下拖抽卡、往上拖回卡，並支援方向鍵；不使用移入即跳到中段的指標效果。
+- reduced motion：靜態堆疊，不建立 tween。
+
+**理由**
+
+- 靈感庫是「可執行的技術筆記」，展牆是一份效果清單。句子標題讓清單無法
+  掃讀，也讓同一效果的英中版本變成兩句話。
+- 一個不能玩的 demo 與一張截圖無異，違反本頁「看得到、玩得到、抄得走」
+  的定位（`design-system/pages/inspiration.md`）。
+- 本條取代同文件 AEO 規範中「標題是明確的問題或任務」的舊條文，後者導致
+  標題被寫成文章式句子。
+
+**捨棄的選項**
+
+- 標題保留句子以換取 SEO 長尾 → 關鍵詞改由 `excerpt`、正文 H2 與
+  `decideLogs/09-seo.md` 的主查詢承擔。
+- 舞台只做自動播放 → 讀者無法重現，也無法驗證倒捲。
+
+**影響**：`design-system/pages/inspiration.md`、`content/inspirations/*.md`、
+`.cursor/rules/050-inspiration-authoring.mdc`、
+`.cursor/skills/aura-inspiration-post/SKILL.md`、
+`apps/web/components/inspiration/demos/*.tsx`、
+`apps/web/lib/motion/card-stack.ts`。
 
 ---
 

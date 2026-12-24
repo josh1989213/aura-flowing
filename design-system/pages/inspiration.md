@@ -117,7 +117,8 @@
   - `iframe`：`sandbox="allow-scripts"`（不含 `allow-same-origin`），載入環為朱色 1px
 - 舞台內同一時間只允許一個動畫元素
 - `compact` 時以 `pinned={false}` 傳給 demo：sticky 欄內不可再 `pin`
-  （ScrollTrigger 的 pin 會與 sticky 衝突），改以 `scrub` 跟著舞台自身位移推進
+  （ScrollTrigger 的 pin 會與 sticky 衝突），改為**右側垂直捲軸 bar**：
+  往下拖抽卡、往上拖回卡，不使用滑鼠移入即跳轉的指標跳動（UX-030）
 - reduced-motion：不載入 three.js，顯示封面 poster 與說明文字
 - 舞台若無對應 demo（key 不存在 / 路徑不存在）：顯示 fallback 說明與連到作品頁的連結
 
@@ -147,7 +148,7 @@
 
 為讓 AI 答案引擎能引用，每篇須符合：
 
-1. 標題是明確的**問題或任務**（「怎麼讓 ScrollTrigger 不 jank」而不是「捲動動效」）
+1. 標題是**效果的名稱**（英文原詞 + 中文對應），不是句子；技術論述放摘要與正文（UX-030）
 2. 開頭一句 **TL;DR**，直接給結論
 3. 每個 H2 是一問一答的形狀，答案第一句就是完整答案
 4. 成果舞台的**操作步驟要以文字寫出來**（不只放在畫面上）
@@ -206,4 +207,4 @@
 | `hover-ink` | GSAP 墨痕 hover |
 | `ink-particles` | three.js 粒子 |
 | `ring-to-ink` | three.js shader：同心圓經 domain warp 被墨吃掉 |
-| `card-stack` | GSAP ScrollTrigger：3D 卡片堆疊，隨捲動逐張翻出（釘住段落） |
+| `card-stack` | GSAP ScrollTrigger：3D 卡片堆疊（五張和紙色中央朱印卡）；展牆 hover 均速抽走 1–2 張，文章舞台右側靛藍捲軸 bar 上下拖曳抽卡／回卡 |

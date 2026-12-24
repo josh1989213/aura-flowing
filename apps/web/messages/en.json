@@ -72,12 +72,16 @@
       "note": "Ink-wash scenes, particles and geometry in the browser"
     },
     "frontend": {
-      "name": "Frontend systems",
-      "note": "App Router, Payload CMS, typed data end to end"
+      "name": "Frontend interaction",
+      "note": "Every interaction a visitor touches is polished here: smooth, legible, clickable"
     },
     "performance": {
       "name": "Performance",
-      "note": "60fps budgets, adaptive pixel ratio, reduced-motion paths"
+      "note": "Fast load, smooth scroll, no hot phone: every effect first asks what it costs"
+    },
+    "budget": {
+      "name": "Budget",
+      "note": "Resources are finite, so they are arranged before they are spent: placed where visitors actually feel them, balancing performance, craft and interaction."
     }
   },
   "works": {

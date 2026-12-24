@@ -57,22 +57,34 @@ processStep1Note: What the site must achieve, who reads it, what "done" means.
 zhProcessStep1Note: 先聊清楚網站要達成什麼、給誰看、怎樣算完成。
 
 processStep2Id: step-quote
-processStep2Title: Quote
-zhProcessStep2Title: 報價
-processStep2Note: Scope, timeline, fixed price or a range with assumptions listed.
-zhProcessStep2Note: 範圍、時程，固定價或附假設條件的區間價。
+processStep2Title: Proposal & quote
+zhProcessStep2Title: 提案與報價
+processStep2Note: An approach and scope, agreed together, aiming for a deal that satisfies both sides.
+zhProcessStep2Note: 提出做法與範圍，與您互相協議，目標是雙方都滿意的局面。
 
-processStep3Id: step-build
-processStep3Title: Build
-zhProcessStep3Title: 開發
-processStep3Note: Design system first, then pages in reviewable increments.
-zhProcessStep3Note: 先立設計系統，再以可審查的增量交付頁面。
+processStep3Id: step-contract
+processStep3Title: Contract
+zhProcessStep3Title: 合約簽訂
+processStep3Note: Scope, timeline, fees and payment terms in writing; work starts once both sides sign.
+zhProcessStep3Note: 把範圍、時程、費用與付款方式寫成合約，雙方簽訂後才動工。
 
-processStep4Id: step-handover
-processStep4Title: Handover
-zhProcessStep4Title: 交付
-processStep4Note: Deploy, CMS training, and maintenance terms.
-zhProcessStep4Note: 部署、CMS 教學，以及後續維護條件。
+processStep4Id: step-deposit
+processStep4Title: Deposit
+zhProcessStep4Title: 訂金
+processStep4Note: With the contract signed, a deposit secures the slot so the project can begin.
+zhProcessStep4Note: 合約簽訂後收取訂金，確保專案可以正式展開。
+
+processStep5Id: step-build
+processStep5Title: Build
+zhProcessStep5Title: 開發
+processStep5Note: A progress report every week; each milestone is signed off before the next one starts.
+zhProcessStep5Note: 每週寄出進度報告；每個里程碑驗收後才進入下一關。
+
+processStep6Id: step-handover
+processStep6Title: Final payment & handover
+zhProcessStep6Title: 尾款與交付
+processStep6Note: Payment terms are flexible: pay and receive at each milestone, or settle the balance after final sign-off; agreed in the contract.
+zhProcessStep6Note: 付款方式可以協調：逐個里程碑驗收付款並交付，或全部驗收後一次結清尾款再交付，合約中談定。
 
 seoTitle: AURA FLOWING - interactive portfolio
 zhSeoTitle: AURA FLOWING — 互動作品集

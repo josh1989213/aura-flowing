@@ -15,6 +15,7 @@ const ITEMS = [
   { key: 'webgl', tools: 'three.js · WebGL · shaders' },
   { key: 'frontend', tools: 'React · Next.js · TypeScript' },
   { key: 'performance', tools: 'Core Web Vitals · profiling' },
+  { key: 'budget', tools: '60fps · Core Web Vitals' },
 ] as const
 
 export function Capabilities() {

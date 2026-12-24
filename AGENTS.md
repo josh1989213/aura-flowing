@@ -197,6 +197,8 @@ aura-flowing/
 ### 4.5 檔案層
 
 - `apps/web/public/demos/` 是**建置產出**，不要手改；改 `apps/demos/*` 原始碼。
+- 靈感庫條目一律放 `content/inspirations/`，部落格文章一律放 `content/posts/`；
+  標題是效果的名稱，不是句子（`.cursor/rules/050-inspiration-authoring.mdc`）。
 - 不要修改 Payload 自動產生的 `app/(payload)/` 內部檔案。
 - 不要在程式碼裡硬編碼顏色值，一律用 `design-system/MASTER.md` 的 token。
 
@@ -369,6 +371,7 @@ Refs: specs/00N-<slug>/spec.md
 | `.cursor/rules/047-blog-authoring.mdc` | `content/posts/*.md` | frontmatter 必填欄位、雙語格式、coverAlt 撰寫規範 |
 | `.cursor/rules/048-blog-media.mdc` | `make-cover.mjs`、`optimize-media.mjs`、`content/media/*` | 封面三種 preset 尺寸與上限、主題表、重生成指令 |
 | `.cursor/rules/049-seo.mdc` | robots / sitemap / seo / jsonld、寫文章 | robots 與 noindex 關係、canonical、JSON-LD、關鍵詞單一負責人 |
+| `.cursor/rules/050-inspiration-authoring.mdc` | `content/inspirations/*.md`、`components/inspiration/**` | 靈感庫條目：標題永遠是效果名稱、必須有可玩 demo、demo key 三方一致、禁止寫進 `content/posts/` |
 
 **Skills（依 description 由 Agent 判斷，載入時會給出具體步驟）**
 
@@ -379,6 +382,7 @@ Refs: specs/00N-<slug>/spec.md
 | `.cursor/skills/aura-self-improvement/SKILL.md` | session 結束前、同一錯誤第二次出現 | 教訓落地流程、rules 同步、索引更新 |
 | `.cursor/skills/aura-dev-servers/SKILL.md` | 開啟、重啟、排查開發伺服器 | 埠號清點、surgical kill、健康檢查、常見錯誤排查 |
 | `.cursor/skills/aura-blog-post/SKILL.md` | 寫文章、改封面、補 alt | 端到端部落格流程：查關鍵詞表 → 草稿 → 封面 → alt → seed → 部署 → 正式站驗證 |
+| `.cursor/skills/aura-inspiration-post/SKILL.md` | 寫靈感庫條目、新增可玩 demo | 端到端靈感庫流程：命名效果 → demo key 三方一致 → 條目 + demo block → 封面 → 同步 → 驗證 |
 | `.cursor/skills/aura-seo/SKILL.md` | SEO 稽核、修 robots / sitemap / JSON-LD、選關鍵詞 | 稽核 → 決策紀錄 → 修復 → 驗證；外部 SEO skill 在 `.agents/skills/` |
 
 **外部 skills（`.agents/skills/`，不列入本索引）**
