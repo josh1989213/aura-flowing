@@ -296,6 +296,7 @@ REFACTOR     重構程式碼
 | 頁面規格 | `pnpm check:pages` | 路由 ↔ 規格 ↔ collection 一致 |
 | MCP 呼叫 | `pnpm check:mcp` | 無違規 |
 | 埠號一致性 | `pnpm check:ports` | 埠號一致且已接線 |
+| 本機 seed 隔離 | `pnpm check:local-seed` | 本機 seed 走 Local API、listener 守衛與 config factory 接線 |
 | 建置 | `pnpm build` | exit 0 |
 
 pnpm workspace 已初始化，用 `pnpm check` 一次跑完。
@@ -366,8 +367,8 @@ Refs: specs/00N-<slug>/spec.md
 | `.cursor/rules/042-verification.mdc` | alwaysApply | 完工前驗證指令、改檔前檢查、commit message 格式 |
 | `.cursor/rules/043-uiux-gate.mdc` | `apps/web` 與 `apps/demos` 的 tsx / css / ts | 對比驗證與 token 合規 gate 的執行方式與違規型態 |
 | `.cursor/rules/044-mcp-pattern.mdc` | alwaysApply | MCP 工具呼叫方式（pre-listed 直呼 vs CallMcpTool 包裝） |
-| `.cursor/rules/045-local-dev.mdc` | wrangler.jsonc、package.json、dev-servers 腳本 | 本機埠號、remote bindings、認證過期、禁止事項 |
-| `.cursor/rules/046-content-publishing.mdc` | `content/posts/*.md`、seed / sync 腳本 | 文章寫好必須同步到正式站並驗證 |
+| `.cursor/rules/045-local-dev.mdc` | wrangler.jsonc、payload.config.ts、seed / local-payload、dev-servers 腳本 | 本機埠號、`.next` 與 SQLite 寫入隔離、remote bindings、認證過期、禁止事項 |
+| `.cursor/rules/046-content-publishing.mdc` | `content/posts/*.md`、seed / sync / local-client 腳本 | 文章寫好必須同步到正式站並驗證；本機 seed 須先停 dev servers |
 | `.cursor/rules/047-blog-authoring.mdc` | `content/posts/*.md` | frontmatter 必填欄位、雙語格式、coverAlt 撰寫規範 |
 | `.cursor/rules/048-blog-media.mdc` | `make-cover.mjs`、`optimize-media.mjs`、`content/media/*` | 封面三種 preset 尺寸與上限、主題表、重生成指令 |
 | `.cursor/rules/049-seo.mdc` | robots / sitemap / seo / jsonld、寫文章 | robots 與 noindex 關係、canonical、JSON-LD、關鍵詞單一負責人 |
@@ -465,7 +466,11 @@ SAOME-REBUILD 為此發生過兩次生產事故。
 
 **遠端綁定**：預設 `wrangler dev` 是本機模擬，D1 / R2 內容為空。
 要拿帳號上的真實資源需開 `experimental_remote: true`（Wrangler）
-與 `initOpenNextCloudflareForDev({ experimental: { remoteBindings: true } })`（Next.js）。
+與 `initOpenNextCloudflareForDev({ remoteBindings: true })`（Next.js，頂層參數）。
+
+**本機 seed**：`pnpm --filter web seed` / `sync:content` 走 `getPlatformProxy` +
+Payload Local API，直接寫 `apps/web/.wrangler/state/v3`，**必須先停 dev servers**
+（`.\scripts\dev-servers.cmd -Stop` → seed → `-Restart`）；見 045 / 046 與 `check:local-seed`。
 
 **Wrangler 認證 token 約 24 小時過期**，開機卡在 `Refreshing preview token...`
 就是過期了，跑 `npx wrangler logout && npx wrangler login` 後重啟。
@@ -492,17 +497,18 @@ SAOME-REBUILD 為此發生過兩次生產事故。
 
 | 指令 | 檢查什麼 | 失敗代表 |
 |---|---|---|
-| `node scripts/check-all.mjs` | 一次跑完下面六支 gate | 任一 gate 有違規 |
+| `node scripts/check-all.mjs` | 一次跑完下面七支 gate | 任一 gate 有違規 |
 | `node scripts/check-contrast.mjs` | 重算 `MASTER.md` 3.2 節對比表、跨檔配色組合、規則檔對比值 | 文件對比值過期或違反色彩階層 |
 | `node scripts/check-visual-tokens.mjs` | 掃描硬編碼 hex、圓角、陰影、間距、朱色越界 | 程式碼偏離設計系統 |
 | `node scripts/check-rules-index.mjs` | `AGENTS.md` 規則索引與磁碟實體一致性 | 規則被引用但檔案不存在（SAOME 同類事故） |
 | `node scripts/check-page-specs.mjs` | 路由表 ↔ 頁面規格 ↔ Payload collection 三方對應 | 有頁面沒規格、有規格沒路由、內容來源寫錯欄位 |
 | `node scripts/check-mcp-calls.mjs` | `CallMcpTool` 是否包住 pre-listed server | MCP 呼叫會出現 descriptor not found |
 | `node scripts/check-dev-ports.mjs` | 埠號在事實來源與各消費檔案間一致，且開機腳本確實把埠號傳給程序 | 埠號漂移，或宣告了卻沒接線 |
+| `node scripts/check-local-seed.mjs` | 本機 seed 走 Local API、listener 守衛與 config factory 接線 | seed 走回 :5174 或守衛被移除 |
 
 pnpm workspace 已初始化，`pnpm check`（一次跑完）、`pnpm check:contrast`、
 `pnpm check:tokens`、`pnpm check:rules`、`pnpm check:pages`、
-`pnpm check:mcp`、`pnpm check:ports` 為等價指令。
+`pnpm check:mcp`、`pnpm check:ports`、`pnpm check:local-seed` 為等價指令。
 
 `check-visual-tokens.mjs` 與 `check-mcp-calls.mjs` 在應用程式碼還不存在時
 會 exit code 2，代表「無可掃描內容」而非失敗；`check-all.mjs` 會把它們標為 SKIP。
