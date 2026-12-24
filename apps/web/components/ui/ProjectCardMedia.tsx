@@ -45,17 +45,14 @@ export function ProjectCardMedia({
   }, [])
 
   const requestPlay = useCallback(() => {
-    console.debug('[ProjectCardMedia] requestPlay', { reduced, videoUrl, hasVideoRef: !!videoRef.current })
     if (reduced || !videoUrl) {
-      console.debug('[ProjectCardMedia] requestPlay skipped', { reduced, videoUrl })
       return
     }
     setPlaying(true)
     const v = videoRef.current
     if (v) {
       const tryPlay = () => {
-        v.play().catch((err) => {
-          console.error('[ProjectCardMedia] play failed', err)
+        v.play().catch(() => {
           setPlaying(false)
         })
       }
@@ -95,7 +92,6 @@ export function ProjectCardMedia({
     <div
       className="relative h-full w-full"
       onMouseEnter={() => {
-        console.debug('[ProjectCardMedia] mouseenter', { videoUrl, reduced })
         requestPlay()
       }}
       onMouseLeave={() => {
@@ -124,9 +120,9 @@ export function ProjectCardMedia({
           src={videoUrl!}
           muted
           playsInline
-          preload="metadata"
-          onError={(e) => {
-            console.error('[ProjectCardMedia] video error', e)
+          aria-hidden="true"
+          preload="none"
+          onError={() => {
             setPlaying(false)
           }}
           className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-200 ease-[var(--ease-enter)] ${

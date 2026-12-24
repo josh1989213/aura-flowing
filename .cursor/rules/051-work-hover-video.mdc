@@ -1,0 +1,106 @@
+---
+description: 作品集卡片 hover 影片 — ffmpeg 轉檔配方（H.264 / yuv420p / faststart / -an / -t 3 / -crf 30）、content/media 存放位置與 Payload cardVideo 關聯、legacySlugs 與 404 排查。處理 /works ProjectCard hover 影片或 content/media 影片時必讀。
+alwaysApply: false
+globs:
+  - "apps/web/components/ui/ProjectCardMedia.tsx"
+  - "apps/web/components/ui/ProjectCard.tsx"
+  - "content/media/*"
+  - "content/projects/*.md"
+---
+
+# 作品集 hover 影片
+
+> 觸發：新增或替換 `/works` 卡片 hover 影片、`ProjectCardMedia` / `ProjectCard`、
+> `content/media/`、`content/projects/*.md` 的 `cardVideo` / `legacySlugs`。
+
+## 一、存放位置與命名
+
+| 項目 | 值 |
+|---|---|
+| 目錄 | `content/media/`（與封面圖同一個 media 來源目錄） |
+| 命名 | `<名稱>.mp4`（例：`aura-flowing-preview.mp4`） |
+| 關聯 | `content/projects/*.md` 的 frontmatter `cardVideo: <檔名>` |
+
+- 影片**不放** `apps/web/public/media/works/`。sync 時 `syncProjects`
+  用既有的 `media()` 上傳 `content/media/<cardVideo>` 到 Payload `media`
+  collection（R2），並寫入 `Projects.cardVideo` 關聯。
+- `ProjectCard` 只讀 `media(project.cardVideo)?.url`，**不再用 slug 拼路徑**。
+  沒有 `cardVideo` 就傳 `null`，`ProjectCardMedia` 不渲染 `<video>`，
+  只顯示 `cardPoster`（UX-025、`design-system/pages/works.md`）。
+- 本站作品（`content/projects/aura-portfolio.md`）：`slug: aura-flowing`、
+  `cardVideo: aura-flowing-preview.mp4`、`legacySlugs: [aura-portfolio, 本站]`。
+- 影片不存在或載入失敗時，`ProjectCardMedia` 的 `onError` 靜默回 poster，不 crash。
+
+## 二、規格
+
+| 項目 | 值 |
+|---|---|
+| 長度 | 3 秒（hover 預覽預算 `PREVIEW_DURATION_MS = 3000`） |
+| 比例 | 16:10（卡片 `aspect-[16/10]`） |
+| 容器 | MP4（H.264，無音軌） |
+| 像素格式 | `yuv420p` |
+| moov atom | 檔案開頭（`+faststart`） |
+| 音訊 | 無（`-an`） |
+| 大小 | 目標 < 500 KB（實測 2.8 MB 原始檔 → 365 KB） |
+| 建議錄製解析度 | 1280×800（16:10）；1280×720 也可，`object-cover` 裁上下 |
+
+## 三、ffmpeg 轉檔指令
+
+安裝（Windows，一次）：
+
+```powershell
+winget install Gyan.FFmpeg
+```
+
+裝完**開新終端機**（PATH 才會更新）。確認：`ffmpeg -version`。
+
+轉檔（PowerShell，專案根目錄）：
+
+```powershell
+ffmpeg -i "C:\path\to\raw.mp4" `
+  -c:v libx264 -crf 30 -pix_fmt yuv420p `
+  -movflags +faststart -an -t 3 -y `
+  "content/media/<檔名>.mp4"
+```
+
+參數為什麼要：
+
+| 參數 | 原因 |
+|---|---|
+| `-c:v libx264` | H.264，所有瀏覽器都支援；AV1 / HEVC 不是 |
+| `-pix_fmt yuv420p` | 瀏覽器解碼相容的像素格式 |
+| `-movflags +faststart` | moov atom 移到檔頭，不必等下載完才播 |
+| `-an` | 無音軌，hover 自動播放不需要也不該有聲音 |
+| `-t 3` | 裁到 3 秒，對齊 hover 預覽預算 |
+| `-crf 30` | 體積與畫質平衡；太大再調高（31–33） |
+
+## 四、404 排查（踩過的坑）
+
+| 症狀 | 原因 | 解法 |
+|---|---|---|
+| Network 404 `...-preview.mp4` | 舊做法用 slug 拼 `/media/works/<slug>-preview.mp4`；slug 是 localized，四張卡沒有對應檔 | 已移除 slug fallback：只在 `Projects.cardVideo` 有值時渲染 `<video>`；把影片放 `content/media/` 並在 frontmatter 寫 `cardVideo` |
+| 改 md 後還是舊 URL | 只改 frontmatter，沒 sync 到 D1 | 停 dev server → `pnpm --filter web seed`（或 `sync:content`）→ 重啟（見 `.cursor/rules/045-local-dev.mdc`） |
+| 改 slug 後出現兩個作品 | 舊版 sync 只新增/更新不刪除 | 現已支援 `legacySlugs`：frontmatter 寫 `legacySlugs: [舊slug]`，sync 命中舊文件就更新原 id 並刪除重複 |
+| 影片載入但播放卡住 | 原始 MP4 沒 faststart / codec 不對 | 重跑上面的 ffmpeg 指令 |
+| 完全沒反應 | `prefers-reduced-motion: reduce`，或該 project 沒有 `cardVideo` | 預期行為，只顯示 poster |
+
+slug 是 localized 欄位，改 slug 要同時改 `slug` 與 `zhSlug`，在 frontmatter 補
+`legacySlugs`，並在 `apps/web/next.config.mjs` 加舊 URL 的 301 redirect。
+新影片除了放檔，也要在 `content/projects/<slug>.md` 加 `cardVideo: <檔名>`，
+否則卡片不會渲染 `<video>`。
+
+## 五、驗證
+
+- hover 卡片：影片淡入播放 3 秒 → 回 poster；離開立即停
+- 行動端 tap 播放，再 tap 停
+- `prefers-reduced-motion: reduce`：只顯示 poster，不渲染 `<video>`
+- DevTools Network：`/api/media/file/<檔名>.mp4` 回 200（Payload media，不是 `/media/works/`）
+- `/works` 與 `/zh-TW/works`：5 張卡、只有有 `cardVideo` 的卡有 `<video>`；Console 無 404 / video error
+- `pnpm typecheck` exit 0；`pnpm check:tokens` 0 違規（朱色掃光 `card-hover-sweep` 不可動）
+
+## 參照
+
+- `design-system/pages/works.md` — 卡片 hero 影片規格
+- `specs/002-demo-repertoire/recording.md` — 影片錄製規格
+- `.cursor/rules/045-local-dev.mdc` — sync 前停 dev server、seed 鎖
+- `.cursor/rules/042-verification.mdc` — 完工前驗證

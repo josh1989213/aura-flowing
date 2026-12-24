@@ -109,26 +109,52 @@ export function createClient(base: string) {
     return body
   }
 
-  /** Find by slug (any status), else create. */
-  async function upsert(collection: string, slug: string, data: Json): Promise<number> {
-    const found = await jsonApi<{ docs: { id: number }[] }>(
-      `/api/${collection}?where[slug][equals]=${encodeURIComponent(slug)}&limit=1&depth=0`,
-    )
-    if (found.docs.length > 0) {
-      const id = found.docs[0].id
-      await jsonApi(`/api/${collection}/${id}`, {
-        method: 'PATCH',
+  /**
+   * Find by slug (any status), else by a legacy slug, else create. Same
+   * contract as the local client: a rename updates the existing document
+   * instead of adding a second one, and duplicates left by an earlier rename
+   * collapse to the lowest id.
+   */
+  async function upsert(
+    collection: string,
+    slug: string,
+    data: Json,
+    options: { legacySlugs?: string[] } = {},
+  ): Promise<number> {
+    const legacy = (options.legacySlugs ?? []).filter((value) => value && value !== slug)
+    const find = (value: string) =>
+      jsonApi<{ docs: { id: number }[] }>(
+        `/api/${collection}?where[slug][equals]=${encodeURIComponent(value)}&limit=1&depth=0`,
+      )
+
+    const byId = new Map<number, { id: number }>()
+    const collect = async (value: string) => {
+      const found = await find(value)
+      for (const doc of found.docs) byId.set(doc.id, doc)
+    }
+    await collect(slug)
+    for (const value of legacy) await collect(value)
+
+    if (byId.size === 0) {
+      const created = await jsonApi<{ doc: { id: number } }>(`/api/${collection}`, {
+        method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
       })
-      return id
+      return created.doc.id
     }
-    const created = await jsonApi<{ doc: { id: number } }>(`/api/${collection}`, {
-      method: 'POST',
+
+    const sorted = [...byId.values()].sort((a, b) => a.id - b.id)
+    const keep = sorted[0].id
+    await jsonApi(`/api/${collection}/${keep}`, {
+      method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     })
-    return created.doc.id
+    for (const extra of sorted.slice(1)) {
+      await jsonApi(`/api/${collection}/${extra.id}`, { method: 'DELETE' })
+    }
+    return keep
   }
 
   /** Write the zh-TW translation of a document (localized fields only). */
@@ -315,26 +341,35 @@ export function createClient(base: string) {
     const projects = loadProjects(ROOT)
     for (const project of projects) {
       const cover = await media(project.cover, project.title)
+      const cardVideo = project.cardVideo
+        ? await media(project.cardVideo, project.title, `${project.title} preview`)
+        : undefined
       const techTags = await Promise.all(project.tags.map(tagId))
-      const id = await upsert('projects', project.slug, {
-        title: project.title,
-        slug: project.slug,
-        summary: project.summary,
-        designConcept: project.designConcept,
-        industry: project.industry,
-        description: markdownToLexical(project.body.en),
-        thumbnail: cover,
-        cardPoster: cover,
-        heroMedia: cover,
-        techTags,
-        interactionNotes: project.interactions,
-        techBreakdown: project.tech.map((item) => ({ item })),
-        demoSlug: project.demoSlug,
-        demoKind: project.demoKind,
-        featured: project.featured,
-        ...(project.order === undefined ? {} : { order: project.order }),
-        _status: project.status,
-      })
+      const id = await upsert(
+        'projects',
+        project.slug,
+        {
+          title: project.title,
+          slug: project.slug,
+          summary: project.summary,
+          designConcept: project.designConcept,
+          industry: project.industry,
+          description: markdownToLexical(project.body.en),
+          thumbnail: cover,
+          cardPoster: cover,
+          heroMedia: cover,
+          ...(cardVideo ? { cardVideo } : {}),
+          techTags,
+          interactionNotes: project.interactions,
+          techBreakdown: project.tech.map((item) => ({ item })),
+          demoSlug: project.demoSlug,
+          demoKind: project.demoKind,
+          featured: project.featured,
+          ...(project.order === undefined ? {} : { order: project.order }),
+          _status: project.status,
+        },
+        { legacySlugs: project.legacySlugs },
+      )
       await translate('projects', id, {
         ...(project.zhTitle ? { title: project.zhTitle } : {}),
         ...(project.zhSlug ? { slug: project.zhSlug } : {}),

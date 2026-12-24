@@ -39,8 +39,10 @@ export async function ProjectCard({
     .filter((tag): tag is TagDoc => tag !== null)
 
   const href = project.demoKind === 'site' ? '/' : `/demo/${project.slug}`
-  const cardVideo = media(project.cardVideo)
-  const videoUrl = cardVideo?.url ?? `/media/works/${project.slug}-preview.mp4`
+  // No cardVideo -> no <video> (UX-025): the poster alone stands in. Never
+  // derive a URL from the slug — slugs are localized, and most projects have
+  // no preview file, so a guessed path only produces 404s.
+  const videoUrl = media(project.cardVideo)?.url ?? null
 
   return (
     <article className="group flex h-full flex-col border border-sumi-600" data-motion="permeate">

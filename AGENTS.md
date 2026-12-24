@@ -374,6 +374,7 @@ Refs: specs/00N-<slug>/spec.md
 | `.cursor/rules/048-blog-media.mdc` | `make-cover.mjs`、`optimize-media.mjs`、`content/media/*` | 封面三種 preset 尺寸與上限、主題表、重生成指令 |
 | `.cursor/rules/049-seo.mdc` | robots / sitemap / seo / jsonld、寫文章 | robots 與 noindex 關係、canonical、JSON-LD、關鍵詞單一負責人 |
 | `.cursor/rules/050-inspiration-authoring.mdc` | `content/inspirations/*.md`、`components/inspiration/**` | 靈感庫條目：標題永遠是效果名稱、必須有可玩 demo、demo key 三方一致、禁止寫進 `content/posts/` |
+| `.cursor/rules/051-work-hover-video.mdc` | `ProjectCardMedia`、`ProjectCard`、`content/media/*`、`content/projects/*.md` | 作品集卡片 hover 影片：ffmpeg 轉檔配方（H.264 / yuv420p / faststart / -an / -t 3 / -crf 30）、`content/media/` 存放與 `cardVideo` / `legacySlugs` 關聯、404 排查 |
 
 **Skills（依 description 由 Agent 判斷，載入時會給出具體步驟）**
 

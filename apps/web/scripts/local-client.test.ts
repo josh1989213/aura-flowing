@@ -33,7 +33,14 @@ function makePayload(overrides: Partial<LocalPayload> = {}) {
       list[index] = doc
       return doc
     }),
-    delete: vi.fn(async () => ({})),
+    delete: vi.fn(async ({ collection, id }: { collection: string; id: number }) => {
+      const list = docs.get(collection) ?? []
+      docs.set(
+        collection,
+        list.filter((doc) => doc.id !== id),
+      )
+      return {}
+    }),
     updateGlobal: vi.fn(async () => ({})),
     ...overrides,
   } as unknown as LocalPayload
@@ -138,5 +145,37 @@ describe('createLocalClient', () => {
 
     expect(removed).toBe(1)
     expect(payload.delete).toHaveBeenCalledWith({ collection: 'tags', id: 2 })
+  })
+
+  it('updates the original document when the slug was renamed via legacySlugs', async () => {
+    const { payload, docs } = makePayload()
+    docs.set('projects', [{ id: 2, slug: 'aura-portfolio', title: 'AURA FLOWING' }])
+    const client = createLocalClient(payload)
+
+    const id = await client.upsert('projects', 'aura-flowing', { title: 'AURA FLOWING' }, {
+      legacySlugs: ['aura-portfolio'],
+    })
+
+    expect(id).toBe(2)
+    expect(docs.get('projects')).toEqual([{ id: 2, slug: 'aura-flowing', title: 'AURA FLOWING' }])
+    expect(payload.create).not.toHaveBeenCalled()
+    expect(payload.delete).not.toHaveBeenCalled()
+  })
+
+  it('collapses a duplicate left by an earlier rename to the lowest id', async () => {
+    const { payload, docs } = makePayload()
+    docs.set('projects', [
+      { id: 2, slug: 'aura-portfolio', title: 'AURA FLOWING' },
+      { id: 6, slug: 'aura-flowing', title: 'AURA FLOWING' },
+    ])
+    const client = createLocalClient(payload)
+
+    const id = await client.upsert('projects', 'aura-flowing', { title: 'AURA FLOWING' }, {
+      legacySlugs: ['aura-portfolio'],
+    })
+
+    expect(id).toBe(2)
+    expect(docs.get('projects')).toEqual([{ id: 2, slug: 'aura-flowing', title: 'AURA FLOWING' }])
+    expect(payload.delete).toHaveBeenCalledWith({ collection: 'projects', id: 6 })
   })
 })

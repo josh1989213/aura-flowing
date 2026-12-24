@@ -50,6 +50,8 @@ export type PostEntry = {
 export type ProjectEntry = {
   slug: string
   zhSlug?: string
+  /** Slugs this document used to have; matched so a rename updates in place. */
+  legacySlugs: string[]
   title: string
   zhTitle?: string
   industry: string
@@ -66,6 +68,8 @@ export type ProjectEntry = {
   interactions: { action: string; result: string }[]
   zhInteractions: { action: string; result: string }[]
   cover?: string
+  /** File name in content/media for the card preview video. */
+  cardVideo?: string
   status: 'published' | 'draft'
   body: Pair
 }
@@ -150,6 +154,7 @@ export function loadProjects(root: string): ProjectEntry[] {
     return {
       slug,
       zhSlug: asString(data.zhSlug),
+      legacySlugs: asList(data.legacySlugs).filter((value) => value !== slug),
       title: asString(data.title) ?? slug,
       zhTitle: asString(data.zhTitle),
       industry: asString(data.industry) ?? 'portfolio',
@@ -166,6 +171,7 @@ export function loadProjects(root: string): ProjectEntry[] {
       interactions: pairs(data.interactions),
       zhInteractions: pairs(data.zhInteractions),
       cover: asString(data.cover),
+      cardVideo: asString(data.cardVideo),
       status: status(data),
       body,
     }

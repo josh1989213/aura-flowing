@@ -1,12 +1,14 @@
 ---
 title: AURA FLOWING
 zhTitle: AURA FLOWING
-slug: aura-portfolio
-zhSlug: 本站
+slug: aura-flowing
+zhSlug: aura-flowing
+legacySlugs: [aura-portfolio, 本站]
 industry: portfolio
 order: 5
 featured: false
 demoKind: site
+cardVideo: aura-flowing-preview.mp4
 tags: [gsap, three.js]
 tech: [Next.js App Router on Workers, Payload CMS with D1 and R2, GSAP + three.js ink hero]
 interactions:
