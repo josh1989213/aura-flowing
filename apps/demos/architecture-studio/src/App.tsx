@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import './styles/tokens.css'
+import TowerBackdrop from './scene/TowerBackdrop'
 import GridExposure from './components/GridExposure'
 import MaterialStack from './components/MaterialStack'
 import AxonometricView from './components/AxonometricView'
@@ -54,7 +55,8 @@ const App: React.FC = () => {
   }
 
   return (
-    <div style={{ minHeight: '100vh' }}>
+    <div style={{ minHeight: '100vh', position: 'relative' }}>
+      <TowerBackdrop />
       {/* Back to Site Button */}
       <button
         onClick={() => window.open('https://aura-flowing.com', '_blank')}
@@ -108,7 +110,7 @@ const App: React.FC = () => {
       <GridExposure>
         <MaterialStack>
           {/* Hero */}
-          <section style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '4rem', position: 'relative' }}>
+          <section style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '4rem', position: 'relative', background: 'linear-gradient(90deg, rgba(44,44,44,0.85) 0%, rgba(44,44,44,0.4) 60%, transparent 100%)' }}>
             <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(2.5rem, 8vw, 6rem)', fontWeight: 700, lineHeight: 1.1, marginBottom: '1rem' }}>
               {t.title}
             </h1>
@@ -121,12 +123,12 @@ const App: React.FC = () => {
           </section>
 
           {/* Works */}
-          <section style={{ padding: '4rem', borderTop: '2px solid var(--concrete-900)' }}>
+          <section style={{ padding: '4rem', borderTop: '2px solid var(--concrete-800)', background: 'rgba(44,44,44,0.55)' }}>
             <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', marginBottom: '2rem' }}>{t.works}</h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem' }}>
               {[1, 2, 3].map((i) => (
                 <AxonometricView key={i}>
-                  <div style={{ border: '1px solid var(--concrete-800)', padding: '2rem', background: 'var(--concrete-900)' }}>
+                  <div style={{ border: '1px solid var(--concrete-800)', padding: '2rem', background: 'rgba(44,44,44,0.4)' }}>
                     <div style={{ height: '200px', background: 'var(--concrete-800)', marginBottom: '1rem' }} />
                     <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem', marginBottom: '0.5rem' }}>Project {i}</h3>
                     <p style={{ fontFamily: 'var(--font-body)', fontSize: '0.875rem', color: 'var(--concrete-400)' }}>Structural design concept</p>
@@ -137,7 +139,7 @@ const App: React.FC = () => {
           </section>
 
           {/* Process / Construction Timeline */}
-          <section style={{ padding: '4rem', borderTop: '2px solid var(--concrete-900)' }}>
+          <section style={{ padding: '4rem', borderTop: '2px solid var(--concrete-800)', background: 'rgba(44,44,44,0.55)' }}>
             <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', marginBottom: '2rem' }}>{t.process}</h2>
             <div style={{ position: 'relative', display: 'flex', gap: '2rem', flexWrap: 'wrap', justifyContent: 'center' }}>
               {/* SVG Timeline */}
@@ -170,7 +172,7 @@ const App: React.FC = () => {
                     textAlign: 'center',
                     position: 'relative',
                     zIndex: 2,
-                    background: 'var(--concrete-900)',
+                    background: 'rgba(44,44,44,0.4)',
                   }}
                 >
                   <div style={{ fontFamily: 'var(--font-mono)', fontSize: '2rem', color: 'var(--marker-orange)', marginBottom: '1rem' }}>0{i + 1}</div>
@@ -181,7 +183,7 @@ const App: React.FC = () => {
           </section>
 
           {/* Materials */}
-          <section style={{ padding: '4rem', borderTop: '2px solid var(--concrete-900)' }}>
+          <section style={{ padding: '4rem', borderTop: '2px solid var(--concrete-800)', background: 'rgba(44,44,44,0.55)' }}>
             <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', marginBottom: '2rem' }}>{t.materials}</h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
               {['Concrete', 'Wood', 'Glass', 'Steel'].map((mat, i) => (
@@ -194,12 +196,12 @@ const App: React.FC = () => {
           </section>
 
           {/* Contact */}
-          <section style={{ padding: '4rem', borderTop: '2px solid var(--concrete-900)' }}>
+          <section style={{ padding: '4rem', borderTop: '2px solid var(--concrete-800)', background: 'rgba(44,44,44,0.55)' }}>
             <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', marginBottom: '2rem' }}>{t.contact}</h2>
             <form style={{ maxWidth: '600px' }}>
-              <input type="text" placeholder="Name" style={{ width: '100%', padding: '1rem', marginBottom: '1rem', border: '1px solid var(--concrete-800)', background: 'var(--concrete-900)', color: 'var(--concrete-100)', fontFamily: 'var(--font-body)' }} />
-              <input type="email" placeholder="Email" style={{ width: '100%', padding: '1rem', marginBottom: '1rem', border: '1px solid var(--concrete-800)', background: 'var(--concrete-900)', color: 'var(--concrete-100)', fontFamily: 'var(--font-body)' }} />
-              <textarea placeholder="Message" rows={4} style={{ width: '100%', padding: '1rem', marginBottom: '1rem', border: '1px solid var(--concrete-800)', background: 'var(--concrete-900)', color: 'var(--concrete-100)', fontFamily: 'var(--font-body)' }} />
+              <input type="text" placeholder="Name" style={{ width: '100%', padding: '1rem', marginBottom: '1rem', border: '1px solid var(--concrete-800)', background: 'rgba(44,44,44,0.5)', color: 'var(--concrete-100)', fontFamily: 'var(--font-body)' }} />
+              <input type="email" placeholder="Email" style={{ width: '100%', padding: '1rem', marginBottom: '1rem', border: '1px solid var(--concrete-800)', background: 'rgba(44,44,44,0.5)', color: 'var(--concrete-100)', fontFamily: 'var(--font-body)' }} />
+              <textarea placeholder="Message" rows={4} style={{ width: '100%', padding: '1rem', marginBottom: '1rem', border: '1px solid var(--concrete-800)', background: 'rgba(44,44,44,0.5)', color: 'var(--concrete-100)', fontFamily: 'var(--font-body)' }} />
               <button type="submit" style={{ background: 'var(--marker-orange)', color: 'var(--concrete-100)', border: 'none', padding: '1rem 2rem', fontFamily: 'var(--font-mono)', fontSize: '0.875rem', letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'pointer' }}>
                 Send
               </button>

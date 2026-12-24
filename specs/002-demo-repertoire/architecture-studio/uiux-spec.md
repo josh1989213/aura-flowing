@@ -51,11 +51,23 @@
 - 文案：`← Back to AURA FLOWING` / `← 返回 AURA FLOWING` / `← AURA FLOWING に戻る`
 - 行為：`window.open('https://aura-flowing.com', '_blank')`
 
-## 不使用（與本站區隔）
+## 背景大樓場景（Architecture Tower Backdrop）
 
-- 朱印（AF）
-- 直排標籤
-- 墨暈（ink wash）
-- 藍染（indigo）
-- 滲/流 動詞分類
-- 和紙紋理
+### 視覺方向
+
+- 塔狀量體：層層挑出的樓板 + 垂直格柵 + 退縮核心
+- 色調：深色鋼材 `#2A3340` + 酸性黑 `#0F1218`（混凝土底上不使用混凝土）
+- 太陽隨滾動橫越畫面：日出（左低空）→ 正午（正上方）→ 日落（右低空）
+- 陰影：真 shadow map，條件重烘（角度變化 > 0.5°）
+- 天空漸層：dawn / noon / dusk 三停點混合
+
+### 降級
+
+- `prefers-reduced-motion: reduce` 或視窗 < 768px → `TowerStatic`（CSS 天空 + SVG 剪影）
+- 不載入 three.js
+
+### 構圖
+
+- 右側天際線，佔畫面右側約 35–45%
+- 文字區塊加 scrim（`--scrim-strong` → `--scrim-soft`）確保對比 ≥ 4.5:1
+- 卡片底色改半透明，讓大樓透出

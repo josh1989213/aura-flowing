@@ -26,6 +26,22 @@
   --easing-permeate: cubic-bezier(0.16, 1, 0.3, 1);
   --easing-current: cubic-bezier(0.16, 1, 0.3, 1);
 
+  /* 天空（大樓場景） */
+  --sky-dawn-zenith: #1a1a2e;
+  --sky-dawn-horizon: #ff6b35;
+  --sky-noon-zenith: #2c2c2c;
+  --sky-noon-horizon: #4a4a4a;
+  --sky-dusk-zenith: #1a1a2e;
+  --sky-dusk-horizon: #e55a2b;
+
+  /* scrim（文字對比） */
+  --scrim-strong: rgba(44, 44, 44, 0.85);
+  --scrim-soft: rgba(44, 44, 44, 0.4);
+
+  /* 太陽 */
+  --sun-warm: var(--marker-orange);
+  --sun-core: #ffffff;
+
   /* 格線 */
   --grid-line: rgba(255, 255, 255, 0.08);
   --grid-line-hover: rgba(255, 255, 255, 0.2);
@@ -44,15 +60,47 @@
 
 body {
   font-family: var(--font-body);
-  background: var(--concrete-900);
+  background: transparent;
   color: var(--concrete-100);
   line-height: 1.6;
+}
+
+/* 大樓背景層 */
+.tower-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--sky-noon-zenith), var(--sky-noon-horizon));
+}
+.tower-scene,
+.tower-static {
+  position: absolute;
+  inset: 0;
+}
+.tower-static-sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, var(--sky-noon-zenith), var(--sky-noon-horizon));
+}
+.tower-static-silhouette {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 40%;
+  height: 80%;
+}
+
+/* scrim */
+.section-scrim {
+  background: linear-gradient(90deg, var(--scrim-strong) 0%, var(--scrim-soft) 60%, transparent 100%);
+  padding: 2rem;
 }
 
 /* 混凝土 noise texture — 多層 */
 .concrete-noise {
   position: relative;
-  background: var(--concrete-900);
+  background: transparent;
 }
 
 .concrete-noise::before {

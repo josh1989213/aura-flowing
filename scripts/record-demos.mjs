@@ -6,7 +6,7 @@ import { execSync } from 'child_process'
 import fs from 'fs'
 import path from 'path'
 
-const DEMO_URL = 'http://localhost:5175'
+const DEMO_URL = 'http://localhost:5174'
 const OUTPUT_DIR = 'apps/web/public/media/demo-cards'
 
 async function recordDemo() {
