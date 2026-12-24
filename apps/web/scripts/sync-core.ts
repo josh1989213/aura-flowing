@@ -7,14 +7,25 @@
  * filename, so re-running is always safe.
  */
 import { existsSync, readFileSync } from 'node:fs'
-import { extname, join } from 'node:path'
+import { extname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import { markdownToLexical } from '../lib/lexical-from-markdown.ts'
 import { loadInspirations, loadPosts, loadProjects, loadTags } from './content-loader.ts'
 
 export type Json = Record<string, unknown>
 
-export const ROOT = new URL('../../..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')
+function fileUrlToPathIfFile(url: string): string | undefined {
+  return url.startsWith('file:') ? fileURLToPath(url) : undefined
+}
+
+export const ROOT =
+  fileUrlToPathIfFile(new URL('../../..', import.meta.url).href) ??
+  resolve(process.cwd(), '../..')
+
+const TOKENS_CSS =
+  fileUrlToPathIfFile(new URL('../app/tokens.css', import.meta.url).href) ??
+  resolve(ROOT, 'apps/web/app/tokens.css')
 
 const MIME: Record<string, string> = {
   '.svg': 'image/svg+xml',
@@ -32,7 +43,7 @@ const MIME: Record<string, string> = {
  * MASTER.md. tokens.css is the machine-readable mirror of the palette.
  */
 export const TOKENS = (() => {
-  const css = readFileSync(new URL('../app/tokens.css', import.meta.url), 'utf8')
+  const css = readFileSync(TOKENS_CSS, 'utf8')
   const map: Record<string, string> = {}
   for (const [, name, value] of css.matchAll(/(--[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{6})/g)) {
     map[name] = value

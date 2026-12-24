@@ -28,18 +28,18 @@ export function ProcessLine() {
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const length = (line as unknown as SVGGeometryElement).getTotalLength?.() ?? 100
       gsap.set(line, { strokeDasharray: length, strokeDashoffset: length, opacity: 1 })
-      // B-2: the last 10% of the same scrub fades the stroke to 0.3, reading
-      // as a brush lifting off the paper rather than a hard cut.
+      // B-2: the last 10% of the same scrub fades the stroke to 0.7, reading
+      // as a brush lifting off the paper while keeping the tip legible.
       const draw = gsap.timeline({
         scrollTrigger: {
           trigger: line,
           start: 'top 80%',
-          end: 'bottom 40%',
+          end: 'bottom bottom',
           scrub: MOTION.scrub,
         },
       })
       draw.to(line, { strokeDashoffset: 0, ease: 'none', duration: 0.9 })
-      draw.to(line, { opacity: 0.3, ease: 'none', duration: 0.1 })
+      draw.to(line, { opacity: 0.7, ease: 'none', duration: 0.1 })
 
       // B-1: ink nodes appear as the rule passes each step's marker, sharing
       // the section's single scrub (no extra ScrollTrigger / motion element).

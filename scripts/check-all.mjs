@@ -29,6 +29,7 @@ const GATES = [
   { name: 'pages', script: 'check-page-specs.mjs', purpose: '路由 ↔ 頁面規格 ↔ 內容模型對應' },
   { name: 'mcp', script: 'check-mcp-calls.mjs', purpose: 'MCP 工具呼叫方式' },
   { name: 'ports', script: 'check-dev-ports.mjs', purpose: '本機埠號一致且已接線' },
+  { name: 'local-seed', script: 'check-local-seed.mjs', purpose: '本機 seed 與 dev server 隔離' },
 ];
 
 let failed = 0;

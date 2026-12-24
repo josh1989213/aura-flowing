@@ -5,6 +5,8 @@ globs:
   - "content/posts/*.md"
   - "apps/web/scripts/seed.ts"
   - "apps/web/scripts/sync-content.ts"
+  - "apps/web/scripts/local-client.ts"
+  - "apps/web/scripts/local-payload.ts"
 ---
 
 # 文章發佈（MANDATORY）
@@ -35,13 +37,17 @@ globs:
 
 1. **寫文章**：`content/posts/<slug>.md`，frontmatter 參照既有文章，
    英文在前、`<!--:zh-TW-->` 之後是中文。
-2. **本機驗證**：dev server（:5174）跑著的前提下：
+2. **本機驗證**：本機 seed 走 `getPlatformProxy` + Payload Local API，
+   直接寫 `apps/web/.wrangler/state/v3`，**必須先停 dev servers**（見
+   `.cursor/rules/045-local-dev.mdc` 第三之一節）：
    ```powershell
-   $env:SEED_ADMIN_EMAIL='dev@aura.local'
-   $env:SEED_ADMIN_PASSWORD='dev-password-1234'
+   .\scripts\dev-servers.cmd -Stop
    pnpm --filter web seed
+   .\scripts\dev-servers.cmd -Restart
    ```
-   然後打開 `/blog/<slug>` 與 `/zh-TW/blog/<zhSlug>` 目視。
+   不需 `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`（Local API 不需要登入）；
+   5174 或 8789 仍被佔用時 seed 會主動拒絕執行。
+   重啟後打開 `/blog/<slug>` 與 `/zh-TW/blog/<zhSlug>` 目視。
 3. **有程式改動才部署**：
    ```powershell
    pnpm --filter web build:worker

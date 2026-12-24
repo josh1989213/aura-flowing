@@ -1,6 +1,5 @@
 import { getLocale, getTranslations } from 'next-intl/server'
 
-import type { Locale } from '@/i18n/routing'
 import type { Setting } from '@/payload-types'
 
 import { ProcessLine } from './ProcessLine'
@@ -35,7 +34,7 @@ export async function ProcessSteps({ steps }: { steps: NonNullable<Setting['proc
           <span
             aria-hidden="true"
             data-node
-            className="absolute -left-[0.28rem] top-[0.3125rem] h-1 w-1 bg-indigo-300 md:-left-[0.4375rem]"
+            className="absolute -left-3 top-1 h-2 w-2 bg-indigo-300"
           />
           <span className="font-mono text-[0.75rem] uppercase tracking-[0.28em] text-indigo-300">
             {String(i + 1).padStart(2, '0')}

@@ -1,19 +1,24 @@
 /**
- * Seed the CMS through the running server's REST API.
+ * Seed the CMS.
  *
- * Why REST and not the Local API: this is a plain Node process. It cannot see
- * Wrangler's local D1/R2 simulation (the P1 migration had the same problem
- * and wrote the sqlite file directly). The dev server at :5174 can, so we talk
- * to it over HTTP.
+ * Local (no SEED_BASE_URL): a standalone Node process calls getPlatformProxy()
+ * for local D1 / R2 bindings and writes through the Payload Local API. It
+ * never touches a dev server or its webpack compiler, and refuses to run
+ * while ports 5174 / 8789 are occupied (Miniflare has no cross-process lock
+ * on apps/web/.wrangler/state/v3).
  *
- * Content (posts, projects, media) comes from content/ and is synced by the
- * shared sync-core client. This script additionally seeds the Settings global.
+ * Remote (SEED_BASE_URL=https://...): uses the existing REST client with
+ * admin login, so the production publishing flow is unchanged.
+ *
+ * Content (posts, projects, media, settings) comes from content/.
  *
  * Contact details are never overwritten unless explicitly provided:
  *   SEED_EMAIL / SEED_WHATSAPP (optional)
  *
  * Usage:
- *   SEED_ADMIN_EMAIL=... SEED_ADMIN_PASSWORD=... pnpm --filter web seed
+ *   scripts/dev-servers.cmd -Stop
+ *   pnpm --filter web seed
+ *   scripts/dev-servers.cmd -Restart
  *
  * Idempotent: every document is looked up by slug first and updated instead
  * of duplicated, so re-running is safe.
@@ -22,15 +27,19 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { asString, parseFrontmatter, type Frontmatter } from '../lib/frontmatter.ts'
-import { createClient, ROOT, type Json } from './sync-core.ts'
+import { createLocalClient, type Json } from './local-client.ts'
+import { createLocalPayload } from './local-payload.ts'
+import { createClient, ROOT } from './sync-core.ts'
 
-const BASE = process.env.SEED_BASE_URL ?? 'http://localhost:5174'
+const BASE = process.env.SEED_BASE_URL
 const EMAIL = process.env.SEED_ADMIN_EMAIL
 const PASSWORD = process.env.SEED_ADMIN_PASSWORD
 const CONTACT_EMAIL = process.env.SEED_EMAIL
 const WHATSAPP = process.env.SEED_WHATSAPP
 
-if (!EMAIL || !PASSWORD) {
+const isRemote = Boolean(BASE)
+
+if (isRemote && (!EMAIL || !PASSWORD)) {
   console.error('Missing SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD.')
   console.error('Set both in the environment, or create a user in /admin first.')
   process.exit(1)
@@ -41,8 +50,7 @@ async function healthCheck() {
     const res = await fetch(`${BASE}/api/settings?limit=1`)
     if (!res.ok && res.status !== 404) throw new Error(`status ${res.status}`)
   } catch {
-    console.error(`Dev server not reachable at ${BASE}.`)
-    console.error('Start it first: pnpm --filter web dev  (or scripts/dev-servers.cmd)')
+    console.error(`Server not reachable at ${BASE}.`)
     process.exit(1)
   }
 }
@@ -159,32 +167,48 @@ function loadSettings(): { en: Json; zh: Json } {
 }
 
 async function main() {
-  await healthCheck()
-  const client = createClient(BASE)
-  const login = await client.jsonApi<{ token: string }>('/api/users/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: EMAIL, password: PASSWORD }),
-  })
-  client.setToken(login.token)
-
-  const { posts, projects, inspirations } = await client.syncContent()
-
   const settings = loadSettings()
   const contact: Json = {
     ...(CONTACT_EMAIL ? { email: CONTACT_EMAIL } : {}),
     ...(WHATSAPP ? { whatsappNumber: WHATSAPP } : {}),
   }
 
-  await client.jsonApi('/api/globals/settings', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...settings.en, ...contact }),
-  })
-  await client.translateGlobal('settings', settings.zh)
+  let posts: number
+  let projects: number
+  let inspirations: number
 
+  if (isRemote) {
+    await healthCheck()
+    const client = createClient(BASE!)
+    const login = await client.jsonApi<{ token: string }>('/api/users/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: EMAIL, password: PASSWORD }),
+    })
+    client.setToken(login.token)
+
+    ;({ posts, projects, inspirations } = await client.syncContent())
+    await client.jsonApi('/api/globals/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...settings.en, ...contact }),
+    })
+    await client.translateGlobal('settings', settings.zh)
+  } else {
+    const { payload, dispose } = await createLocalPayload()
+    try {
+      const client = createLocalClient(payload)
+      ;({ posts, projects, inspirations } = await client.syncContent())
+      await client.updateGlobal('settings', { ...settings.en, ...contact })
+      await client.translateGlobal('settings', settings.zh)
+    } finally {
+      await dispose()
+    }
+  }
+
+  const target = isRemote ? BASE : 'local D1/R2 (getPlatformProxy + Local API)'
   console.log(
-    `Synced ${projects} projects, ${posts} posts and ${inspirations} inspirations from content/, plus settings (en + zh-TW).`,
+    `Synced ${projects} projects, ${posts} posts and ${inspirations} inspirations from content/, plus settings (en + zh-TW) to ${target}.`,
   )
   if (!CONTACT_EMAIL || !WHATSAPP) {
     console.log('Contact details untouched (set SEED_EMAIL / SEED_WHATSAPP to overwrite).')

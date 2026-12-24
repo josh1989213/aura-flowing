@@ -5,6 +5,9 @@ globs:
   - "apps/web/wrangler.jsonc"
   - "apps/web/package.json"
   - "apps/web/next.config.mjs"
+  - "apps/web/payload.config.ts"
+  - "apps/web/scripts/seed.ts"
+  - "apps/web/scripts/local-payload.ts"
   - "scripts/dev-servers.ps1"
   - "scripts/dev-servers.cmd"
 ---
@@ -80,7 +83,28 @@ cd apps/web && npx next dev -p 5174
 **預設是本機模擬。** 在本機模擬下讀不到資料時，先確認自己是不是忘了開
 遠端綁定，而不是先去改程式邏輯。
 
+`initOpenNextCloudflareForDev` 在已安裝的 `@opennextjs/cloudflare@1.21` 使用
+頂層 `remoteBindings: true`，不是 `experimental.remoteBindings`。
+
 ---
+
+## 三之一、`.next` 與本機寫入隔離
+
+| ❌ 禁止 | 為什麼 | ✅ 改成 |
+|---|---|---|
+| dev server 開著時跑 `next build` 或 `pnpm --filter web build:worker` | `next dev` 與 production build 共用 `apps/web/.next`，會留下指向已刪除 chunk 的 entry（`Cannot find module './<n>.js'`） | 先 `scripts/dev-servers.cmd -Stop`，建置完再 `-Restart` |
+| dev server 開著時跑本機 `seed` / `sync:content` | 本機 seed 用 `getPlatformProxy()` 直接寫 `apps/web/.wrangler/state/v3`；Miniflare 未啟用跨行程共用儲存鎖，並行會 `SQLITE_BUSY` | 先 `-Stop` → 跑 seed → `-Restart` 目視 |
+| 本機 seed 改打 `:5174` REST | 80+ 次寫入打進 webpack dev compiler，是 `Cannot find module './7496.js'` 的原始根因 | 維持 `local-payload.ts` + `local-client.ts` 的 Local API 路徑；`check:local-seed` 會擋 |
+
+**`.next` chunk 損壞的標準復原**：
+
+```powershell
+.\scripts\dev-servers.cmd -Stop
+Remove-Item -Recurse -Force apps\web\.next
+.\scripts\dev-servers.cmd -Restart
+```
+
+正式站 seed（`SEED_BASE_URL=https://aura-flowing.com`）走 REST，不受本機限制。
 
 ## 四、Wrangler 認證
 
@@ -144,10 +168,11 @@ remote 指向的是本專案，不是 SAOME-REBUILD。
 | 指令 | 檢查什麼 |
 |---|---|
 | `node scripts/check-dev-ports.mjs` | 埠號在各檔案間一致，且腳本確實把埠號傳出去 |
-| `node scripts/check-all.mjs` | 一次跑完六支 gate |
+| `node scripts/check-local-seed.mjs` | 本機 seed 走 Local API、listener 守衛與 config factory 皆接線 |
+| `node scripts/check-all.mjs` | 一次跑完七支 gate |
 
-**改了埠號、改了開機腳本、或改了 wrangler.jsonc 的 `dev` 區塊，
-就必須跑 `check-dev-ports.mjs` 並看到 exit 0。**
+**改了埠號、改了開機腳本、改了 wrangler.jsonc 的 `dev` 區塊、
+或改了 seed / payload.config.ts，就必須跑對應 gate 並看到 exit 0。**
 
 ---
 
@@ -157,4 +182,4 @@ remote 指向的是本專案，不是 SAOME-REBUILD。
 - `.cursor/rules/020-cloudflare-platform.mdc` — Workers / D1 / R2 平台約束
 - `.cursor/rules/042-verification.mdc` — 完工前驗證
 - `.cursor/skills/aura-dev-servers/SKILL.md` — 開機與排查程序
-- `scripts/check-dev-ports.mjs` — 埠號一致性 gate
+- `scripts/check-local-seed.mjs` — 本機 seed 隔離 gate

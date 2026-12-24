@@ -1,22 +1,24 @@
 /**
- * Sync the repo content (content/posts, content/projects, content/media)
- * into a running Payload server. The repo is the source of truth: content is
- * written here, committed, then pushed to the CMS with this script.
+ * Sync repo content into the CMS. Settings are NOT touched here.
  *
- * Usage:
- *   SEED_ADMIN_EMAIL=... SEED_ADMIN_PASSWORD=... pnpm --filter web sync:content
- *   SEED_BASE_URL=https://aura-flowing.com ... (to sync the deployed site)
+ * Local (no SEED_BASE_URL): calls getPlatformProxy() + Payload Local API
+ * directly, with dev servers stopped (see scripts/local-payload.ts).
+ * Remote (SEED_BASE_URL=https://...): uses the existing REST client with
+ * admin login, so production publishing is unchanged.
  *
- * Idempotent: documents are matched by slug and patched, media by filename.
- * Settings are NOT touched here: contact details live in the admin panel.
+ * Idempotent: documents are matched by slug and media by filename.
  */
-import { createClient, type Json } from './sync-core.ts'
+import { createLocalClient, type Json } from './local-client.ts'
+import { createLocalPayload } from './local-payload.ts'
+import { createClient } from './sync-core.ts'
 
-const BASE = process.env.SEED_BASE_URL ?? 'http://localhost:5174'
+const BASE = process.env.SEED_BASE_URL
 const EMAIL = process.env.SEED_ADMIN_EMAIL
 const PASSWORD = process.env.SEED_ADMIN_PASSWORD
 
-if (!EMAIL || !PASSWORD) {
+const isRemote = Boolean(BASE)
+
+if (isRemote && (!EMAIL || !PASSWORD)) {
   console.error('Missing SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD.')
   process.exit(1)
 }
@@ -32,18 +34,32 @@ async function healthCheck() {
 }
 
 async function main() {
-  await healthCheck()
-  const client = createClient(BASE)
-  const login = await client.jsonApi<{ token: string }>('/api/users/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: EMAIL, password: PASSWORD }),
-  })
-  client.setToken(login.token)
+  let posts: number
+  let projects: number
+  let inspirations: number
 
-  const { posts, projects, inspirations } = await client.syncContent()
+  if (isRemote) {
+    await healthCheck()
+    const client = createClient(BASE!)
+    const login = await client.jsonApi<{ token: string }>('/api/users/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: EMAIL, password: PASSWORD }),
+    })
+    client.setToken(login.token)
+    ;({ posts, projects, inspirations } = await client.syncContent())
+  } else {
+    const { payload, dispose } = await createLocalPayload()
+    try {
+      ;({ posts, projects, inspirations } = await createLocalClient(payload).syncContent())
+    } finally {
+      await dispose()
+    }
+  }
+
+  const target = isRemote ? BASE : 'local D1/R2 (getPlatformProxy + Local API)'
   console.log(
-    `Synced ${posts} posts, ${projects} projects and ${inspirations} inspirations to ${BASE} from content/.`,
+    `Synced ${posts} posts, ${projects} projects and ${inspirations} inspirations to ${target} from content/.`,
   )
 }
 
