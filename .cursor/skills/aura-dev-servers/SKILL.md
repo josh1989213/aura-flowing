@@ -178,6 +178,42 @@ for ($i = 1; $i -le 30; $i++) {
 **解決**：確認開機指令帶了覆寫參數。`scripts/check-dev-ports.mjs` 會擋掉
 「文件與腳本寫了別的埠號」的情況。
 
+### 本機 seed 或 production build 的正確順序
+
+本機 `pnpm --filter web seed` / `sync:content` 走 `getPlatformProxy()` +
+Payload Local API，直接寫 `apps/web/.wrangler/state/v3`。Miniflare 未啟用跨行程
+共用儲存鎖，且 production build 與 `next dev` 共用 `apps/web/.next`，因此：
+
+```powershell
+.\scripts\dev-servers.cmd -Stop
+pnpm --filter web seed
+pnpm --filter web build:worker   # 只有在需要建置 worker 時
+.\scripts\dev-servers.cmd -Restart
+```
+
+若 5174／8789 仍被佔用，seed 會主動以非 0 退出並列出佔用的埠號。
+本機 seed 不需要 `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`；
+`SEED_BASE_URL=https://aura-flowing.com` 的正式站 REST seed 不受此限制。
+見 `.cursor/rules/045-local-dev.mdc` 第三之一節與 `scripts/check-local-seed.mjs`。
+
+### Runtime Error: Cannot find module './<n>.js'
+
+**徵兆**：`webpack-runtime.js` → `app/icon.svg/route.js` → `pages/_document.js`
+報找不到 chunk，或 `Cannot find module './vendor-chunks/lexical.js'`。
+
+**原因**：`.next` 被 production build 與 `next dev` 交錯改寫，或 dev webpack
+compiler 在大量 REST 寫入下逾時，使 entry 指向已刪除的 chunk id。
+
+**標準復原**：
+
+```powershell
+.\scripts\dev-servers.cmd -Stop
+Remove-Item -Recurse -Force apps\web\.next
+.\scripts\dev-servers.cmd -Restart
+```
+
+復原後先跑一次 `pnpm --filter web seed`（在停止狀態）再重啟，避免再次觸發。
+
 ### ECONNRESET（陸續多筆）
 
 **原因**：後端在運行中被終止（crash / token 過期 / 手動關閉）。

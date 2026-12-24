@@ -83,15 +83,17 @@ Get-ChildItem ../../content/media/<slug>-*.webp | Select-Object Name, Length
 
 ## Step 4：本機驗證
 
-dev server（:5174）跑著的前提下：
+本機 seed 走 `getPlatformProxy` + Payload Local API，必須**先停 dev servers**
+（見 `.cursor/rules/045-local-dev.mdc` 第三之一節）：
 
 ```powershell
-$env:SEED_ADMIN_EMAIL='dev@aura.local'
-$env:SEED_ADMIN_PASSWORD='dev-password-1234'
+.\scripts\dev-servers.cmd -Stop
 pnpm --filter web seed
+.\scripts\dev-servers.cmd -Restart
 ```
 
-打開 `/blog/<slug>` 與 `/zh-TW/blog/<zhSlug>`，確認：
+不需 `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`；5174／8789 仍被佔用時
+seed 會主動拒絕執行。重啟後打開 `/blog/<slug>` 與 `/zh-TW/blog/<zhSlug>`，確認：
 
 - 卡片與文章頁顯示正確封面
 - alt 文字正確
