@@ -23,6 +23,8 @@ function media(doc: Media | number | null | undefined): Media | null {
   return populated(doc)
 }
 
+import { ProjectCardMedia } from './ProjectCardMedia'
+
 export async function ProjectCard({
   project,
   priority = false,
@@ -37,6 +39,8 @@ export async function ProjectCard({
     .filter((tag): tag is TagDoc => tag !== null)
 
   const href = project.demoKind === 'site' ? '/' : `/demo/${project.slug}`
+  const cardVideo = media(project.cardVideo)
+  const videoUrl = cardVideo?.url ?? `/media/works/${project.slug}-preview.mp4`
 
   return (
     <article className="group flex h-full flex-col border border-sumi-600" data-motion="permeate">
@@ -46,12 +50,11 @@ export async function ProjectCard({
         aria-label={`${project.title} — ${t('viewDemo')}`}
       >
         {poster?.url ? (
-          // eslint-disable-next-line @next/next/no-img-element -- Payload media is remote on R2 and unoptimized on Workers
-          <img
-            src={poster.url}
-            alt={poster.alt}
-            loading={priority ? 'eager' : 'lazy'}
-            className="h-full w-full object-cover transition-transform duration-500 ease-[var(--ease-enter)] group-hover:scale-[1.04]"
+          <ProjectCardMedia
+            posterUrl={poster.url}
+            posterAlt={poster.alt ?? project.title}
+            videoUrl={videoUrl}
+            priority={priority}
           />
         ) : (
           <div className="h-full w-full bg-sumi-700" aria-hidden="true" />

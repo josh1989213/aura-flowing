@@ -1,0 +1,132 @@
+:root {
+  /* 混凝土灰系 */
+  --concrete-900: #2C2C2C;
+  --concrete-800: #3A3A3A;
+  --concrete-700: #4A4A4A;
+  --concrete-600: #5A5A5A;
+  --concrete-500: #6A6A6A;
+  --concrete-400: #8A8A8A;
+  --concrete-300: #AAAAAA;
+  --concrete-200: #CCCCCC;
+  --concrete-100: #FFFFFF;
+
+  /* 施工標記橙 */
+  --marker-orange: #FF6B35;
+  --marker-orange-deep: #E55A2B;
+
+  /* 字體 */
+  --font-display: 'Helvetica Neue', 'Inter', 'Noto Sans TC', 'Noto Sans JP', sans-serif;
+  --font-body: 'Inter', 'Noto Sans TC', 'Noto Sans JP', sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', 'Consolas', monospace;
+
+  /* 動效 */
+  --duration-slow: 800ms;
+  --duration-normal: 500ms;
+  --duration-fast: 200ms;
+  --easing-permeate: cubic-bezier(0.16, 1, 0.3, 1);
+  --easing-current: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* 格線 */
+  --grid-line: rgba(255, 255, 255, 0.08);
+  --grid-line-hover: rgba(255, 255, 255, 0.2);
+  --axis-line: #3A3A3A;
+  --annotation-line: #4A4A4A;
+
+  /* 材質 */
+  --noise-opacity: 0.08;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--concrete-900);
+  color: var(--concrete-100);
+  line-height: 1.6;
+}
+
+/* 混凝土 noise texture — 多層 */
+.concrete-noise {
+  position: relative;
+  background: var(--concrete-900);
+}
+
+.concrete-noise::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='cracks'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.02' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23cracks)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Material Stack hover */
+.material-stack {
+  transition: border-bottom-width 200ms ease;
+  border-bottom: 1px solid var(--concrete-800);
+}
+
+.material-stack:hover {
+  border-bottom-width: 2px;
+  border-bottom-color: var(--marker-orange);
+}
+.grid-exposure {
+  position: relative;
+}
+
+.grid-exposure::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to right,
+    var(--grid-line) 0,
+    var(--grid-line) 1px,
+    transparent 1px,
+    transparent calc(100% / 12)
+  );
+  pointer-events: none;
+  z-index: 1;
+  opacity: 1;
+  transform: translate(var(--grid-offset-x, 0px), var(--grid-offset-y, 0px));
+  transition: opacity var(--duration-fast) ease;
+}
+
+.grid-exposure:hover::before {
+  opacity: 1;
+}
+
+/* 軸測視圖偏移 */
+.axonometric-offset {
+  transform: translate(1rem, 1.5rem);
+}
+
+/* SVG filter for concrete texture */
+.concrete-filter {
+  filter: url(#concrete-texture);
+}
+
+@keyframes drawLine {
+  from {
+    stroke-dashoffset: 1000;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.axonometric-line {
+  stroke: var(--annotation-line);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+  transition: stroke-dashoffset var(--duration-normal) ease;
+}
+
+.axonometric-line:hover {
+  stroke-dashoffset: -8;
+}
