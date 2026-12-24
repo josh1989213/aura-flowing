@@ -13,13 +13,6 @@ type Props = {
   priority?: boolean
 }
 
-/**
- * Poster image that swaps to a 3-second video preview on hover (desktop) or
- * tap (mobile). The vermilion sweep (card-hover-sweep) lives on the parent
- * <Link> and is untouched here.
- *
- * Under prefers-reduced-motion the video never plays — only the poster shows.
- */
 export function ProjectCardMedia({
   posterUrl,
   posterAlt,
@@ -30,6 +23,15 @@ export function ProjectCardMedia({
   const videoRef = useRef<HTMLVideoElement>(null)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [playing, setPlaying] = useState(false)
+  const [isTouch, setIsTouch] = useState(false)
+
+  useEffect(() => {
+    const mq = window.matchMedia('(hover: none) and (pointer: coarse)')
+    setIsTouch(mq.matches)
+    const handler = (e: MediaQueryListEvent) => setIsTouch(e.matches)
+    mq.addEventListener('change', handler)
+    return () => mq.removeEventListener('change', handler)
+  }, [])
 
   const stopPlay = useCallback(() => {
     if (timerRef.current) {
@@ -45,20 +47,15 @@ export function ProjectCardMedia({
   }, [])
 
   const requestPlay = useCallback(() => {
-    if (reduced || !videoUrl) {
-      return
-    }
+    if (reduced || !videoUrl) return
     setPlaying(true)
     const v = videoRef.current
     if (v) {
       const tryPlay = () => {
-        v.play().catch(() => {
-          setPlaying(false)
-        })
+        v.play().catch(() => setPlaying(false))
       }
-      if (v.readyState >= 3) {
-        tryPlay()
-      } else {
+      if (v.readyState >= 3) tryPlay()
+      else {
         v.addEventListener('loadeddata', tryPlay, { once: true })
         v.load()
       }
@@ -67,14 +64,10 @@ export function ProjectCardMedia({
   }, [reduced, videoUrl, stopPlay])
 
   const toggleTap = useCallback(() => {
-    if (playing) {
-      stopPlay()
-    } else {
-      requestPlay()
-    }
+    if (playing) stopPlay()
+    else requestPlay()
   }, [playing, requestPlay, stopPlay])
 
-  // Clean up on unmount
   useEffect(() => {
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current)
@@ -91,14 +84,13 @@ export function ProjectCardMedia({
   return (
     <div
       className="relative h-full w-full"
-      onMouseEnter={() => {
-        requestPlay()
-      }}
-      onMouseLeave={() => {
-        stopPlay()
-      }}
-      onPointerDown={() => {
-        if (!reduced && videoUrl) toggleTap()
+      onMouseEnter={() => { if (!isTouch) requestPlay() }}
+      onMouseLeave={() => { if (!isTouch) stopPlay() }}
+      onPointerDown={(e) => {
+        if (!reduced && videoUrl && isTouch) {
+          e.preventDefault()
+          toggleTap()
+        }
       }}
     >
       {posterUrl ? (
@@ -106,8 +98,8 @@ export function ProjectCardMedia({
           src={posterUrl}
           alt={posterAlt}
           loading={priority ? 'eager' : 'lazy'}
-          className={`h-full w-full object-cover transition-opacity duration-200 ease-[var(--ease-enter)] ${
-            playing ? 'opacity-0' : 'opacity-100'
+          className={`h-full w-full object-cover transition-all duration-200 ease-[var(--ease-enter)] ${
+            playing ? 'opacity-0 scale-[1.02]' : 'opacity-100 scale-100'
           }`}
         />
       ) : (
@@ -122,13 +114,25 @@ export function ProjectCardMedia({
           playsInline
           aria-hidden="true"
           preload="none"
-          onError={() => {
-            setPlaying(false)
-          }}
+          onError={() => setPlaying(false)}
           className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-200 ease-[var(--ease-enter)] ${
             playing ? 'opacity-100' : 'opacity-0'
           }`}
         />
+      ) : null}
+
+      {playing && isTouch ? (
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); stopPlay() }}
+          className="absolute bottom-3 right-3 flex h-8 w-8 items-center justify-center bg-sumi-900/80 text-indigo-300 transition-opacity duration-150 hover:bg-sumi-900"
+          aria-label="暫停預覽"
+        >
+          <svg viewBox="0 0 16 16" fill="currentColor" className="h-4 w-4">
+            <rect x="3" y="2" width="3" height="12" />
+            <rect x="10" y="2" width="3" height="12" />
+          </svg>
+        </button>
       ) : null}
     </div>
   )

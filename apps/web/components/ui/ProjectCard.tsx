@@ -46,11 +46,7 @@ export async function ProjectCard({
 
   return (
     <article className="group flex h-full flex-col border border-sumi-600" data-motion="permeate">
-      <Link
-        href={href}
-        className="card-hover-sweep relative block aspect-[16/10] overflow-hidden border-b border-sumi-600 bg-sumi-800"
-        aria-label={`${project.title} — ${t('viewDemo')}`}
-      >
+      <div className="card-hover-sweep relative block aspect-[16/10] overflow-hidden border-b border-sumi-600 bg-sumi-800">
         {poster?.url ? (
           <ProjectCardMedia
             posterUrl={poster.url}
@@ -61,10 +57,14 @@ export async function ProjectCard({
         ) : (
           <div className="h-full w-full bg-sumi-700" aria-hidden="true" />
         )}
-        <span className="absolute bottom-4 right-4 bg-sumi-900/80 px-3 py-1 font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-indigo-300">
+        <Link
+          href={href}
+          className="absolute bottom-4 right-4 bg-sumi-900/80 px-3 py-1 font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-indigo-300 transition-colors hover:bg-sumi-900"
+          aria-label={`${project.title} — ${t('viewDemo')}`}
+        >
           {t('viewDemo')} →
-        </span>
-      </Link>
+        </Link>
+      </div>
 
       <div className="flex flex-1 flex-col p-6">
         <Tag>{t(`industry.${project.industry}`)}</Tag>

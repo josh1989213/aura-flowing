@@ -41,4 +41,28 @@ describe('ProjectCardMedia', () => {
     expect(video).toHaveAttribute('preload', 'none')
     expect(video).toHaveAttribute('aria-hidden', 'true')
   })
+
+  it('shows pause overlay only when playing on touch device', () => {
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query.includes('hover: none'),
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })) as unknown as typeof window.matchMedia
+
+    const { container } = render(
+      <ProjectCardMedia
+        posterUrl="/api/media/file/arch-1.svg"
+        posterAlt="Architecture Studio"
+        videoUrl="/api/media/file/aura-flowing-preview.mp4"
+      />,
+    )
+
+    // Initially not playing, no overlay
+    expect(container.querySelector('button[aria-label="暫停預覽"]')).toBeNull()
+  })
 })
