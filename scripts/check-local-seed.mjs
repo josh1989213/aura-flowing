@@ -96,10 +96,15 @@ for (const key of ['seed', 'sync']) {
 
 // 3. Config factory injects bindings from env.
 const config = sources.config;
-if (!/export function buildPayloadConfig\s*\(\s*bindings:\s*Partial<CloudflareEnv>\s*\)/.test(config)) {
-  problem(`${FILES.config} does not export buildPayloadConfig(env)`);
+if (!/export function buildPayloadConfig\s*\(\s*bindings:\s*Partial<CloudflareEnv>/.test(config)) {
+  problem(`${FILES.config} does not export buildPayloadConfig(env, secret?)`);
 } else {
   ok(`${FILES.config}: buildPayloadConfig exported`);
+}
+if (!/SECRET|secret,/.test(config)) {
+  problem(`${FILES.config} does not allow injecting the payload secret`);
+} else {
+  ok(`${FILES.config}: secret injection supported`);
 }
 for (const [label, pattern] of [
   ['DB binding', /binding:\s*bindings\.DB\s+as\s+D1Database/],
@@ -119,7 +124,7 @@ if (/^const bindings = getBindings\(\)/m.test(config)) {
   ok(`${FILES.config}: getBindings() only in default export`);
 }
 
-// 4. Listener guard and platform proxy wiring.
+// 4. Listener guard, platform proxy wiring, and process-level seed lock.
 const localPayload = sources.localPayload;
 if (!/assertDevServersStopped/.test(localPayload) || !/5174/.test(localPayload) || !/8789/.test(localPayload)) {
   problem(`${FILES.localPayload} does not guard both dev ports`);
@@ -139,6 +144,11 @@ if (guardAt < 0 || proxyAt < 0 || guardAt >= proxyAt) {
   ok(`${FILES.localPayload}: guard precedes getPlatformProxy`);
 }
 for (const [label, pattern] of [
+  ['acquireSeedLock', /export function acquireSeedLock\s*\(/],
+  ['releaseSeedLock', /export function releaseSeedLock\s*\(/],
+  ['process-level lock path', /\.wrangler',\s*'state',\s*'v3',\s*'\.seed\.lock'/],
+  ['acquire before getPlatformProxy', /acquireSeedLock\(\)/],
+  ['release in dispose', /releaseSeedLock\(\)/],
   ['absolute configPath', /configPath:\s*resolve\(APP_DIR,\s*'wrangler\.jsonc'\)/],
   ['absolute persist path', /persist:\s*\{\s*path:\s*resolve\(APP_DIR,\s*'\.wrangler',\s*'state',\s*'v3'\)\s*\}/],
   ['remoteBindings off', /remoteBindings:\s*false/],
@@ -151,6 +161,13 @@ for (const [label, pattern] of [
   } else {
     ok(`${FILES.localPayload}: ${label}`);
   }
+}
+// Verify acquireSeedLock() is called before getPlatformProxy.
+const acquireAt = localPayload.search(/^\s*acquireSeedLock\(\)/m);
+if (acquireAt < 0 || proxyAt < 0 || acquireAt >= proxyAt) {
+  problem(`${FILES.localPayload} does not acquire seed lock before getPlatformProxy`);
+} else {
+  ok(`${FILES.localPayload}: seed lock precedes getPlatformProxy`);
 }
 
 // 5. Local client has no HTTP calls.

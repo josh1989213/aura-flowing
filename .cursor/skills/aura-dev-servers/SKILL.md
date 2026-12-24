@@ -192,6 +192,9 @@ pnpm --filter web build:worker   # 只有在需要建置 worker 時
 ```
 
 若 5174／8789 仍被佔用，seed 會主動以非 0 退出並列出佔用的埠號。
+**同時只能跑一個 seed/sync process**：`local-payload.ts` 以
+`apps/web/.wrangler/state/v3/.seed.lock` 為行程級鎖；第二個 process 會立即以非 0 退出並列出 holder pid。
+crash 後的 stale lock 會自動回收。見 `.cursor/rules/045-local-dev.mdc` 第七之一節。
 本機 seed 不需要 `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`；
 `SEED_BASE_URL=https://aura-flowing.com` 的正式站 REST seed 不受此限制。
 見 `.cursor/rules/045-local-dev.mdc` 第三之一節與 `scripts/check-local-seed.mjs`。

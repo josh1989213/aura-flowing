@@ -163,6 +163,23 @@ remote 指向的是本專案，不是 SAOME-REBUILD。
 
 ---
 
+## 七之一、行程級鎖守衛（seed process lock）
+
+<|constrain|> ❌ 禁止 | 為什麼 | ✅ 改成 |
+|---|---|---|
+| 同時啟動兩個 `pnpm seed` / `sync:content` process | Miniflare 未啟用 `unsafeEnableSharedStorage`，兩個 process 各自打開同一份 SQLite，會 `SQLITE_BUSY` 或寫出半成品 | 循序執行：等第一個 process 完成再啟動下一個；或用 `SYNC_ONLY_INSPIRATION=<slug>` 切片 |
+| 手動刪除 `.wrangler/state/v3/.seed.lock` 而不確認 owning pid 已死 | 若 owning process 仍在跑，刪除鎖檔會讓第二個 process 進入並寫出半成品 | 先 `tasklist /FI "PID eq <pid>"` 確認 pid 已死，或直接 kill owning process |
+
+**機制**：`local-payload.ts` 的 `acquireSeedLock()` 用 `fs.openSync(path, 'wx')` 原子性建立
+`apps/web/.wrangler/state/v3/.seed.lock`（含 `{ pid, startedAt }`）。若鎖檔已存在且 owning
+pid 仍存活，seed 立即以非 0 退出並列出 holder；若 pid 已死（stale lock），自動回收並重試一次。
+`dispose()` 一律 `releaseSeedLock()` 釋放鎖檔；crash 時 stale-lock 偵測負責回收。
+
+`check-local-seed.mjs` 會驗證 `acquireSeedLock` / `releaseSeedLock`、鎖檔路徑、以及
+`createLocalPayload` 在 `getPlatformProxy` 前取得鎖。
+
+---
+
 ## 七、驗證
 
 | 指令 | 檢查什麼 |

@@ -334,6 +334,7 @@ Refs: specs/00N-<slug>/spec.md
 | 改 tsconfig | 確認所有 `*.config.ts` 都在 `include` | CI 與 IDE 行為會分裂 |
 | 改 Tailwind / token | 跑 `pnpm check:tokens` | 避免產生不合規的樣式值 |
 | 改 `AGENTS.md` / rules / skills | 跑 `pnpm check:rules` | 避免索引指向不存在的檔案 |
+| 改本機 seed / `local-payload.ts` / 鎖守衛 | 跑 `pnpm check:local-seed` | 避免 seed 走回 REST 或移除行程級鎖 |
 
 **覆蓋既有檔案一律用 `Read` + `StrReplace`**。`Write` 僅限新建檔案。
 
@@ -471,6 +472,9 @@ SAOME-REBUILD 為此發生過兩次生產事故。
 **本機 seed**：`pnpm --filter web seed` / `sync:content` 走 `getPlatformProxy` +
 Payload Local API，直接寫 `apps/web/.wrangler/state/v3`，**必須先停 dev servers**
 （`.\scripts\dev-servers.cmd -Stop` → seed → `-Restart`）；見 045 / 046 與 `check:local-seed`。
+**同時只能跑一個 seed process**：`local-payload.ts` 以
+`apps/web/.wrangler/state/v3/.seed.lock` 為行程級鎖；第二個 process 會立即以非 0 退出並列出 holder pid；
+crash 後的 stale lock 會自動回收。見 `.cursor/rules/045-local-dev.mdc` 第七之一節。
 
 **Wrangler 認證 token 約 24 小時過期**，開機卡在 `Refreshing preview token...`
 就是過期了，跑 `npx wrangler logout && npx wrangler login` 後重啟。

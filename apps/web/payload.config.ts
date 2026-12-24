@@ -7,14 +7,14 @@ import pino from 'pino'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { Categories } from './collections/Categories'
-import { Inspirations } from './collections/Inspirations'
-import { Media } from './collections/Media'
-import { Posts } from './collections/Posts'
-import { Projects } from './collections/Projects'
-import { Tags } from './collections/Tags'
-import { Users } from './collections/Users'
-import { Settings } from './globals/Settings'
+import { Categories } from './collections/Categories.ts'
+import { Inspirations } from './collections/Inspirations.ts'
+import { Media } from './collections/Media.ts'
+import { Posts } from './collections/Posts.ts'
+import { Projects } from './collections/Projects.ts'
+import { Tags } from './collections/Tags.ts'
+import { Users } from './collections/Users.ts'
+import { Settings } from './globals/Settings.ts'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -54,7 +54,10 @@ const workersLogger = pino({
  * Passing `env` avoids import-order races and keeps `sqliteD1Adapter` and
  * `r2Storage` closures bound to real D1 / R2 instances.
  */
-export function buildPayloadConfig(bindings: Partial<CloudflareEnv>) {
+export function buildPayloadConfig(
+  bindings: Partial<CloudflareEnv>,
+  secret = process.env.PAYLOAD_SECRET || '',
+) {
   return buildConfig({
     admin: {
       user: Users.slug,
@@ -66,7 +69,7 @@ export function buildPayloadConfig(bindings: Partial<CloudflareEnv>) {
     collections: [Users, Media, Posts, Projects, Inspirations, Categories, Tags],
     globals: [Settings],
     editor: lexicalEditor(),
-    secret: process.env.PAYLOAD_SECRET || '',
+    secret,
     // Workers cannot run the 600000 PBKDF2 iterations Payload defaults to
     // (first-register fails with InvalidConfiguration). 100000 is the highest
     // the runtime supports (decideLogs/01-deployment.md).

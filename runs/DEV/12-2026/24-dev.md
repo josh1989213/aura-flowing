@@ -20,8 +20,23 @@
 
 ## 驗證輸出
 
-（見本次 session 最終驗證截錄）
+- `pnpm typecheck`: exit 0
+- `pnpm lint`: exit 0（1 預存 warning：`ConsentBanner.test.tsx` 未使用 `vi`）
+- `pnpm test`: exit 0，31 files / 220 tests passed（含新增 `scripts/local-client.test.ts` 6 tests）
+- `pnpm check`: exit 0，7 gates 全綠（contrast / tokens / rules / pages / mcp / ports / local-seed）
+- `node scripts/probe-local-seed.mjs`: exit 0，4 個負向探針皆 fail 且命中預期原因
+- 本機 seed 連跑 3 次 + `sync:content`: 全數 exit 0，
+  `Synced 5 projects, 8 posts and 2 inspirations ... local D1/R2 (getPlatformProxy + Local API)`
+- listener 守衛：dev servers 開著時跑 seed → exit 1，命中
+  `Local seed cannot run while dev server(s) listen on port(s) 5174, 8789`
+- `.\scripts\dev-servers.cmd -Restart`: exit 0，前後端 health check True；
+  `/`、`/works`、`/blog`、`/about`、`/contact`、`/inspiration`、
+  `/blog/ink-ring-to-seal`、`/zh-TW/blog/ink-ring-to-seal` 等皆 200；
+  `logs/web.err.log` 無 `Cannot find module`
 
 ## 留下的問題
 
-- 正式站 REST seed 流程未在本輪實際寫入驗證（僅確認分流）
+- 正式站 REST seed 流程未在本輪實際寫入驗證（僅確認分流與 gate）
+- 首次啟動 dev server 時 `logs/web.err.log` 出現一次性 `/en` 的
+  `Unexpected end of JSON input` 與 `clientReferenceManifest` 警告，
+  隨後所有頁面 200 且日誌未再增長；與 seed 無關（seed 執行時 dev server 已停止）

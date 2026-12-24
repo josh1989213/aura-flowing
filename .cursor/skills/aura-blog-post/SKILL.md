@@ -93,7 +93,9 @@ pnpm --filter web seed
 ```
 
 不需 `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`；5174／8789 仍被佔用時
-seed 會主動拒絕執行。重啟後打開 `/blog/<slug>` 與 `/zh-TW/blog/<zhSlug>`，確認：
+seed 會主動拒絕執行。**同時只能跑一個 seed process**：行程級鎖
+`apps/web/.wrangler/state/v3/.seed.lock` 會擋下第二個 process；循序執行，
+或用 `SYNC_ONLY_INSPIRATION=<slug>` 切片。重啟後打開 `/blog/<slug>` 與 `/zh-TW/blog/<zhSlug>`，確認：
 
 - 卡片與文章頁顯示正確封面
 - alt 文字正確

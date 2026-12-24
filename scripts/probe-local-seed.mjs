@@ -10,15 +10,21 @@ const targets = [
   },
   {
     p: 'apps/web/payload.config.ts',
-    anchor: 'export function buildPayloadConfig(bindings: Partial<CloudflareEnv>) {',
-    repl: 'function buildPayloadConfig(bindings: Partial<CloudflareEnv>) {',
-    reason: 'does not export buildPayloadConfig(env)',
+    anchor: 'export function buildPayloadConfig(',
+    repl: 'function buildPayloadConfig(',
+    reason: 'does not export buildPayloadConfig(env, secret?)',
   },
   {
     p: 'apps/web/scripts/local-payload.ts',
-    anchor: '  await assertDevServersStopped()',
-    repl: '  // await assertDevServersStopped()',
-    reason: 'does not call assertDevServersStopped before getPlatformProxy',
+    anchor: '  acquireSeedLock()',
+    repl: '  // acquireSeedLock()',
+    reason: 'does not acquire seed lock before getPlatformProxy',
+  },
+  {
+    p: 'apps/web/scripts/local-payload.ts',
+    anchor: 'export function acquireSeedLock(): void {',
+    repl: 'export function acquireSeedLock_DISABLED(): void {',
+    reason: 'acquireSeedLock',
   },
   {
     p: 'apps/web/scripts/local-client.ts',
