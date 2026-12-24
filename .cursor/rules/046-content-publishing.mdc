@@ -84,6 +84,7 @@ localized 陣列列（skills、processSteps）的 id 在 zh-TW 會加 `-zh` 後�
 | ❌ 禁止 | ✅ 改成 |
 |---|---|
 | 只跑本機 seed 就說「文章完成」 | 跑正式站 seed 並驗證頁面 |
+| dev server 開著時跑本機 seed | 先 `-Stop` → seed → `-Restart`（045） |
 | 把正式站密碼寫進檔案、commit 或 DEV log | 只用環境變數帶入，用完即忘 |
 | 未部署就期待正式站顯示新的程式行為 | 先 deploy，再發佈內容 |
 | 假設本機看到的就等於正式站看到的 | 兩邊 D1 不同，各驗一次 |
