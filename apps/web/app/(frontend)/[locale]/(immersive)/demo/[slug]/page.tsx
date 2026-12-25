@@ -41,10 +41,11 @@ export default async function DemoPage({
   const project = resolved.doc as Project
 
   const demoSlug = project.demoSlug?.trim()
-  // Explicit index.html: Next.js (trailingSlash: false) answers the directory
-  // URL `/demos/<slug>/` with a 308 to `/demos/<slug>`, which has no matching
-  // route and 404s. Vite's relative base (`./`) resolves assets from here.
-  const demoUrl = demoSlug ? `/demos/${demoSlug}/index.html` : ''
+  // Cloudflare Static Assets (html_handling: auto-trailing-slash) serves a
+  // folder index at `/demos/<slug>/` with 200, and 307-redirects
+  // `/demos/<slug>/index.html` to it. Vite's relative base (`./`) resolves
+  // assets from this directory URL.
+  const demoUrl = demoSlug ? `/demos/${demoSlug}/` : ''
   const showcaseHref = `/works/${project.slug}`
 
   if (!isDemoReady(project)) {

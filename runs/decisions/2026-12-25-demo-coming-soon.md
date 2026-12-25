@@ -66,9 +66,25 @@ hex，讓 `check:visual-tokens` 一直 FAIL。以 `components/demo/ComingSoon.ts
 `works.comingSoon`。新增 `demoAction(project)` 回傳 `'site' | 'ready' | 'comingSoon'`，
 `site` 使用 `works.viewSite` / `works.visitSite`，連結維持 `/`。
 
-### iframe 來源改帶 `index.html`
+### iframe 來源：Cloudflare Static Assets 的 `auto-trailing-slash`
 
-Next.js `trailingSlash: false` 會把 `/demos/architecture-studio/` 以 308 導向
-`/demos/architecture-studio`，該無斜線路徑沒有對應路由而 404。`demo/[slug]` 的
-`demoUrl` 改為 `/demos/${demoSlug}/index.html`，Vite `base: './'` 的相對資產解析
-不受影響。
+先前以為 Next.js `trailingSlash: false` 會把 `/demos/architecture-studio/` 以
+308 導向 `/demos/architecture-studio` 而 404，因此一度改成
+`/demos/${demoSlug}/index.html`。正式站實測後修正認知：
+
+- 靜態資產命中時由 Cloudflare Static Assets 直接回應，不經過 Next.js 的
+  `trailingSlash` 重導。預設 `html_handling: "auto-trailing-slash"` 對 folder
+  index 以 `/folder/` 回 200，但對 `/folder/index.html` 回
+  **307 → `/folder/`**。
+- 因此 `demoUrl` 最終改為 `/demos/${demoSlug}/`，Vite `base: './'` 的相對
+  資產解析不受影響；`wrangler.jsonc` 不設 `html_handling: "none"`，
+  以免破壞既有 `/inspiration-demos/ink-particles/` 等路徑。
+
+### 正式站 404 真正根因：CI 沒建置 `/demos/*`
+
+Workers Builds 以 `root_directory: /apps/web`、`build_command: pnpm build:worker`
+部署，跳過根 `package.json` 的 `pnpm build:demos`；`apps/web/public/demos/` 又是
+gitignored 建置產出，導致正式站 `.open-next/assets/demos/` 為空。修正：
+`apps/web/package.json` 新增 `prebuild:worker` 接上
+`node ../../scripts/build-demos.mjs`，讓 Workers Builds 與手動部署都先建置
+並打包 demos；同步於 `decideLogs/01-deployment.md` 第 7 條記載。

@@ -127,11 +127,13 @@ body 固定 `background: var(--sumi-900)`、`color-scheme: dark`，
 | `/demos/[slug]/` | 展示專案的靜態資產目錄 | `build-demos.mjs` 複製 Vite 建置產出 |
 
 - `/demos/[slug]/` 是**建置產物**（`AGENTS.md` 4.5：不要手改）
-- 兩者之間沒有轉址關係；本頁內嵌 `/demos/[slug]/index.html` 的 iframe
-  （明確帶 `index.html`：Next.js 預設 `trailingSlash: false` 會把目錄 URL
-  `/demos/[slug]/` 以 308 導向無斜線路徑，該路徑沒有對應路由而 404）
+- 兩者之間沒有轉址關係；本頁內嵌 `/demos/[slug]/` 的 iframe。
+  Cloudflare Static Assets 預設 `html_handling: auto-trailing-slash` 對
+  folder index 以 `/demos/[slug]/` 回 200（靜態資產命中時不經過 Next.js 的
+  `trailingSlash: false`），但對 `/demos/[slug]/index.html` 回 307 重導；
+  因此 iframe 來源一律用結尾斜線的目錄 URL
 - Payload 的 `projects.demoSlug` 只存 `architecture-studio` 這種**片段**，
-  完整的資產路徑由前端組合：`/demos/${demoSlug}/index.html`
+  完整的資產路徑由前端組合：`/demos/${demoSlug}/`
 
 ## 語系
 
@@ -148,7 +150,7 @@ body 固定 `background: var(--sumi-900)`、`color-scheme: dark`，
 |---|---|---|
 | 工具列標題 | `Projects.title` | 顯示專案名稱 |
 | 工具列返回鍵 | `Projects.slug` | fallback 目標 `/works/[slug]` |
-| iframe 來源 | `Projects.demoSlug` | 組合為 `/demos/{demoSlug}/index.html` |
+| iframe 來源 | `Projects.demoSlug` | 組合為 `/demos/{demoSlug}/` |
 
 - `demoSlug` 與 `slug` 是**兩個不同的欄位**：
   `slug` 是 URL 片段（可多語），`demoSlug` 對應靜態資產目錄名（單一）

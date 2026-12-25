@@ -7,6 +7,7 @@
     "dev": "next dev -p 5174",
     "dev:worker": "wrangler dev --port 8789",
     "build": "pnpm generate:importmap && next build",
+    "prebuild:worker": "node ../../scripts/build-demos.mjs",
     "build:worker": "opennextjs-cloudflare build",
     "preview": "opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare deploy",

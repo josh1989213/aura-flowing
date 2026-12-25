@@ -108,6 +108,14 @@ Payload 已被 Figma 收購。Cloudflare 以 Payload 支撐 Cloudflare TV，
 5. **不要用 `r2.dev` 上線**。
 6. **Observability 開啟**：`observability.enabled` 與 `observability.traces.enabled`
    都設為 `true`。Payload 官方預設關閉 API logs（會吃額度），需手動開啟。
+7. **展示專案靜態產物必須隨每次部署建置**：Workers Builds 的
+   `root_directory: /apps/web`、`build_command: pnpm build:worker` 會跳過根目錄
+   的 `pnpm build`，而 `apps/web/public/demos/` 是 gitignored 建置產出。
+   因此 `apps/web/package.json` 以 `prebuild:worker` 接上
+   `node ../../scripts/build-demos.mjs`，確保不論 Workers Builds 或手動
+   `pnpm --filter web build:worker` 都會先產生 `/demos/*` 並被
+   `opennextjs-cloudflare build` 複製進 `.open-next/assets/`。
+   部署後必須對 `/demos/<demoSlug>/` 與其 `assets/*` 做 200 smoke。
 
 ---
 
