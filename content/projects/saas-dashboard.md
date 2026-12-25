@@ -6,7 +6,6 @@ zhSlug: SaaS 儀表板
 industry: saas
 order: 3
 featured: true
-demoSlug: saas-dashboard
 demoKind: embedded
 tags: [gsap, three.js]
 tech: [GSAP number counters, SVG chart line drawing, three.js background grid]

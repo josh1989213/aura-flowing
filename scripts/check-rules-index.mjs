@@ -47,6 +47,38 @@ function ok(message) {
   if (verbose) console.log(`ok    ${message}`);
 }
 
+/**
+ * Runtime-generated paths that legitimately do not exist between runs.
+ *
+ * `apps/web/.wrangler/state/v3/.seed.lock` is created by acquireSeedLock()
+ * and removed by releaseSeedLock() on every seed run. Between runs it is
+ * absent by design, and creating a placeholder file would be worse than a
+ * gate failure: the next seed would read it as a held lock.
+ *
+ * Each entry names the source file that declares the path. The exemption is
+ * checked against that file, so it cannot outlive the code it describes: if
+ * the declaration disappears, the path fails like any other missing path.
+ */
+const RUNTIME_PATHS = new Map([
+  ['apps/web/.wrangler/state/v3/.seed.lock', 'apps/web/scripts/local-payload.ts'],
+]);
+
+/**
+ * Returns 'exempt' when the path is a known runtime path and its declaration
+ * is still present in the source, 'stale' when the exemption no longer
+ * matches the code, or null when the path is not exempt at all.
+ */
+function runtimePathState(rawPath) {
+  const norm = rawPath.replace(/\\/g, '/');
+  const source = RUNTIME_PATHS.get(norm);
+  if (!source) return null;
+  const abs = join(ROOT, source);
+  if (!existsSync(abs)) return 'stale';
+  return readFileSync(abs, 'utf8').includes(norm.split('/').pop())
+    ? 'exempt'
+    : 'stale';
+}
+
 /** Recursively collect files under a directory, skipping build output. */
 function collectFiles(dir, out = []) {
   if (!existsSync(dir)) return out;
@@ -249,7 +281,16 @@ for (const doc of documents) {
     if (existsSync(join(ROOT, raw))) {
       ok(`${rel}: ${raw}`);
     } else {
-      problem(`${rel} references ${raw}, which does not exist on disk`);
+      const state = runtimePathState(raw);
+      if (state === 'exempt') {
+        ok(`${rel}: ${raw} (runtime-generated, declared in ${RUNTIME_PATHS.get(raw.replace(/\\/g, '/'))})`);
+      } else if (state === 'stale') {
+        problem(
+          `${rel} references ${raw}, which does not exist on disk, and the runtime-path exemption is stale (${RUNTIME_PATHS.get(raw.replace(/\\/g, '/'))} no longer declares it)`
+        );
+      } else {
+        problem(`${rel} references ${raw}, which does not exist on disk`);
+      }
     }
   }
 }

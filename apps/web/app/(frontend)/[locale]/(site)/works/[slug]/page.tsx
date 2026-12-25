@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 
 import type { Locale } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
+import { demoAction } from '@/lib/demo'
 import { getNextProject, getProjectBySlug, getSettings, resolveLocalizedSlug } from '@/lib/queries'
 import { alternates } from '@/lib/seo'
 import { breadcrumbJsonLd, creativeWorkJsonLd } from '@/lib/jsonld'
@@ -80,6 +81,9 @@ export default async function ProjectPage({
     ? whatsappHref(settings.whatsappNumber, project.title)
     : null
   const demoHref = project.demoKind === 'site' ? '/' : `/demo/${project.slug}`
+  const action = demoAction(project)
+  const demoCta =
+    action === 'site' ? t('visitSite') : action === 'ready' ? t('tryIt') : t('comingSoon')
 
   return (
     <article className="px-4 pb-24 pt-16 md:px-12">
@@ -196,7 +200,7 @@ export default async function ProjectPage({
         <div className="mt-16 border-t border-sumi-600 pt-12">
           <Link href={demoHref}>
             <Button variant="primary" surface="dark" className="w-full md:w-auto">
-              {t('tryIt')}
+              {demoCta}
             </Button>
           </Link>
 

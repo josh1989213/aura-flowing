@@ -17,8 +17,8 @@ export const AxonometricView: React.FC<AxonometricViewProps> = ({ children, clas
         perspective: '1000px',
         transformStyle: 'preserve-3d',
         transform: hovered
-          ? 'translate(1rem, 1.5rem) translateZ(20px) rotateX(2deg) rotateY(-2deg)'
-          : 'translate(1rem, 1.5rem) translateZ(0px) rotateX(0deg) rotateY(0deg)',
+          ? 'translate(var(--axo-x), var(--axo-y)) translateZ(20px) rotateX(2deg) rotateY(-2deg)'
+          : 'translate(var(--axo-x), var(--axo-y)) translateZ(0px) rotateX(0deg) rotateY(0deg)',
         transition: 'transform 500ms cubic-bezier(0.16, 1, 0.3, 1)',
       }}
     >

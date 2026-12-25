@@ -122,6 +122,10 @@ function collectFiles(dir, out = []) {
     )
       continue;
     const full = join(dir, entry);
+    // public/demos/ is build output copied from apps/demos/* (AGENTS.md 4.5),
+    // each demo carrying its own brand palette; the source dirs are already
+    // excluded above, so scanning the copy would only duplicate them.
+    if (relative(ROOT, full).split('\\').join('/') === 'apps/web/public/demos') continue;
     if (statSync(full).isDirectory()) collectFiles(full, out);
     else if (/\.(tsx?|css|mjs|jsx)$/.test(entry)) out.push(full);
   }

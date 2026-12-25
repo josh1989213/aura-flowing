@@ -362,7 +362,7 @@ export function createClient(base: string) {
           techTags,
           interactionNotes: project.interactions,
           techBreakdown: project.tech.map((item) => ({ item })),
-          demoSlug: project.demoSlug,
+          demoSlug: project.demoSlug ?? null,
           demoKind: project.demoKind,
           featured: project.featured,
           ...(project.order === undefined ? {} : { order: project.order }),

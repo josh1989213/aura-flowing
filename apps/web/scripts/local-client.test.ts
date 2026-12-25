@@ -1,3 +1,7 @@
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
 import { describe, expect, it, vi } from 'vitest'
 import { createLocalClient, type LocalPayload } from './local-client.ts'
 
@@ -177,5 +181,41 @@ describe('createLocalClient', () => {
     expect(id).toBe(2)
     expect(docs.get('projects')).toEqual([{ id: 2, slug: 'aura-flowing', title: 'AURA FLOWING' }])
     expect(payload.delete).toHaveBeenCalledWith({ collection: 'projects', id: 6 })
+  })
+
+  it('clears demoSlug to null when a project no longer has a demo', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'aura-local-'))
+    mkdirSync(join(root, 'content', 'projects'), { recursive: true })
+    writeFileSync(
+      join(root, 'content', 'tags.md'),
+      'gsap | GSAP |\nthree.js | three.js |\n',
+      'utf8',
+    )
+    writeFileSync(
+      join(root, 'content', 'projects', 'coffee.md'),
+      [
+        '---',
+        'title: Coffee Brand',
+        'slug: coffee-brand',
+        'industry: coffee',
+        'demoKind: embedded',
+        'tags: [gsap, three.js]',
+        'status: published',
+        '---',
+        '',
+        'Body.',
+      ].join('\n'),
+      'utf8',
+    )
+
+    const { payload, docs } = makePayload()
+    docs.set('projects', [
+      { id: 3, slug: 'coffee-brand', title: 'Coffee Brand', demoSlug: 'coffee-brand' },
+    ])
+    const client = createLocalClient(payload, root)
+
+    await client.syncProjects()
+
+    expect(docs.get('projects')?.[0]).toMatchObject({ id: 3, demoSlug: null })
   })
 })

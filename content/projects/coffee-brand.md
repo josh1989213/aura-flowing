@@ -6,7 +6,6 @@ zhSlug: 咖啡品牌
 industry: coffee
 order: 2
 featured: true
-demoSlug: coffee-brand
 demoKind: embedded
 tags: [gsap, three.js]
 tech: [GSAP scroll-linked steam shader, SVG cup illustration, pinned brew sequence]

@@ -61,7 +61,7 @@ const MIME: Record<string, string> = {
   '.webm': 'video/webm',
 }
 
-export function createLocalClient(payload: LocalPayload) {
+export function createLocalClient(payload: LocalPayload, root: string = ROOT) {
   /**
    * Find by slug (any status), else by a legacy slug, else create.
    *
@@ -142,7 +142,7 @@ export function createLocalClient(payload: LocalPayload) {
   }
 
   async function tagId(title: string): Promise<number> {
-    const entry = loadTags(ROOT).find(
+    const entry = loadTags(root).find(
       (tag) => tag.slug === title || tag.title.toLowerCase() === title.toLowerCase(),
     )
     if (!entry) {
@@ -153,7 +153,7 @@ export function createLocalClient(payload: LocalPayload) {
 
   /** content/tags.md is the tag dictionary: create every tag (parents first), then PATCH parent. */
   async function syncTags(): Promise<number> {
-    const entries = loadTags(ROOT)
+    const entries = loadTags(root)
     if (entries.length === 0) return 0
     const ids = new Map<string, number>()
     for (const entry of entries) {
@@ -174,7 +174,7 @@ export function createLocalClient(payload: LocalPayload) {
 
   /** Delete tags that are no longer in content/tags.md. */
   async function pruneTags(keepSlugs?: string[]): Promise<number> {
-    const keep = new Set(keepSlugs ?? loadTags(ROOT).map((entry) => entry.slug))
+    const keep = new Set(keepSlugs ?? loadTags(root).map((entry) => entry.slug))
     if (keep.size === 0) return 0
     const existing = await payload.find({ collection: 'tags', limit: 500, depth: 0 })
     let removed = 0
@@ -187,7 +187,7 @@ export function createLocalClient(payload: LocalPayload) {
   }
 
   async function stackId(slug: string): Promise<number> {
-    const entry = loadTags(ROOT).find((tag) => tag.slug === slug)
+    const entry = loadTags(root).find((tag) => tag.slug === slug)
     return upsert('tags', slug, { title: entry?.title ?? slug, slug })
   }
 
@@ -209,7 +209,7 @@ export function createLocalClient(payload: LocalPayload) {
   }
 
   function mediaFile(filename: string, label: string): { file: LocalFile; name: string } {
-    const path = join(ROOT, 'content', 'media', filename)
+    const path = join(root, 'content', 'media', filename)
     const ext = extname(filename).toLowerCase()
     const data = existsSync(path) ? readFileSync(path) : placeholderSvg(label, token('--sumi-800'))
     return {
@@ -254,7 +254,7 @@ export function createLocalClient(payload: LocalPayload) {
   }
 
   async function syncPosts(): Promise<number> {
-    const posts = loadPosts(ROOT)
+    const posts = loadPosts(root)
     for (const post of posts) {
       const cover = await media(post.cover, post.title, post.coverAlt ?? post.title)
       const ogImage = post.ogImage
@@ -287,7 +287,7 @@ export function createLocalClient(payload: LocalPayload) {
   }
 
   async function syncProjects(): Promise<number> {
-    const projects = loadProjects(ROOT)
+    const projects = loadProjects(root)
     for (const project of projects) {
       const cover = await media(project.cover, project.title)
       const cardVideo = project.cardVideo
@@ -311,7 +311,7 @@ export function createLocalClient(payload: LocalPayload) {
           techTags,
           interactionNotes: project.interactions,
           techBreakdown: project.tech.map((item) => ({ item })),
-          demoSlug: project.demoSlug,
+          demoSlug: project.demoSlug ?? null,
           demoKind: project.demoKind,
           featured: project.featured,
           ...(project.order === undefined ? {} : { order: project.order }),
@@ -345,7 +345,7 @@ export function createLocalClient(payload: LocalPayload) {
 
   async function syncInspirations(): Promise<number> {
     const only = process.env.SYNC_ONLY_INSPIRATION
-    const entries = loadInspirations(ROOT).filter((entry) => !only || entry.slug === only)
+    const entries = loadInspirations(root).filter((entry) => !only || entry.slug === only)
     if (only && entries.length === 0) {
       throw new Error(`SYNC_ONLY_INSPIRATION="${only}" matches no file in content/inspirations`)
     }

@@ -68,6 +68,11 @@
 
 ### 構圖
 
-- 右側天際線，佔畫面右側約 35–45%
+- 桌機（>=768px）：右側天際線，佔畫面右側約 35–45%
+- 行動版（<768px）：大樓從頁面底部升起的置中天際線（`left: 50%; translateX(-50%)`，
+  `width: min(78vw, 420px); height: 50vh`，`preserveAspectRatio="xMidYMax"`），
+  不再貼右緣被截斷；hero 文字靠上對齊、scrim 改為垂直漸層
+- 響應式版面：section padding 桌機 `4rem` / 平板（<=1023px）`2rem` /
+  手機（<=640px）`1.25rem 1rem`；手機卡片單欄、`AxonometricView` 偏移歸零
 - 文字區塊加 scrim（`--scrim-strong` → `--scrim-soft`）確保對比 ≥ 4.5:1
 - 卡片底色改半透明，讓大樓透出

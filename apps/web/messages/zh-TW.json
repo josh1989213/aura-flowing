@@ -96,6 +96,8 @@
       "skincare": "保養品"
     },
     "viewDemo": "體驗",
+    "viewSite": "瀏覽本站",
+    "comingSoon": "即將推出",
     "expand": "展開",
     "collapse": "收起",
     "designNote": "設計理念",
@@ -106,6 +108,7 @@
     "experience": "使用體驗",
     "results": "成果",
     "tryIt": "實際體驗這個展示專案",
+    "visitSite": "前往本站",
     "next": "換一個看看",
     "whatsapp": "WhatsApp 聊聊類似需求",
     "empty": "目前還沒有作品。"
@@ -184,6 +187,7 @@
     "fullscreen": "全螢幕",
     "openTab": "新分頁",
     "loading": "載入展示專案",
+    "comingSoon": "即將推出",
     "unavailable": "這個展示專案尚未發佈。說明頁有完整介紹。",
     "viewShowcase": "查看專案說明"
   },

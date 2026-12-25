@@ -15,6 +15,7 @@ const eslintConfig = [
       '.next/**',
       '.open-next/**',
       '.wrangler/**',
+      'public/demos/**',
       'node_modules/**',
       'migrations/**',
       'payload-types.ts',

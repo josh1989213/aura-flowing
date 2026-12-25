@@ -59,12 +59,9 @@ const App: React.FC = () => {
       <TowerBackdrop />
       {/* Back to Site Button */}
       <button
+        className="demo-back-button"
         onClick={() => window.open('https://aura-flowing.com', '_blank')}
         style={{
-          position: 'fixed',
-          bottom: '2rem',
-          right: '2rem',
-          zIndex: 9999,
           background: 'var(--concrete-900)',
           color: 'var(--concrete-100)',
           border: '1px solid var(--concrete-800)',
@@ -87,7 +84,7 @@ const App: React.FC = () => {
       </button>
 
       {/* Language Switcher */}
-      <div style={{ position: 'fixed', top: '2rem', right: '2rem', zIndex: 9999, display: 'flex', gap: '0.5rem' }}>
+      <div className="demo-lang-switcher">
         {(['en', 'zh-TW', 'ja'] as const).map((l) => (
           <button
             key={l}
@@ -110,8 +107,8 @@ const App: React.FC = () => {
       <GridExposure>
         <MaterialStack>
           {/* Hero */}
-          <section style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '4rem', position: 'relative', background: 'linear-gradient(90deg, rgba(44,44,44,0.85) 0%, rgba(44,44,44,0.4) 60%, transparent 100%)' }}>
-            <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(2.5rem, 8vw, 6rem)', fontWeight: 700, lineHeight: 1.1, marginBottom: '1rem' }}>
+          <section className="demo-hero" style={{ minHeight: '100svh', display: 'flex', flexDirection: 'column', position: 'relative' }}>
+            <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(2rem, 9vw, 6rem)', fontWeight: 700, lineHeight: 1.1, marginBottom: '1rem' }}>
               {t.title}
             </h1>
             <p style={{ fontFamily: 'var(--font-body)', fontSize: '1.25rem', color: 'var(--concrete-300)', marginBottom: '2rem' }}>
@@ -123,9 +120,9 @@ const App: React.FC = () => {
           </section>
 
           {/* Works */}
-          <section style={{ padding: '4rem', borderTop: '2px solid var(--concrete-800)', background: 'rgba(44,44,44,0.55)' }}>
+          <section className="demo-section" style={{ borderTop: '2px solid var(--concrete-800)', background: 'rgba(44,44,44,0.55)' }}>
             <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', marginBottom: '2rem' }}>{t.works}</h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '2rem' }}>
               {[1, 2, 3].map((i) => (
                 <AxonometricView key={i}>
                   <div style={{ border: '1px solid var(--concrete-800)', padding: '2rem', background: 'rgba(44,44,44,0.4)' }}>
@@ -139,11 +136,12 @@ const App: React.FC = () => {
           </section>
 
           {/* Process / Construction Timeline */}
-          <section style={{ padding: '4rem', borderTop: '2px solid var(--concrete-800)', background: 'rgba(44,44,44,0.55)' }}>
+          <section className="demo-section" style={{ borderTop: '2px solid var(--concrete-800)', background: 'rgba(44,44,44,0.55)' }}>
             <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', marginBottom: '2rem' }}>{t.process}</h2>
             <div style={{ position: 'relative', display: 'flex', gap: '2rem', flexWrap: 'wrap', justifyContent: 'center' }}>
               {/* SVG Timeline */}
               <svg
+                className="demo-timeline-line"
                 style={{ position: 'absolute', top: '50%', left: '10%', right: '10%', height: '2px', transform: 'translateY(-50%)' }}
                 viewBox="0 0 1000 2"
                 preserveAspectRatio="none"
@@ -183,9 +181,9 @@ const App: React.FC = () => {
           </section>
 
           {/* Materials */}
-          <section style={{ padding: '4rem', borderTop: '2px solid var(--concrete-800)', background: 'rgba(44,44,44,0.55)' }}>
+          <section className="demo-section" style={{ borderTop: '2px solid var(--concrete-800)', background: 'rgba(44,44,44,0.55)' }}>
             <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', marginBottom: '2rem' }}>{t.materials}</h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 160px), 1fr))', gap: '1rem' }}>
               {['Concrete', 'Wood', 'Glass', 'Steel'].map((mat, i) => (
                 <div key={i} style={{ border: '1px solid var(--concrete-800)', padding: '1.5rem', textAlign: 'center' }}>
                   <div style={{ height: '80px', background: 'var(--concrete-800)', marginBottom: '1rem' }} />
@@ -196,7 +194,7 @@ const App: React.FC = () => {
           </section>
 
           {/* Contact */}
-          <section style={{ padding: '4rem', borderTop: '2px solid var(--concrete-800)', background: 'rgba(44,44,44,0.55)' }}>
+          <section className="demo-section" style={{ borderTop: '2px solid var(--concrete-800)', background: 'rgba(44,44,44,0.55)' }}>
             <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', marginBottom: '2rem' }}>{t.contact}</h2>
             <form style={{ maxWidth: '600px' }}>
               <input type="text" placeholder="Name" style={{ width: '100%', padding: '1rem', marginBottom: '1rem', border: '1px solid var(--concrete-800)', background: 'rgba(44,44,44,0.5)', color: 'var(--concrete-100)', fontFamily: 'var(--font-body)' }} />

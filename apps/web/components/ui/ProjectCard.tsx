@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server'
 
 import { Link } from '@/i18n/navigation'
+import { demoAction } from '@/lib/demo'
 import { populated } from '@/lib/payload'
 import type { Media, Project, Tag as TagDoc } from '@/payload-types'
 
@@ -39,6 +40,9 @@ export async function ProjectCard({
     .filter((tag): tag is TagDoc => tag !== null)
 
   const href = project.demoKind === 'site' ? '/' : `/demo/${project.slug}`
+  const action = demoAction(project)
+  const demoLabel =
+    action === 'site' ? t('viewSite') : action === 'ready' ? t('viewDemo') : t('comingSoon')
   // No cardVideo -> no <video> (UX-025): the poster alone stands in. Never
   // derive a URL from the slug — slugs are localized, and most projects have
   // no preview file, so a guessed path only produces 404s.
@@ -60,9 +64,9 @@ export async function ProjectCard({
         <Link
           href={href}
           className="absolute bottom-4 right-4 bg-sumi-900/80 px-3 py-1 font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-indigo-300 transition-colors hover:bg-sumi-900"
-          aria-label={`${project.title} — ${t('viewDemo')}`}
+          aria-label={`${project.title} — ${demoLabel}`}
         >
-          {t('viewDemo')} →
+          {demoLabel} →
         </Link>
       </div>
 

@@ -4,7 +4,7 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { loadInspirations, loadTags, splitBody } from './content-loader.ts'
+import { loadInspirations, loadProjects, loadTags, splitBody } from './content-loader.ts'
 
 describe('splitBody', () => {
   it('returns the whole body as English when there is no zh marker', () => {
@@ -87,5 +87,24 @@ describe('loadInspirations', () => {
     })
     expect(entry.body.en).toBe('English body.')
     expect(entry.body.zh).toBe('中文正文。')
+  })
+})
+
+describe('loadProjects', () => {
+  it('leaves demoSlug undefined when the frontmatter omits it', () => {
+    const root = fixture({
+      'content/projects/coffee.md': [
+        '---',
+        'title: Coffee Brand',
+        'slug: coffee-brand',
+        'demoKind: embedded',
+        'status: published',
+        '---',
+        '',
+        'Body.',
+      ].join('\n'),
+    })
+    const [entry] = loadProjects(root)
+    expect(entry.demoSlug).toBeUndefined()
   })
 })

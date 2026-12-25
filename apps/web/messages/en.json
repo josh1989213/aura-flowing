@@ -96,6 +96,8 @@
       "skincare": "Skincare"
     },
     "viewDemo": "View demo",
+    "viewSite": "View site",
+    "comingSoon": "Coming soon",
     "expand": "Expand",
     "collapse": "Collapse",
     "designNote": "Design idea",
@@ -106,6 +108,7 @@
     "experience": "How to use it",
     "results": "Results",
     "tryIt": "Try this demo",
+    "visitSite": "Visit this site",
     "next": "Next project",
     "whatsapp": "Discuss a similar project",
     "empty": "No projects yet."
@@ -184,6 +187,7 @@
     "fullscreen": "Fullscreen",
     "openTab": "Open in new tab",
     "loading": "Loading demo",
+    "comingSoon": "Coming soon",
     "unavailable": "This demo is not published yet. The showcase page has the full write-up.",
     "viewShowcase": "View project details"
   },

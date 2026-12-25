@@ -91,6 +91,76 @@ body {
   height: 80%;
 }
 
+/* 版面區塊：響應式 padding（桌機 4rem / 平板 2rem / 手機 1.25rem 1rem） */
+.demo-section {
+  padding: 4rem;
+}
+.demo-hero {
+  padding: 4rem;
+  justify-content: center;
+  background: linear-gradient(90deg, var(--scrim-strong) 0%, var(--scrim-soft) 60%, transparent 100%);
+}
+
+/* 固定 UI：語言切換（右上）與返回按鈕（右下） */
+.demo-lang-switcher {
+  position: fixed;
+  top: 2rem;
+  right: 2rem;
+  z-index: 9999;
+  display: flex;
+  gap: 0.5rem;
+}
+.demo-back-button {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  z-index: 9999;
+}
+
+/* 行動版（<768px）：大樓從頁面底部升起的置中天際線，不再貼右緣被截斷 */
+@media (max-width: 767px) {
+  .tower-static-silhouette {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(78vw, 420px);
+    height: 50vh;
+  }
+}
+
+/* 響應式版面：桌機 4rem / 平板 2rem / 手機 1.25rem 1rem */
+@media (max-width: 1023px) {
+  .demo-section,
+  .demo-hero {
+    padding: 2rem;
+  }
+}
+@media (max-width: 640px) {
+  .demo-section,
+  .demo-hero {
+    padding: 1.25rem 1rem;
+  }
+  .demo-lang-switcher {
+    top: 1rem;
+    right: 1rem;
+  }
+  .demo-back-button {
+    bottom: 1rem;
+    right: 1rem;
+  }
+  .demo-hero {
+    justify-content: flex-start;
+    padding-top: 4.5rem;
+    background: linear-gradient(180deg, var(--scrim-strong) 0%, var(--scrim-soft) 60%, transparent 100%);
+  }
+}
+
+/* 施工流程時間軸線：窄螢幕改為垂直線，避免 SVG 超出視口造成水平捲動 */
+.demo-timeline-line {
+  width: calc(100% - 20%);
+  max-width: 100%;
+}
+
 /* scrim */
 .section-scrim {
   background: linear-gradient(90deg, var(--scrim-strong) 0%, var(--scrim-soft) 60%, transparent 100%);
@@ -152,7 +222,17 @@ body {
 
 /* 軸測視圖偏移 */
 .axonometric-offset {
-  transform: translate(1rem, 1.5rem);
+  --axo-x: 1rem;
+  --axo-y: 1.5rem;
+  transform: translate(var(--axo-x), var(--axo-y));
+}
+
+/* 手機：軸測偏移歸零，避免卡片右緣溢出視口 */
+@media (max-width: 640px) {
+  .axonometric-offset {
+    --axo-x: 0px;
+    --axo-y: 0px;
+  }
 }
 
 /* SVG filter for concrete texture */

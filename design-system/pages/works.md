@@ -53,6 +53,10 @@
 - 卡片點擊目標依 `demoKind`：
   - `embedded` → `/demo/[slug]`
   - `site`（本站）→ `/`
+- 卡片覆蓋標籤與說明頁 CTA 依 `demoAction(project)`（`lib/demo.ts`）：
+  - `site` → `works.viewSite` / `works.visitSite`（連到 `/`）
+  - `ready`（embedded 且有 `demoSlug`）→ `works.viewDemo` / `works.tryIt`
+  - `comingSoon`（embedded 無 `demoSlug`）→ `works.comingSoon`
 
 ## `/works/[slug]` 說明頁
 

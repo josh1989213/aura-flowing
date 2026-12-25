@@ -6,7 +6,6 @@ zhSlug: 保養品品牌
 industry: skincare
 order: 4
 featured: false
-demoSlug: skincare-label
 demoKind: embedded
 tags: [gsap, three.js]
 tech: [GSAP bottle rotation timeline, SVG label typography, three.js soft light]

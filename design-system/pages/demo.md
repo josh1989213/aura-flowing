@@ -97,6 +97,21 @@
 理由：demo 頁是互動工具不是內容頁，進搜尋索引會稀釋主站權重，
 而且 demo 的文字內容薄，排名沒有意義。**說明頁 `/works/[slug]` 才是要進索引的頁面。**
 
+## Coming Soon 狀態
+
+`demoSlug` 為空（或只有空白）的 embedded 專案在 `/demo/[slug]` 顯示 Coming Soon，
+不渲染 iframe（`lib/demo.ts` 的 `demoAction` → `'comingSoon'`，內部用 `isDemoReady`）：
+
+- 版面：全螢幕 `--sumi-900`、置中；mono 標籤 `demo.comingSoon`、serif 標題
+  `Projects.title`、說明 `demo.unavailable`、返回說明頁連結
+  `demo.viewShowcase` → `/works/[slug]`（`--indigo-300`）
+- 不使用朱色（本頁朱色只留給載入環）、無圓角、無陰影
+- 仍維持 `noindex, nofollow`
+- `/works` 卡片覆蓋標籤與說明頁的「實際體驗」按鈕改顯示 `works.comingSoon`，
+  連結仍指向 `/demo/[slug]`
+- `demoKind = site`（本站）不看 `demoSlug`，`demoAction` 回傳 `'site'`：
+  卡片標籤用 `works.viewSite`、說明頁 CTA 用 `works.visitSite`，連結直接連到 `/`
+
 ## 深色模式
 
 body 固定 `background: var(--sumi-900)`、`color-scheme: dark`，
@@ -112,9 +127,11 @@ body 固定 `background: var(--sumi-900)`、`color-scheme: dark`，
 | `/demos/[slug]/` | 展示專案的靜態資產目錄 | `build-demos.mjs` 複製 Vite 建置產出 |
 
 - `/demos/[slug]/` 是**建置產物**（`AGENTS.md` 4.5：不要手改）
-- 兩者之間沒有轉址關係；本頁內嵌 `/demos/[slug]/` 的 iframe
+- 兩者之間沒有轉址關係；本頁內嵌 `/demos/[slug]/index.html` 的 iframe
+  （明確帶 `index.html`：Next.js 預設 `trailingSlash: false` 會把目錄 URL
+  `/demos/[slug]/` 以 308 導向無斜線路徑，該路徑沒有對應路由而 404）
 - Payload 的 `projects.demoSlug` 只存 `architecture-studio` 這種**片段**，
-  完整的資產路徑由前端組合：`/demos/${demoSlug}/`
+  完整的資產路徑由前端組合：`/demos/${demoSlug}/index.html`
 
 ## 語系
 
@@ -131,7 +148,7 @@ body 固定 `background: var(--sumi-900)`、`color-scheme: dark`，
 |---|---|---|
 | 工具列標題 | `Projects.title` | 顯示專案名稱 |
 | 工具列返回鍵 | `Projects.slug` | fallback 目標 `/works/[slug]` |
-| iframe 來源 | `Projects.demoSlug` | 組合為 `/demos/{demoSlug}/` |
+| iframe 來源 | `Projects.demoSlug` | 組合為 `/demos/{demoSlug}/index.html` |
 
 - `demoSlug` 與 `slug` 是**兩個不同的欄位**：
   `slug` 是 URL 片段（可多語），`demoSlug` 對應靜態資產目錄名（單一）
