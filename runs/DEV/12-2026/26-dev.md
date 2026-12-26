@@ -139,3 +139,41 @@ Windows 上 `next/font/google` 會一次併發數百個 Google Fonts 請求，
 - 資源釋放：靜態掃描保留 `cancelAnimationFrame()`、`renderer.dispose()`、
   `ro.disconnect()`
 
+## 格線裁切與三語完整翻譯（2026-12-26）
+
+問題：格線位移動效撐大 `scrollWidth` 造成水平捲動條閃爍；
+`App.tsx` 只有 8 個 inline i18n key，其餘可見字串皆硬編碼英文。
+
+### 變更
+
+- `apps/demos/architecture-studio/src/styles/tokens.css`：
+  `.grid-exposure` 加 `overflow: clip`、`html, body` 加 `overflow-x: clip`，
+  保留 `GridExposure.tsx` 的 RAF lerp 與 `::before` 的 `translate`。
+- 新增 `src/i18n/locales/{en,zh-TW,ja}.json` 與 `src/i18n/index.ts`，
+  重構 `src/App.tsx` 全面改用字典；同步 `<html lang>`、`document.title`，
+  非法 `?lang=` fallback `en`，語系按鈕補 `aria-label` / `aria-current`。
+- 新增 `runs/decisions/2026-12-26-grid-clip-and-full-i18n.md`、
+  更新 `specs/002-demo-repertoire/architecture-studio/uiux-spec.md`。
+
+### 驗證輸出
+
+- `apps/demos/architecture-studio`：`npx tsc --noEmit` exit 0；
+  `npx vitest run src/i18n/locales.test.ts` 2/2 passed
+- `pnpm typecheck`：exit 0
+- `pnpm lint`：exit 0（3 個既存 warning，0 errors）
+- `pnpm test`：234 passed；1 個既存環境失敗 `scripts/local-payload.test.ts`
+- `pnpm check`：8 gates 全 PASS，exit 0
+- `pnpm --filter web build:worker`：exit 0
+- `npx wrangler deploy`：Current Version ID
+  `9a143925-d5bf-4ec0-92e6-73ce0a85544f`，上傳 `/BUILD_ID` 與
+  `/demos/architecture-studio/{index.html,assets/index-CM9_Rg7e.js,assets/index-DOHeg_Oc.css}`
+- `CHECK_PROD_PARITY=1 SEED_BASE_URL=https://aura-flowing.com node scripts/check-prod-parity.mjs`：
+  BUILD_ID `RIBo1Rrm-fDcR8N8_dwRm` + 5 項 assets SHA256 全一致，exit 0
+- `SEED_BASE_URL=https://aura-flowing.com node scripts/check-prod-demo.mjs`：15/15 OK，exit 0
+- Headless Chrome CDP 視覺回歸（1440 / 768 / 375 × en/zh-TW/ja，含 375 reduced-motion）：
+  模擬滑鼠移到最右後 `--grid-offset-x` 仍變化（14.55px / 7.83px / 3.75px）、
+  `::before` 的 `repeating-linear-gradient` 與 `translate` 保留，
+  `overflow: clip` 使 `scrollWidth <= innerWidth` 全數無水平溢出；
+  三語 `<html lang>`、`document.title`、所有區塊文案與語系切換按鈕正確；
+  375 reduced-motion `hasCanvas=false`、`TowerStatic` SVG 出現；0 console error
+

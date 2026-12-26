@@ -1,0 +1,29 @@
+{
+  "documentTitle": "佐藤清十郎建築設計事務所 — 混凝土粗野主義",
+  "title": "佐藤清十郎建築設計事務所",
+  "subtitle": "混凝土粗野主義 — 結構即美",
+  "hero": "我們設計以結構說話的空間。",
+  "works": "精選作品",
+  "process": "施工流程",
+  "materials": "材料庫",
+  "contact": "聯絡我們",
+  "backToSite": "← 返回 AURA FLOWING",
+  "locale": {
+    "label": "語言",
+    "en": "英文",
+    "zh-TW": "中文",
+    "ja": "日文"
+  },
+  "worksContent": {
+    "projectLabel": "作品 {n}",
+    "projectDescription": "結構設計概念"
+  },
+  "processSteps": ["會勘", "設計", "施工", "交付"],
+  "materialItems": ["混凝土", "木材", "玻璃", "鋼材"],
+  "contactForm": {
+    "name": "姓名",
+    "email": "電子郵件",
+    "message": "訊息",
+    "send": "送出"
+  }
+}

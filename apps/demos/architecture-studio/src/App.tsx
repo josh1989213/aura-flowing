@@ -1,53 +1,21 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import './styles/tokens.css'
 import TowerBackdrop from './scene/TowerBackdrop'
 import GridExposure from './components/GridExposure'
 import MaterialStack from './components/MaterialStack'
 import AxonometricView from './components/AxonometricView'
-
-const i18n = {
-  en: {
-    title: '佐藤清十郎建築設計事務所',
-    subtitle: 'Concrete Brutalism — Structure as Beauty',
-    hero: 'We design spaces that speak through structure.',
-    works: 'Selected Works',
-    process: 'Process',
-    materials: 'Materials',
-    contact: 'Contact',
-    backToSite: '← Back to AURA FLOWING',
-  },
-  'zh-TW': {
-    title: '佐藤清十郎建築設計事務所',
-    subtitle: '混凝土粗野主義 — 結構即美',
-    hero: '我們設計以結構說話的空間。',
-    works: '精選作品',
-    process: '施工流程',
-    materials: '材料庫',
-    contact: '聯絡我們',
-    backToSite: '← 返回 AURA FLOWING',
-  },
-  ja: {
-    title: '佐藤清十郎建築設計事務所（さとうせいじゅうろうけんちくせっけいじむしょ）',
-    subtitle: 'コンクリート・ブルータリズム — 構造が美',
-    hero: '構造で語る空間を設計する。',
-    works: '選定作品',
-    process: '施工プロセス',
-    materials: 'マテリアル',
-    contact: 'お問い合わせ',
-    backToSite: '← AURA FLOWING に戻る',
-  },
-}
-
-const getLang = () => {
-  const params = new URLSearchParams(window.location.search)
-  return (params.get('lang') as 'en' | 'zh-TW' | 'ja') || 'en'
-}
+import { dictionaries, getInitialLocale, locales, type Locale } from './i18n'
 
 const App: React.FC = () => {
-  const [lang, setLang] = useState<'en' | 'zh-TW' | 'ja'>(getLang())
-  const t = i18n[lang]
+  const [lang, setLang] = useState<Locale>(getInitialLocale)
+  const t = dictionaries[lang]
 
-  const handleLangChange = (newLang: 'en' | 'zh-TW' | 'ja') => {
+  useEffect(() => {
+    document.documentElement.lang = lang
+    document.title = t.documentTitle
+  }, [lang, t.documentTitle])
+
+  const handleLangChange = (newLang: Locale) => {
     setLang(newLang)
     const url = new URL(window.location.href)
     url.searchParams.set('lang', newLang)
@@ -69,7 +37,6 @@ const App: React.FC = () => {
           fontFamily: 'var(--font-mono)',
           fontSize: '0.75rem',
           letterSpacing: '0.08em',
-          textTransform: 'uppercase',
           cursor: 'pointer',
           transition: 'all 200ms ease',
         }}
@@ -84,10 +51,12 @@ const App: React.FC = () => {
       </button>
 
       {/* Language Switcher */}
-      <div className="demo-lang-switcher">
-        {(['en', 'zh-TW', 'ja'] as const).map((l) => (
+      <div className="demo-lang-switcher" aria-label={t.locale.label} role="group">
+        {locales.map((l) => (
           <button
             key={l}
+            lang={l}
+            aria-current={lang === l ? 'true' : undefined}
             onClick={() => handleLangChange(l)}
             style={{
               background: lang === l ? 'var(--concrete-800)' : 'transparent',
@@ -99,7 +68,7 @@ const App: React.FC = () => {
               cursor: 'pointer',
             }}
           >
-            {l.toUpperCase()}
+            {t.locale[l]}
           </button>
         ))}
       </div>
@@ -127,8 +96,12 @@ const App: React.FC = () => {
                 <AxonometricView key={i}>
                   <div style={{ border: '1px solid var(--concrete-800)', padding: '2rem', background: 'rgba(44,44,44,0.4)' }}>
                     <div style={{ height: '200px', background: 'var(--concrete-800)', marginBottom: '1rem' }} />
-                    <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem', marginBottom: '0.5rem' }}>Project {i}</h3>
-                    <p style={{ fontFamily: 'var(--font-body)', fontSize: '0.875rem', color: 'var(--concrete-400)' }}>Structural design concept</p>
+                    <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem', marginBottom: '0.5rem' }}>
+                      {t.worksContent.projectLabel.replace('{n}', String(i))}
+                    </h3>
+                    <p style={{ fontFamily: 'var(--font-body)', fontSize: '0.875rem', color: 'var(--concrete-400)' }}>
+                      {t.worksContent.projectDescription}
+                    </p>
                   </div>
                 </AxonometricView>
               ))}
@@ -160,7 +133,7 @@ const App: React.FC = () => {
                   }}
                 />
               </svg>
-              {['Survey', 'Design', 'Build', 'Deliver'].map((step, i) => (
+              {t.processSteps.map((step, i) => (
                 <div
                   key={i}
                   style={{
@@ -184,7 +157,7 @@ const App: React.FC = () => {
           <section className="demo-section" style={{ borderTop: '2px solid var(--concrete-800)', background: 'rgba(44,44,44,0.55)' }}>
             <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', marginBottom: '2rem' }}>{t.materials}</h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 160px), 1fr))', gap: '1rem' }}>
-              {['Concrete', 'Wood', 'Glass', 'Steel'].map((mat, i) => (
+              {t.materialItems.map((mat, i) => (
                 <div key={i} style={{ border: '1px solid var(--concrete-800)', padding: '1.5rem', textAlign: 'center' }}>
                   <div style={{ height: '80px', background: 'var(--concrete-800)', marginBottom: '1rem' }} />
                   <div style={{ fontFamily: 'var(--font-display)', fontSize: '1rem' }}>{mat}</div>
@@ -197,11 +170,11 @@ const App: React.FC = () => {
           <section className="demo-section" style={{ borderTop: '2px solid var(--concrete-800)', background: 'rgba(44,44,44,0.55)' }}>
             <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', marginBottom: '2rem' }}>{t.contact}</h2>
             <form style={{ maxWidth: '600px' }}>
-              <input type="text" placeholder="Name" style={{ width: '100%', padding: '1rem', marginBottom: '1rem', border: '1px solid var(--concrete-800)', background: 'rgba(44,44,44,0.5)', color: 'var(--concrete-100)', fontFamily: 'var(--font-body)' }} />
-              <input type="email" placeholder="Email" style={{ width: '100%', padding: '1rem', marginBottom: '1rem', border: '1px solid var(--concrete-800)', background: 'rgba(44,44,44,0.5)', color: 'var(--concrete-100)', fontFamily: 'var(--font-body)' }} />
-              <textarea placeholder="Message" rows={4} style={{ width: '100%', padding: '1rem', marginBottom: '1rem', border: '1px solid var(--concrete-800)', background: 'rgba(44,44,44,0.5)', color: 'var(--concrete-100)', fontFamily: 'var(--font-body)' }} />
-              <button type="submit" style={{ background: 'var(--marker-orange)', color: 'var(--concrete-100)', border: 'none', padding: '1rem 2rem', fontFamily: 'var(--font-mono)', fontSize: '0.875rem', letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'pointer' }}>
-                Send
+              <input type="text" placeholder={t.contactForm.name} aria-label={t.contactForm.name} style={{ width: '100%', padding: '1rem', marginBottom: '1rem', border: '1px solid var(--concrete-800)', background: 'rgba(44,44,44,0.5)', color: 'var(--concrete-100)', fontFamily: 'var(--font-body)' }} />
+              <input type="email" placeholder={t.contactForm.email} aria-label={t.contactForm.email} style={{ width: '100%', padding: '1rem', marginBottom: '1rem', border: '1px solid var(--concrete-800)', background: 'rgba(44,44,44,0.5)', color: 'var(--concrete-100)', fontFamily: 'var(--font-body)' }} />
+              <textarea placeholder={t.contactForm.message} aria-label={t.contactForm.message} rows={4} style={{ width: '100%', padding: '1rem', marginBottom: '1rem', border: '1px solid var(--concrete-800)', background: 'rgba(44,44,44,0.5)', color: 'var(--concrete-100)', fontFamily: 'var(--font-body)' }} />
+              <button type="submit" style={{ background: 'var(--marker-orange)', color: 'var(--concrete-100)', border: 'none', padding: '1rem 2rem', fontFamily: 'var(--font-mono)', fontSize: '0.875rem', letterSpacing: '0.08em', cursor: 'pointer' }}>
+                {t.contactForm.send}
               </button>
             </form>
           </section>

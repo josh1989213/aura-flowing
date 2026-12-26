@@ -1,0 +1,29 @@
+{
+  "documentTitle": "Sato Seijuro Architecture Studio — Concrete Brutalism",
+  "title": "Sato Seijuro Architecture Studio",
+  "subtitle": "Concrete Brutalism — Structure as Beauty",
+  "hero": "We design spaces that speak through structure.",
+  "works": "Selected Works",
+  "process": "Process",
+  "materials": "Materials",
+  "contact": "Contact",
+  "backToSite": "← Back to AURA FLOWING",
+  "locale": {
+    "label": "Language",
+    "en": "EN",
+    "zh-TW": "中文",
+    "ja": "日本語"
+  },
+  "worksContent": {
+    "projectLabel": "Project {n}",
+    "projectDescription": "Structural design concept"
+  },
+  "processSteps": ["Survey", "Design", "Build", "Deliver"],
+  "materialItems": ["Concrete", "Wood", "Glass", "Steel"],
+  "contactForm": {
+    "name": "Name",
+    "email": "Email",
+    "message": "Message",
+    "send": "Send"
+  }
+}

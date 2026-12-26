@@ -1,0 +1,29 @@
+{
+  "documentTitle": "佐藤清十郎建築設計事務所 — コンクリート・ブルータリズム",
+  "title": "佐藤清十郎建築設計事務所（さとうせいじゅうろうけんちくせっけいじむしょ）",
+  "subtitle": "コンクリート・ブルータリズム — 構造が美",
+  "hero": "構造で語る空間を設計する。",
+  "works": "選定作品",
+  "process": "施工プロセス",
+  "materials": "マテリアル",
+  "contact": "お問い合わせ",
+  "backToSite": "← AURA FLOWING に戻る",
+  "locale": {
+    "label": "言語",
+    "en": "英語",
+    "zh-TW": "中国語",
+    "ja": "日本語"
+  },
+  "worksContent": {
+    "projectLabel": "作品 {n}",
+    "projectDescription": "構造設計コンセプト"
+  },
+  "processSteps": ["調査", "設計", "施工", "引渡"],
+  "materialItems": ["コンクリート", "木", "ガラス", "鋼"],
+  "contactForm": {
+    "name": "お名前",
+    "email": "メールアドレス",
+    "message": "メッセージ",
+    "send": "送信"
+  }
+}

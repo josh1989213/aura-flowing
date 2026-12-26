@@ -29,6 +29,9 @@
 - 12 欄格線永遠可見
 - 區塊之間用 2px 粗線分隔
 - Hover 時格線亮起
+- 滑鼠帶動的格線位移（`--grid-offset-x/y`）由 `.grid-exposure { overflow: clip; }`
+  與 `html, body { overflow-x: clip; }` 裁切，效果保留但不撐大 `scrollWidth`；
+  決策見 `runs/decisions/2026-12-26-grid-clip-and-full-i18n.md`
 
 ### 2. Material Stack（材料堆疊）
 - 混凝土 noise texture 背景
@@ -41,9 +44,15 @@
 
 ## i18n
 
-- URL query: `?lang=en|zh-TW|ja`
+- URL query: `?lang=en|zh-TW|ja`，非法值 fallback `en`
 - 預設：en
-- 文案：`src/i18n/locales/{en,zh-TW,ja}.json`
+- 文案：`src/i18n/locales/{en,zh-TW,ja}.json`（由 `src/i18n/index.ts` 載入）；
+  Works / Process / Materials / Contact / 語系切換按鈕與品牌抬頭全數三語完整翻譯，
+  `App.tsx` 無硬編碼 UI 字串
+- 切換語言同步更新 `document.documentElement.lang` 與 `document.title`；
+  語系切換提供 `aria-label` 與 `aria-current`
+- 語系來源仅限 demo 本身；主站 `DemoShell` 不自動帶 `?lang=`，
+  由 demo 右上角切換（決策見 `runs/decisions/2026-12-26-grid-clip-and-full-i18n.md`）
 
 ## 返回本站
 

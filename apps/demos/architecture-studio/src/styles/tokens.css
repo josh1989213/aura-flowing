@@ -58,6 +58,11 @@
   box-sizing: border-box;
 }
 
+html,
+body {
+  overflow-x: clip;
+}
+
 body {
   font-family: var(--font-body);
   background: transparent;
@@ -196,6 +201,7 @@ body {
 }
 .grid-exposure {
   position: relative;
+  overflow: clip;
 }
 
 .grid-exposure::before {
