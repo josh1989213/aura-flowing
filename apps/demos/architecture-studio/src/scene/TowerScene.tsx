@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { sunAt, skyAt, cameraAt } from './sun'
 import { buildTower, TOWER_PARAMS, towerBounds } from './tower'
 
@@ -8,6 +8,7 @@ interface TowerSceneProps {
 
 export default function TowerScene({ className = '' }: TowerSceneProps) {
   const host = useRef<HTMLDivElement>(null)
+  const [sceneInfo, setSceneInfo] = useState<{ mobile: boolean; ratio: number } | null>(null)
 
   useEffect(() => {
     const el = host.current
@@ -28,17 +29,19 @@ export default function TowerScene({ className = '' }: TowerSceneProps) {
         return
       }
 
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
       const mobile = window.innerWidth < 768
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.5 : 2))
+      const ratio = Math.min(window.devicePixelRatio, mobile ? 1.5 : 2)
+      setSceneInfo({ mobile, ratio })
+      const renderer = new THREE.WebGLRenderer({ antialias: !mobile, alpha: true })
+      renderer.setPixelRatio(ratio)
       renderer.setSize(el.clientWidth, el.clientHeight)
       renderer.shadowMap.enabled = true
       renderer.shadowMap.type = THREE.PCFSoftShadowMap
       el.appendChild(renderer.domElement)
 
       const scene = new THREE.Scene()
-      const camera = new THREE.PerspectiveCamera(40, el.clientWidth / el.clientHeight, 0.1, 100)
-      camera.position.set(0, TOWER_PARAMS.floors * TOWER_PARAMS.floorHeight * 0.5, 8)
+      const camera = new THREE.PerspectiveCamera(mobile ? 56 : 40, el.clientWidth / el.clientHeight, 0.1, 100)
+      camera.position.set(mobile ? -0.6 : 0, TOWER_PARAMS.floors * TOWER_PARAMS.floorHeight * (mobile ? 0.44 : 0.5), mobile ? 10.5 : 8)
       camera.lookAt(0, TOWER_PARAMS.floors * TOWER_PARAMS.floorHeight * 0.4, 0)
 
       const hemi = new THREE.HemisphereLight(0xffffff, 0x1a1f28, 0.35)
@@ -67,8 +70,11 @@ export default function TowerScene({ className = '' }: TowerSceneProps) {
       scene.add(ground)
 
       const tower = buildTower(THREE, TOWER_PARAMS)
-      tower.position.set(2.5, 0, 0)
+      const towerX = mobile ? 0 : 2.5
+      tower.position.set(towerX, 0, 0)
       scene.add(tower)
+
+      const baseCamX = mobile ? 0 : -1.5
 
       let p = 0
       let targetP = 0
@@ -108,7 +114,8 @@ export default function TowerScene({ className = '' }: TowerSceneProps) {
         const sunState = sunAt(p, sway)
         const sky = skyAt(p)
         const cam = cameraAt(p)
-
+        camera.position.x = baseCamX + cam.x * (mobile ? 0.4 : 1)
+        camera.lookAt(towerX * 0.2 + cam.x * (mobile ? 0.12 : 0.3), TOWER_PARAMS.floors * TOWER_PARAMS.floorHeight * 0.4, 0)
         el.style.setProperty('--sky-dawn', String(sky.dawn))
         el.style.setProperty('--sky-noon', String(sky.noon))
         el.style.setProperty('--sky-dusk', String(sky.dusk))
@@ -124,9 +131,6 @@ export default function TowerScene({ className = '' }: TowerSceneProps) {
         sun.intensity = sunState.intensity
         const warmth = sunState.warmth
         sun.color.setRGB(1, 1 - warmth * 0.55, 1 - warmth * 0.85)
-
-        camera.position.x = cam.x
-        camera.lookAt(cam.x * 0.3, TOWER_PARAMS.floors * TOWER_PARAMS.floorHeight * 0.4, 0)
 
         const azDelta = Math.abs(sunState.azimuth - lastAzimuth)
         const elDelta = Math.abs(sunState.elevation - lastElevation)
@@ -164,5 +168,14 @@ export default function TowerScene({ className = '' }: TowerSceneProps) {
     }
   }, [])
 
-  return <div ref={host} className={`tower-scene ${className}`} aria-hidden="true" />
+  return (
+    <div
+      ref={host}
+      className={`tower-scene ${className}`}
+      data-tower-scene="active"
+      data-mobile={sceneInfo ? String(sceneInfo.mobile) : undefined}
+      data-pixel-ratio={sceneInfo ? String(sceneInfo.ratio) : undefined}
+      aria-hidden="true"
+    />
+  )
 }

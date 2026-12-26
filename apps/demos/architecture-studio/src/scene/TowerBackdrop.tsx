@@ -7,8 +7,7 @@ export default function TowerBackdrop() {
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const wide = window.matchMedia('(min-width: 768px)').matches
-    setUseScene(!reduced && wide)
+    setUseScene(!reduced)
   }, [])
 
   return (

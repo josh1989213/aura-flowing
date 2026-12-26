@@ -42,6 +42,11 @@ architecture-studio demo 目前背景是純混凝土灰，缺乏視覺焦點。
 - 陰影重算只在太陽角度變化 > 0.5° 或 resize 時
 - 手機與 reduced-motion 顯示靜態構圖
 
+> **2026-12-26 更新**：手機改用 3D 場景的決定見
+> [`2026-12-26-mobile-tower-3d.md`](2026-12-26-mobile-tower-3d.md)；
+> 本檔「手機與 reduced-motion 顯示靜態構圖」由該決定取代，
+> 目前僅 `prefers-reduced-motion: reduce` 走靜態降級。
+
 ## 影響
 
 - 新增 `apps/demos/architecture-studio/src/scene/` 目錄（sun.ts、tower.ts、TowerScene.tsx、TowerStatic.tsx、TowerBackdrop.tsx）

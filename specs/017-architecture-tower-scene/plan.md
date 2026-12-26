@@ -59,8 +59,9 @@ flowchart TD
   Light --> Shadow{"delta > 0.5deg?"}
   Shadow -->|yes| Bake[needsUpdate=true]
   Shadow -->|no| Skip[keep]
-  Reduced{"reduced-motion or <768"} -->|yes| Static[TowerStatic]
+  Reduced{"reduced-motion"} -->|yes| Static[TowerStatic]
   Reduced -->|no| Scene[TowerScene]
+  Mobile{"width < 768"} -.->|"fov 56 / pixelRatio 1.5 / centered tower"| Scene
 ```
 
 ---

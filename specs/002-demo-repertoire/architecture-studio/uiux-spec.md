@@ -63,15 +63,19 @@
 
 ### 降級
 
-- `prefers-reduced-motion: reduce` 或視窗 < 768px → `TowerStatic`（CSS 天空 + SVG 剪影）
-- 不載入 three.js
+- `prefers-reduced-motion: reduce` → `TowerStatic`（CSS 天空 + SVG 剪影），不載入 three.js
+- 行動版（<768px，非 reduced-motion）亦渲染 `TowerScene`，
+  `setPixelRatio(Math.min(devicePixelRatio, 1.5))`、關閉 antialias；
+  決策見 `runs/decisions/2026-12-26-mobile-tower-3d.md`
 
 ### 構圖
 
 - 桌機（>=768px）：右側天際線，佔畫面右側約 35–45%
-- 行動版（<768px）：大樓從頁面底部升起的置中天際線（`left: 50%; translateX(-50%)`，
-  `width: min(78vw, 420px); height: 50vh`，`preserveAspectRatio="xMidYMax"`），
-  不再貼右緣被截斷；hero 文字靠上對齊、scrim 改為垂直漸層
+- 行動版（<768px）：大樓從頁面底部升起的置中天際線，不再貼右緣被截斷
+  - `TowerStatic`：`left: 50%; translateX(-50%)`，
+    `width: min(78vw, 420px); height: 50vh`，`preserveAspectRatio="xMidYMax"`
+  - `TowerScene`：`tower.position.x = 0`、`camera.fov = 56`、`camera.position = (-0.6, 4.31, 10.5)`，
+    捲動時鏡頭 horizontal parallax 縮為桌機的 0.4 倍，維持底部置中與文字可讀性
 - 響應式版面：section padding 桌機 `4rem` / 平板（<=1023px）`2rem` /
   手機（<=640px）`1.25rem 1rem`；手機卡片單欄、`AxonometricView` 偏移歸零
 - 文字區塊加 scrim（`--scrim-strong` → `--scrim-soft`）確保對比 ≥ 4.5:1

@@ -93,3 +93,49 @@ pre-script，不能只接在根 `build`。
 Windows 上 `next/font/google` 會一次併發數百個 Google Fonts 請求，
 在台灣網路容易 `ETIMEDOUT`；用低併發預先下載 + `NEXT_FONT_GOOGLE_MOCKED_RESPONSES`
 可達成完全相同字體產物且可重現建置。
+
+## 行動版建築事務所大樓 3D 光影與正式站同步
+
+使用者回報本地移動裝置的大樓有光影與鏡頭移動，正式版沒有。
+實測兩邊 `/demos/architecture-studio/` 四檔 SHA256 完全相同，
+但正式站 `/BUILD_ID` 落後本機兩個部署，且 `TowerBackdrop.tsx`
+在 `<768px` 固定渲染 `TowerStatic` SVG，行動版根本不載入 three.js。
+
+### 變更
+
+- `apps/demos/architecture-studio/src/scene/TowerBackdrop.tsx`：移除 `wide`
+  條件，只保留 `prefers-reduced-motion: reduce` 降級。
+- `apps/demos/architecture-studio/src/scene/TowerScene.tsx`：新增 `mobile`
+  分支（375px）：`antialias: false`、`pixelRatio <= 1.5`、`fov 56`、
+  `tower.position.x = 0`、`camera.position = (-0.6, 4.31, 10.5)`、
+  捲動鏡頭 parallax 縮為桌機 0.4 倍，避免大樓貼右被截斷；桌機行為不變。
+- 決策與規格：`runs/decisions/2026-12-26-mobile-tower-3d.md`（取代舊決策
+  的手機靜態降級條款）、`2026-12-25-architecture-tower-background.md`、
+  `specs/002-demo-repertoire/architecture-studio/uiux-spec.md`、
+  `specs/017-architecture-tower-scene/plan.md`。
+
+### 驗證輸出（2026-12-26）
+
+- `pnpm typecheck`：exit 0
+- `pnpm lint`：exit 0（3 個既存 warning，0 errors）
+- `pnpm test`：234 passed；1 個既存環境失敗
+  `scripts/local-payload.test.ts`（jsdom/esbuild Uint8Array）
+- `pnpm check`：8 gates 全 PASS，exit 0
+- `pnpm --filter web build:worker`：exit 0
+- `npx wrangler deploy`：Current Version ID
+  `866d2317-342a-4eb3-8db4-5f21e10f372e`，上傳 `/BUILD_ID`、
+  `/demos/architecture-studio/index.html`、
+  `/demos/architecture-studio/assets/index-Dpmt30b2.js`
+- `CHECK_PROD_PARITY=1 SEED_BASE_URL=https://aura-flowing.com node scripts/check-prod-parity.mjs`：
+  BUILD_ID `aikiyLn19n61xY1MDM5Wx` 與 5 項 assets SHA256 全數一致，exit 0；
+  負向探針（竄改本機 asset）正確 FAIL exit 1 並報 SHA256 mismatch
+- `SEED_BASE_URL=https://aura-flowing.com node scripts/check-prod-demo.mjs`：
+  15/15 OK，exit 0
+- Headless Chrome CDP（375 / 768 / 1440 與 375 reduced-motion）：
+  375px `hasCanvas=true`、`data-mobile=true`、`data-pixel-ratio=1`
+  （devicePixelRatio 1，符合 <=1.5 上限），無水平溢出、0 console error / 0 404；
+  375 reduced-motion `hasCanvas=false` 且 `TowerStatic` SVG 出現；
+  768 / 1440 `data-mobile=false`、無退化
+- 資源釋放：靜態掃描保留 `cancelAnimationFrame()`、`renderer.dispose()`、
+  `ro.disconnect()`
+
