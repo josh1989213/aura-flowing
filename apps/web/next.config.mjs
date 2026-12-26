@@ -23,6 +23,15 @@ const nextConfig = {
         destination: '/:locale/works/aura-flowing',
         permanent: true,
       },
+      // Local `next dev` (trailingSlash: false) strips the slash from
+      // `/demos/<slug>/` and then 404s on the directory. In production,
+      // Cloudflare Static Assets serves `/demos/<slug>/` with 200 before the
+      // Worker runs, so this redirect only affects local development.
+      {
+        source: '/demos/:slug',
+        destination: '/demos/:slug/index.html',
+        permanent: false,
+      },
     ]
   },
 }

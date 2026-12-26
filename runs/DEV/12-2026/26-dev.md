@@ -53,8 +53,43 @@
   `scripts/local-payload.test.ts`（esbuild 與 jsdom 的 `Uint8Array` instance 檢查），
   與本次改動無關。
 
+### 追加修正（同日）：dev/prod 路徑差異與 Windows 字體 downloaded burst
+
+1. 本機 `next dev` 的 `trailingSlash: false` 會把 `/demos/architecture-studio/`
+   308 到 `/demos/architecture-studio`（無靜態檔案 → 404），而正式站由
+   Cloudflare Static Assets 先以 200 回應。`apps/web/next.config.mjs` 補一條
+   `source: '/demos/:slug' -> '/demos/:slug/index.html'` 轉址；正式站靜態資產
+   命中時不會進入 Worker，故不影響 `/demos/<slug>/` 的 200。
+2. 重build 時 Windows 上 `next/font/google` 一次併發下載 372 個 Noto CJK
+   woff2 造成 `ETIMEDOUT` / `Failed to fetch Noto Sans JP from Google Fonts`。
+   新增 `scripts/fetch-fonts-cache.mjs` 以 concurrency 4 下載並寫出
+   `scripts/.font-cache.cjs`（`--use-cache` 直接打印 env），搭配
+   `NEXT_FONT_GOOGLE_MOCKED_RESPONSES` 讓本機 `next build` 使用相同字體檔、
+   完全離線建置（254 woff2 + 3 CSS = 511 entries）。
+3. `scripts/check-mcp-calls.mjs` 排除 `apps/web/.next`，避免 dev server
+    running 時掃到短暫不存在的 chunk 而誤報。
+
+### 第二次部署與最終驗證
+
+- `node scripts/fetch-fonts-cache.mjs --use-cache`：511 entries，exit 0
+- `pnpm --filter web build:worker`（帶 `NEXT_FONT_GOOGLE_MOCKED_RESPONSES`）：
+  exit 0，`.open-next/assets/demos/architecture-studio/*` 存在
+- `npx wrangler deploy`：exit 0，Current Version ID
+  `e8e90cd7-614e-4f18-b15c-7327de5f24b3`（259 個 assets 上傳）
+- `SEED_BASE_URL=https://aura-flowing.com node scripts/check-prod-demo.mjs`：
+  15/15 OK，exit 0
+- `/`、`/zh-TW`、`/works`、`/zh-TW/works`：皆 200；
+  `/_next/static/css/9c9ca6758c83746f.css` 含 744 個 woff2 引用，
+  抽樣 `/_next/static/media/282ec0f5bac444c8-s.woff2` → 200
+- 本機 `localhost:5174`：`/demos/architecture-studio/` 308 →
+  `/demos/architecture-studio` → 200（iframe 可載入）
+
 ### 累積教訓
 
 Workers Builds 與本機 `pnpm build` 是兩條獨立建置路徑；凡是不能進 git 的
 建置產出（`.gitignore` 內的 `public/demos/`），都必須接在 `build:worker` 的
 pre-script，不能只接在根 `build`。
+
+Windows 上 `next/font/google` 會一次併發數百個 Google Fonts 請求，
+在台灣網路容易 `ETIMEDOUT`；用低併發預先下載 + `NEXT_FONT_GOOGLE_MOCKED_RESPONSES`
+可達成完全相同字體產物且可重現建置。

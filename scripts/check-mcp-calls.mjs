@@ -50,7 +50,7 @@ const ANY_CALL_RE = /CallMcpTool\s*\(/g;
 function collectFiles(dir, out = []) {
   if (!existsSync(dir)) return out;
   for (const entry of readdirSync(dir)) {
-    if (entry === 'node_modules' || entry === '.git' || entry === 'dist') continue;
+    if (entry === 'node_modules' || entry === '.git' || entry === 'dist' || entry === '.next') continue;
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) collectFiles(full, out);
     else if (/\.(tsx?|jsx?|mjs|cjs)$/.test(entry)) out.push(full);
