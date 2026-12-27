@@ -10,13 +10,14 @@
 |---|---|---|---|
 | 01 | Hero | `--sumi-900`（three.js 墨暈場景） | `00 / Portfolio` |
 | 02 | 服務理念 | `--sumi-900` | `01 / Service Principle` |
-| 03 | 精選展示專案 | `--sumi-900` | `02 / Selected Works` |
-| 04 | 能力 | `--sumi-900` → `--sumi-800` 分界 | `03 / Capabilities` |
-| 05 | 合作流程 | `--sumi-900` | `04 / Process` |
-| 06 | 最新文章 | `--paper`（淺色區，與暗色形成呼吸） | `05 / Journal` |
-| 07 | CTA | 無背景（透出 `--sumi-900`，墨團在右側聚合成朱印） | `06 / Contact` |
+| 03 | 五筆落款（自我介紹） | `--sumi-900` | `02 / The Maker` |
+| 04 | 精選展示專案 | `--sumi-900` | `03 / Selected Works` |
+| 05 | 能力 | `--sumi-900` → `--sumi-800` 分界 | `04 / Capabilities` |
+| 06 | 合作流程 | `--sumi-900` | `05 / Process` |
+| 07 | 最新文章 | `--paper`（淺色區，與暗色形成呼吸） | `06 / Journal` |
+| 08 | CTA | 無背景（透出 `--sumi-900`，墨團在右側聚合成朱印） | `07 / Contact` |
 
-第 06 區是全站**唯一**的淺色區塊（首頁），第 07 區回到墨底，
+第 07 區是全站**唯一**的淺色區塊（首頁），第 08 區回到墨底，
 以墨聚合成朱印收尾。
 其餘頁面各自的淺色區規則見各頁覆寫。
 
@@ -88,6 +89,33 @@
   - 釘住是 `UX-018` 的唯一例外，見 `UX-027`
   - 決策 chain 見 `runs/decisions/2026-12-22-principle-card-stack.md`
 
+## 五筆落款（自我介紹）
+
+來源：[`runs/decisions/2026-12-27-home-maker-signature.md`](../../runs/decisions/2026-12-27-home-maker-signature.md)。
+區段編號 `02 /`，標題走 `home.makerTitle`（「我把網站當作畫布」），
+其下是「AI 時代的引子」：AI 能一分鐘生出十個版本，
+但十幾年寫程式的經驗才知道哪一筆該留白、哪個互動值得做、哪裡必須停手；
+加上水瓶座不照牌理出牌的創意，做出別人複製不來、只屬於客戶的網站。
+
+- **定位界線**：資工背景與十年經驗只作「程式的底子」與「判斷力」，
+  對外**不強調全端、不碰客戶資料庫或後端系統**；AURA FLOWING 專注
+  藝術、動效與互動前端（與 `Capabilities` 一致）。
+- **版面**：12 欄格線，左 5 欄肖像窗（`--sumi-800` 底、`1px --sumi-600` 框、
+  零圓角零陰影、下方 mono `1989 / TAIPEI`），右 7 欄定義列表
+  （`dl` + `1px --sumi-600` 分隔線，複用 `about.md` 的定義列表語言）。
+- **五筆**（1989／水瓶座／資訊工程系／十年的經驗／畫具）：每筆為可點、
+  可 tap、可鍵盤操作的 `<button>`；active 時該列轉 `--indigo-800` 底
+  `--ink-100` 字，底線以 `scaleX` 畫過（`流`，`MOTION.enter`），
+  內文以 `滲` 淡入；`aria-expanded` / `aria-controls` 完備。
+- **影片落款（UX-031）**：2 秒本人比 YA 肖像（720×1280 直式、無音軌、
+  < 400 KB、`+faststart`）**不在進場時自動播放**。五筆全開時播一次
+  （`muted playsInline`、`loop={false}`），停在末幀；肖像下有
+  `[ 再看一次 ]`（`--indigo-300`）由訪客主動重播。poster 用末幀 WebP
+  （< 60 KB），`onError` 時安靜退回 poster。
+- 不 pin（避開 `UX-027` 唯一例外）、不 scrub、不 loop、不用朱色；
+  每個視窗最多 2 個動畫元素。`prefers-reduced-motion: reduce` 時
+  五筆全部攤開、不建立任何 tween、不播放影片，只顯示 poster。
+
 ## 精選展示專案（3 個）
 
 - 卡片規格與 `/works` 相同：hero 影片 + hover scrub + 設計構想（見 `works.md`）
@@ -138,6 +166,8 @@
 - 服務理念堆疊卡牌 → **滲**（進場翻開；<1024px 為橫向滑動過場，
   reduced-motion 下直接顯示清單），見 `PrincipleCardStack.tsx`
 - 服務理念釘住捲動 → **流**（`pin` + `scrub`，`UX-027` 唯一例外，僅 ≥1024px）
+- 五筆落款藍底線 `scaleX` 與影片一次落款 → **流**（不 pin、不 loop）；五筆內文淡入 → **滲**；
+  reduced-motion 下五筆全攤開、只顯示 poster
 - Hero 場景滑鼠視差 → **流**；只做**一次**進場動畫，不要持續旋轉到訪客離開
 - 精選區的 ScrollTrigger `batch` stagger 0.06 → **滲**
 - 能力標籤磁吸 → **流**
@@ -158,6 +188,7 @@
 |---|---|---|
 | Hero | `Settings.siteName` `Settings.tagline` | 站名與副標 |
 | 服務理念 | 靜態 | 走 next-intl message 檔（`home.principle*`） |
+| 五筆落款 | 靜態 | 走 next-intl message 檔（`home.maker*`）；影片與 poster 走 `Media` collection（`/api/media/file/maker-portrait.mp4` 與 `/api/media/file/maker-portrait.webp`） |
 | 精選展示專案 | `Projects.title` `Projects.designConcept` `Projects.cardVideo` `Projects.cardPoster` `Projects.techTags` | 取 `featured = true` 者，依 `order` 排序取 3 個 |
 | 能力 | 靜態 | 走 next-intl message 檔 |
 | 合作流程 | `Settings.processSteps` | 陣列，每項的 `title` / `note` 對應一步 |

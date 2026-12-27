@@ -4,9 +4,10 @@ import { buildTower, TOWER_PARAMS, towerBounds } from './tower'
 
 interface TowerSceneProps {
   className?: string
+  onSkyWeights?: (sky: ReturnType<typeof skyAt>) => void
 }
 
-export default function TowerScene({ className = '' }: TowerSceneProps) {
+export default function TowerScene({ className = '', onSkyWeights }: TowerSceneProps) {
   const host = useRef<HTMLDivElement>(null)
   const [sceneInfo, setSceneInfo] = useState<{ mobile: boolean; ratio: number } | null>(null)
 
@@ -116,10 +117,7 @@ export default function TowerScene({ className = '' }: TowerSceneProps) {
         const cam = cameraAt(p)
         camera.position.x = baseCamX + cam.x * (mobile ? 0.4 : 1)
         camera.lookAt(towerX * 0.2 + cam.x * (mobile ? 0.12 : 0.3), TOWER_PARAMS.floors * TOWER_PARAMS.floorHeight * 0.4, 0)
-        el.style.setProperty('--sky-dawn', String(sky.dawn))
-        el.style.setProperty('--sky-noon', String(sky.noon))
-        el.style.setProperty('--sky-dusk', String(sky.dusk))
-
+        onSkyWeights?.(sky)
         const elRad = (sunState.elevation * Math.PI) / 180
         const azRad = (sunState.azimuth * Math.PI) / 180
         const r = 12

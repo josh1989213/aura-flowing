@@ -5,7 +5,7 @@
   "hero": "我們設計以結構說話的空間。",
   "works": "精選作品",
   "process": "施工流程",
-  "materials": "材料庫",
+  "credentials": "設計師資質",
   "contact": "聯絡我們",
   "backToSite": "← 返回 AURA FLOWING",
   "locale": {
@@ -19,7 +19,34 @@
     "projectDescription": "結構設計概念"
   },
   "processSteps": ["會勘", "設計", "施工", "交付"],
-  "materialItems": ["混凝土", "木材", "玻璃", "鋼材"],
+  "credentialsContent": {
+    "timeLabels": {
+      "dawn": "日出 06:00",
+      "noon": "正午 12:00",
+      "dusk": "日落 17:30"
+    },
+    "sunScaleLabel": "日照時段切換",
+    "chief": {
+      "name": "佐藤清十郎",
+      "role": "首席建築師 · 主持設計",
+      "portraitAlt": "首席建築師佐藤清十郎肖像",
+      "credentials": ["一級建築士", "主持建築師", "結構與空間一體化"]
+    },
+    "specialists": [
+      {
+        "name": "場域與構造專家",
+        "role": "專家設計師 · 構造與基地",
+        "portraitAlt": "專家設計師場域與構造肖像",
+        "credentials": ["構造設計一級建築士", "基地會勘", "耐震評估"]
+      },
+      {
+        "name": "光環境與細部專家",
+        "role": "專家設計師 · 光與收頭",
+        "portraitAlt": "專家設計師光環境與細部肖像",
+        "credentials": ["光環境規劃", "清水混凝土接縫", "模板收頭"]
+      }
+    ]
+  },
   "contactForm": {
     "name": "姓名",
     "email": "電子郵件",

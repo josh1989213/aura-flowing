@@ -5,7 +5,7 @@
   "hero": "構造で語る空間を設計する。",
   "works": "選定作品",
   "process": "施工プロセス",
-  "materials": "マテリアル",
+  "credentials": "設計者資格",
   "contact": "お問い合わせ",
   "backToSite": "← AURA FLOWING に戻る",
   "locale": {
@@ -19,7 +19,34 @@
     "projectDescription": "構造設計コンセプト"
   },
   "processSteps": ["調査", "設計", "施工", "引渡"],
-  "materialItems": ["コンクリート", "木", "ガラス", "鋼"],
+  "credentialsContent": {
+    "timeLabels": {
+      "dawn": "夜明け 06:00",
+      "noon": "正午 12:00",
+      "dusk": "夕暮れ 17:30"
+    },
+    "sunScaleLabel": "日照フェーズ切替",
+    "chief": {
+      "name": "佐藤清十郎",
+      "role": "主席建築家 · 主宰設計",
+      "portraitAlt": "主席建築家・佐藤清十郎の肖像",
+      "credentials": ["一級建築士", "主宰建築家", "構造と空間の一体化"]
+    },
+    "specialists": [
+      {
+        "name": "サイト・構造スペシャリスト",
+        "role": "専門設計士 · 構造と敷地",
+        "portraitAlt": "サイト・構造スペシャリストの肖像",
+        "credentials": ["構造設計一級建築士", "敷地調査", "耐震評価"]
+      },
+      {
+        "name": "光環境・ディテールスペシャリスト",
+        "role": "専門設計士 · 光と納まり",
+        "portraitAlt": "光環境・ディテールスペシャリストの肖像",
+        "credentials": ["光環境計画", "打放しコンクリートの目地", "型枠納まり"]
+      }
+    ]
+  },
   "contactForm": {
     "name": "お名前",
     "email": "メールアドレス",

@@ -4,6 +4,8 @@ import TowerBackdrop from './scene/TowerBackdrop'
 import GridExposure from './components/GridExposure'
 import MaterialStack from './components/MaterialStack'
 import AxonometricView from './components/AxonometricView'
+import CredentialsSection from './components/CredentialsSection'
+import DaylightSpine from './components/DaylightSpine'
 import { dictionaries, getInitialLocale, locales, type Locale } from './i18n'
 
 const App: React.FC = () => {
@@ -74,6 +76,7 @@ const App: React.FC = () => {
       </div>
 
       <GridExposure>
+        <DaylightSpine content={t.credentialsContent} />
         <MaterialStack>
           {/* Hero */}
           <section className="demo-hero" style={{ minHeight: '100svh', display: 'flex', flexDirection: 'column', position: 'relative' }}>
@@ -153,18 +156,8 @@ const App: React.FC = () => {
             </div>
           </section>
 
-          {/* Materials */}
-          <section className="demo-section" style={{ borderTop: '2px solid var(--concrete-800)', background: 'rgba(44,44,44,0.55)' }}>
-            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', marginBottom: '2rem' }}>{t.materials}</h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 160px), 1fr))', gap: '1rem' }}>
-              {t.materialItems.map((mat, i) => (
-                <div key={i} style={{ border: '1px solid var(--concrete-800)', padding: '1.5rem', textAlign: 'center' }}>
-                  <div style={{ height: '80px', background: 'var(--concrete-800)', marginBottom: '1rem' }} />
-                  <div style={{ fontFamily: 'var(--font-display)', fontSize: '1rem' }}>{mat}</div>
-                </div>
-              ))}
-            </div>
-          </section>
+          {/* Design Credentials */}
+          <CredentialsSection content={t.credentialsContent} title={t.credentials} />
 
           {/* Contact */}
           <section className="demo-section" style={{ borderTop: '2px solid var(--concrete-800)', background: 'rgba(44,44,44,0.55)' }}>

@@ -24,6 +24,36 @@
     "heroWhatsapp": "Chat on WhatsApp",
     "principle": "Service principle",
     "principleLead": "These five words give your site the pull of a story: what you get is a page that actually tells one, and keeps visitors reading to the end.",
+    "makerLabel": "The Maker",
+    "makerTitle": "I treat the web as a canvas.",
+    "makerLead": "Born in 1989, Aquarius, CS graduate, writing code for over ten years. React, GSAP, three.js and JavaScript are my tools — at AURA FLOWING I don't build systems, I make art and interaction: a site you can operate, that breathes, and that stays with you.",
+    "makerAiLead": "AI can generate ten versions in a minute, but it cannot decide which one deserves to stay. I studied computer science and have written code for over ten years, and I use AI too; the difference isn't speed, it's experience knowing where to leave space, which interaction is worth building, and when to stop. Add a streak of Aquarius thinking outside the template, and what you get isn't another handsome website — it's a one-of-a-kind site that could only be yours.",
+    "makerCaption": "1989 / TAIPEI",
+    "makerReplay": "Play again",
+    "makerReduced": "Static portrait shown",
+    "makerPortraitAlt": "Portrait of the maker flashing a peace sign",
+    "makerStrokes": {
+      "year": {
+        "title": "1989",
+        "body": "The first stroke: over ten years of code have taught me to spot the difference between a page that looks right and one that feels right — and what to leave out."
+      },
+      "aquarius": {
+        "title": "Aquarius",
+        "body": "Against the template: turning 'couldn't possibly work' interactions into things you can actually press, so you get a one-of-a-kind site that could only be yours."
+      },
+      "cs": {
+        "title": "Computer science",
+        "body": "The foundation: discipline is what lets me play freely — knowing what can be built and what would weigh it down keeps the idea from stopping at imagination."
+      },
+      "experience": {
+        "title": "Ten years in",
+        "body": "Judgment: AI can produce a prototype, but knowing which stroke needs space and which detail deserves the final frame is an instinct earned by years of making."
+      },
+      "tools": {
+        "title": "The tools",
+        "body": "React · React Native · GSAP · three.js · JavaScript — AURA FLOWING cares about art and interaction. The web is a canvas, and a person still holds the brush."
+      }
+    },
     "principleWords": {
       "ink": {
         "word": "Ink",

@@ -47,7 +47,7 @@
 - URL query: `?lang=en|zh-TW|ja`，非法值 fallback `en`
 - 預設：en
 - 文案：`src/i18n/locales/{en,zh-TW,ja}.json`（由 `src/i18n/index.ts` 載入）；
-  Works / Process / Materials / Contact / 語系切換按鈕與品牌抬頭全數三語完整翻譯，
+  Works / Process / Credentials / Contact / 語系切換按鈕與品牌抬頭全數三語完整翻譯，
   `App.tsx` 無硬編碼 UI 字串
 - 切換語言同步更新 `document.documentElement.lang` 與 `document.title`；
   語系切換提供 `aria-label` 與 `aria-current`
@@ -89,3 +89,31 @@
   手機（<=640px）`1.25rem 1rem`；手機卡片單欄、`AxonometricView` 偏移歸零
 - 文字區塊加 scrim（`--scrim-strong` → `--scrim-soft`）確保對比 ≥ 4.5:1
 - 卡片底色改半透明，讓大樓透出
+- 天空權重 `--sky-dawn / --sky-noon / --sky-dusk` 由 `TowerScene` 回報至 `.tower-backdrop`，
+  三層漸層疊合讓日出／正午／日落肉眼可見（`TowerBackdrop.tsx` + `tokens.css`）
+
+## 設計師資質（互動曝光計）與全頁宏觀日照縱軸
+
+取代原有「材料庫」段落，一位首席設計師（佐藤清十郎，正午）與兩位專家設計師
+（場域與構造＝日出、光環境與細部＝日落），三人各有 WebP 肖像
+（`src/assets/portraits/`，480×600、各 ≤80 KB，由桌面原圖以 sharp 品質階梯壓縮）。
+
+- **聚光與時間軸解耦**：卡片照明完全由互動決定，不讀捲動進度，亦不 drive
+  背景大樓的太陽。預設首席（正午）全彩、其餘灰階；姓名、職稱、時段與照片
+  恆可見（`.credentials-meta` 固定 `opacity: 1`，對比 ≥ 4.5:1）。
+- **曝光計（A）**：游標／手指在卡片上移動時，`exposureAt(pointerX, pointerY)`
+  以 rAF 節流計算 0..1 曝光度，連續控制灰階、暖光與 azimuth；角落 mono 讀數
+  即時顯示 `EXPOSURE xxx% / AZIMUTH ±xx°`，1px 標註線只以 `transform` 對齊。
+- **釘選比較（C）**：點擊／`Enter`／`Space` 釘選或解除（`aria-pressed`、左側
+  `--marker-orange` 標記條與 `PINNED` 標註）；釘選者維持全彩，指向另一張時並亮
+  以便比較三人職能；`Escape` 解除釘選，方向鍵微調曝光。
+- **縮放**：被指到的卡片 `scale(1.03) translateY(-4px)`，其餘 `scale(0.97)`；
+  只動 `transform`／`opacity`，無圓角、無陰影。
+- **手機（<768px）**：單欄晨→午→昏；無 hover，改以點選釘選與拖曳照片曝光，
+  不自動捲動、不攔截捲動。
+- **全頁宏觀日照縱軸（DaylightSpine）**：固定左緣 1px 垂直軌道，與 `TowerScene`
+  共用全頁 `p = scrollY / (scrollHeight - innerHeight)`；`--marker-orange` 游標以
+  `transform: translateY(...)` 標示 06:00 → 12:00 → 17:30，刻度按鈕只做段落跳轉，
+  不控制卡片聚光。手機（<=640px）軌道貼左緣並隱藏文字刻度。
+- `prefers-reduced-motion: reduce`：卡片三人全攤平（全彩、不縮放、無曝光讀數跳動）、
+  縱軸游標無 transition、不載入 three.js（既有 `TowerStatic` 降級）。

@@ -5,7 +5,7 @@
   "hero": "We design spaces that speak through structure.",
   "works": "Selected Works",
   "process": "Process",
-  "materials": "Materials",
+  "credentials": "Design Credentials",
   "contact": "Contact",
   "backToSite": "← Back to AURA FLOWING",
   "locale": {
@@ -19,7 +19,34 @@
     "projectDescription": "Structural design concept"
   },
   "processSteps": ["Survey", "Design", "Build", "Deliver"],
-  "materialItems": ["Concrete", "Wood", "Glass", "Steel"],
+  "credentialsContent": {
+    "timeLabels": {
+      "dawn": "Dawn 06:00",
+      "noon": "Noon 12:00",
+      "dusk": "Dusk 17:30"
+    },
+    "sunScaleLabel": "Daylight phase selector",
+    "chief": {
+      "name": "Sato Seijuro",
+      "role": "Chief Architect · Principal",
+      "portraitAlt": "Portrait of chief architect Sato Seijuro",
+      "credentials": ["First-Class Architect", "Principal Architect", "Structure–Space Integration"]
+    },
+    "specialists": [
+      {
+        "name": "Site & Structure Specialist",
+        "role": "Specialist Designer · Structure & Site",
+        "portraitAlt": "Portrait of the site and structure specialist",
+        "credentials": ["First-Class Structural Designer", "Site Survey", "Seismic Assessment"]
+      },
+      {
+        "name": "Light & Detail Specialist",
+        "role": "Specialist Designer · Light & Detailing",
+        "portraitAlt": "Portrait of the light and detail specialist",
+        "credentials": ["Lighting Environment Planning", "Exposed Concrete Joints", "Formwork Detailing"]
+      }
+    ]
+  },
   "contactForm": {
     "name": "Name",
     "email": "Email",

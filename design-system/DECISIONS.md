@@ -47,6 +47,7 @@
 | [UX-028](#ux-028) | Hero 標題放緩：`power3.out` 與 0.8s 例外 | 已定案 | 2026-12-22 |
 | [UX-029](#ux-029) | 靈感庫 demo 編號朱印（白名單第 7 處） | 已定案 | 2026-12-23 |
 | [UX-030](#ux-030) | 靈感庫標題＝效果名稱，舞台必須可玩 | 已定案 | 2026-12-24 |
+| [UX-031](#ux-031) | 五筆落款：2 秒肖像只播一次，不 scrub／不 loop | 已定案 | 2026-12-27 |
 
 ---
 
@@ -813,6 +814,38 @@ on `#1B3A6B` = 5.01（AA）都可安全使用。
 `.cursor/skills/aura-inspiration-post/SKILL.md`、
 `apps/web/components/inspiration/demos/*.tsx`、
 `apps/web/lib/motion/card-stack.ts`。
+
+---
+
+<a id="ux-031"></a>
+## UX-031 五筆落款：2 秒肖像只播一次，不 scrub／不 loop
+
+**決策**：首頁 02「五筆落款」的 2 秒本人比 YA 肖像，在五筆（1989／水瓶座／
+資訊工程系／十年的經驗／畫具）全部被點開時才靜音播一次作為落款
+（`muted playsInline`、`loop={false}`），停在末幀，並提供 `[ 再看一次 ]` 讓訪客
+主動重播；`prefers-reduced-motion` 下只顯示 poster。影片以 `-an` 移除音軌。
+
+**理由**
+
+- 2 秒靜態感肖像沒有時間軸上的變化可探索：逐幀拖曳只會像抖動照片，
+  自動 loop 則違反 `MASTER.md`「禁止裝飾性無限循環」，也失去落款的分量。
+- 「五筆累積 → 一次落款」呼應首頁 CTA「墨聚合成朱印、最後蓋下」的既有動作，
+  不需引入小遊戲化或 pin（`UX-027` 明定服務理念卡牌是首頁唯一釘住例外）。
+- 資工／十年經驗只作背景底子與判斷力；AURA FLOWING 對外不強調全端、
+  不碰客戶資料庫，專注藝術與互動前端。
+
+**捨棄的選項**
+
+- `video.currentTime` scrub → 2 秒比 YA 肖像無可探索內容
+- 進場自動播放或 loop → 落款被稀釋，且衍生無限循環
+- 集滿解鎖小遊戲 → 破壞 `MASTER.md`「動畫是呼吸，不是表演」的沉靜氣質
+- 釘住捲動 → 需另立 `UX-027` 例外
+
+**影響**：`design-system/pages/home.md`、
+`runs/decisions/2026-12-27-home-maker-signature.md`、
+`apps/web/components/home/MakerSignature.tsx`、
+`apps/web/messages/{zh-TW,en}.json`、
+`content/media/maker-portrait.mp4` 與 `maker-portrait.webp`。
 
 ---
 

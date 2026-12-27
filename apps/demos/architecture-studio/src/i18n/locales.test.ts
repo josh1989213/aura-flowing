@@ -6,7 +6,14 @@ const flatten = (obj: Record<string, unknown>, prefix = ''): Record<string, unkn
   for (const [key, value] of Object.entries(obj)) {
     const full = prefix ? `${prefix}.${key}` : key
     if (Array.isArray(value)) {
-      out[full] = value
+      value.forEach((item, idx) => {
+        const itemKey = `${full}[${idx}]`
+        if (item && typeof item === 'object' && !Array.isArray(item)) {
+          Object.assign(out, flatten(item as Record<string, unknown>, itemKey))
+        } else {
+          out[itemKey] = item
+        }
+      })
     } else if (value && typeof value === 'object') {
       Object.assign(out, flatten(value as Record<string, unknown>, full))
     } else {
@@ -47,5 +54,18 @@ describe('architecture-studio locale dictionaries', () => {
     expect(isLocale('ja')).toBe(true)
     expect(isLocale('fr')).toBe(false)
     expect(isLocale(null)).toBe(false)
+  })
+
+  it('has one chief and exactly two specialists in every locale', () => {
+    for (const locale of locales) {
+      const c = dictionaries[locale].credentialsContent
+      expect(c.chief.credentials.length, locale).toBeGreaterThan(0)
+      expect(c.chief.portraitAlt.trim(), locale).not.toBe('')
+      expect(c.specialists, locale).toHaveLength(2)
+      for (const s of c.specialists) {
+        expect(s.credentials.length, locale).toBeGreaterThan(0)
+        expect(s.portraitAlt.trim(), locale).not.toBe('')
+      }
+    }
   })
 })

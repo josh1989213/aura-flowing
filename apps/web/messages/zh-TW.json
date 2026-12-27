@@ -24,6 +24,36 @@
     "heroWhatsapp": "WhatsApp 聊聊",
     "principle": "服務理念",
     "principleLead": "這五個字，讓您的網站更有敘事的魅力：您會得到一個真正會說故事、而且能讓訪客把故事看完的頁面。",
+    "makerLabel": "創作者",
+    "makerTitle": "我把網站當作畫布。",
+    "makerLead": "1989 年生，水瓶座，資訊工程系畢業，寫了十幾年程式。React、GSAP、three.js 與 JavaScript 是我的畫具——在 AURA FLOWING，我做的不是系統，是藝術與互動：讓一個網站能操作、會呼吸，也記得住。",
+    "makerAiLead": "AI 能一分鐘生出十個版本，卻不會替你決定哪一個該留下。我資工出身、寫了十幾年程式，也用 AI；差別不在誰寫得快，而是經驗讓我知道哪一筆該留白、哪個互動值得做、哪裡必須停手。加上一點水瓶座不照牌理出牌的創意，我做的不是「另一個漂亮的網站」，而是一個別人複製不來、只屬於你的寶貝。",
+    "makerCaption": "1989 / TAIPEI",
+    "makerReplay": "再看一次",
+    "makerReduced": "已顯示靜態肖像",
+    "makerPortraitAlt": "本人比 YA 的肖像",
+    "makerStrokes": {
+      "year": {
+        "title": "1989",
+        "body": "起筆：寫了十幾年程式，看過太多「看起來對、用起來不對」的畫面，所以更懂怎麼取捨。"
+      },
+      "aquarius": {
+        "title": "水瓶座",
+        "body": "不安於制式：不照模板走，把「以為做不到的互動」做成真的能按下去的東西，讓你拿到別人沒有的、只屬於你的寶貝網站。"
+      },
+      "cs": {
+        "title": "資訊工程系",
+        "body": "程式的底子：有紀律才敢放手玩——知道什麼做得出來、什麼會拖垮效能，創意才不會停在想像裡。"
+      },
+      "experience": {
+        "title": "十年的經驗",
+        "body": "判斷力：AI 能生出雛形，但哪一筆該留白、哪個細節值得磨到最後一幀，是十幾年實作累下來的直覺。"
+      },
+      "tools": {
+        "title": "畫具",
+        "body": "React · React Native · GSAP · three.js · JavaScript — AURA FLOWING 在意的是藝術與互動，把網站當作畫布，落筆的是人。"
+      }
+    },
     "principleWords": {
       "ink": {
         "word": "墨",
