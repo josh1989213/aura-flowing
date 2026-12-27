@@ -186,7 +186,10 @@ aura-flowing/
 1. Demo 先建置（`apps/demos/<slug>/` → `apps/web/public/demos/<slug>/`）
 2. Web 後建置（`apps/web/`，依賴 `public/demos/` 產出）
 
-`build-demos.mjs` 負責打包所有 demo。部署前必須先跑 `pnpm build:demos`。
+`build-demos.mjs` 負責打包所有 demo。CI 由 `apps/web/package.json` 的
+`prebuild:worker` 接上 `build-demos.mjs`，使用者 push 後 Workers Builds 自動建置；
+本機不得在 dev server 開著時跑 production build，改用 `scripts/build-guard.mjs`
+listener 守衛（見 `.cursor/rules/045-local-dev.mdc` 三之一節）。
 
 ### 8.3 版本鎖定
 

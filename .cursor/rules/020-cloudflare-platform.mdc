@@ -106,8 +106,8 @@ globs:
 |---|---|
 | `npx wrangler types --env-interface CloudflareEnv` | 產生 bindings 型別（改設定後必跑） |
 | `npx wrangler dev` | 本機 Workers 開發 |
-| `npx wrangler deploy` | 部署 |
-| `npx wrangler d1 migrations apply <DB> --remote` | 遠端 D1 migrations（走 remote bindings，不需額外 token） |
+| `npx wrangler deploy` | 部署（**僅由使用者下達**；正式上線走 GitHub push → Workers Builds） |
+| `npx wrangler d1 migrations apply <DB> --remote` | 遠端 D1 migrations（**僅由使用者下達**，走 remote bindings，不需額外 token） |
 
 ---
 
@@ -126,6 +126,7 @@ globs:
 - [ ] 寫入操作是單步驟，未依賴 transaction
 - [ ] Cloudflare Access 已保護 `/admin/*`
 - [ ] 確認使用 Workers Paid 帳戶
+- [ ] 送出授權：commit / push / deploy / remote migrations 皆由使用者下達（052），agent 只提供本機驗證與檔案清單
 
 ---
 

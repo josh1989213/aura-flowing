@@ -101,17 +101,15 @@ seed 會主動拒絕執行。**同時只能跑一個 seed process**：行程級�
 - alt 文字正確
 - 程式碼區塊與內文完整
 
-## Step 5：需要時才部署
+## Step 5：需要時才由使用者 push 觸發部署
 
-只改 `content/` 不用部署。改了程式（元件、腳本、collection）才：
+只改 `content/` 不用部署。改了程式（元件、腳本、collection）才需要新版本上線：
+agent 交付本機驗證輸出與待送出檔案清單，**由使用者親自 `git commit` + `git push`**
+觸發 Workers Builds 自動執行 `pnpm build:worker`（含 `prebuild:worker`）與
+`npx wrangler deploy`；agent 不自行跑本機 `build:worker` 或 `wrangler deploy`
+（見 `.cursor/rules/052-release-authority.mdc`）。
 
-```powershell
-pnpm --filter web build:worker
-$env:CLOUDFLARE_ACCOUNT_ID='cd7b540f1629801932098c2f55cc372c'
-cd apps/web; npx wrangler deploy
-```
-
-## Step 6：同步正式站
+## Step 6：同步正式站（由使用者下達）
 
 見 `.cursor/rules/046-content-publishing.mdc`：
 
@@ -140,7 +138,7 @@ pnpm --filter web seed
 - [ ] 三個 preset 都生成且在上限內（048）
 - [ ] `coverAlt` 與實際構圖一致、每篇不同
 - [ ] 本機頁面目視通過
-- [ ] 若有程式改動，已部署
+- [ ] 若有程式改動，已由使用者 push 觸發 Workers Builds（agent 不自行 deploy）
 - [ ] 正式站已同步並驗證 200
 - [ ] 主查詢已在 `decideLogs/09-seo.md` 登記且無重複
 - [ ] 文章 URL 已出現在 `/sitemap.xml`，canonical 與 hreflang 正確

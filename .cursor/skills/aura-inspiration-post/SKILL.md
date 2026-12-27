@@ -75,17 +75,15 @@ sync 會主動拒絕執行。重啟後打開 `/inspiration/<slug>` 與 `/zh-TW/i
 - `/inspiration` 展牆 hover 有預覽反應
 - reduced motion 下是靜態堆疊
 
-## Step 5：需要時才部署
+## Step 5：需要時才由使用者 push 觸發部署
 
-只改 `content/` 不用部署。改了 demo、registry 或頁面程式才：
+只改 `content/` 不用部署。改了 demo、registry 或頁面程式才需要新版本上線：
+agent 交付本機驗證輸出與待送出檔案清單，**由使用者親自 `git commit` + `git push`**
+觸發 Workers Builds 自動執行 `pnpm build:worker`（含 `prebuild:worker`）與
+`npx wrangler deploy`；agent 不自行跑本機 `build:worker` 或 `wrangler deploy`
+（見 `.cursor/rules/052-release-authority.mdc`）。
 
-```powershell
-pnpm --filter web build:worker
-$env:CLOUDFLARE_ACCOUNT_ID='cd7b540f1629801932098c2f55cc372c'
-cd apps/web; npx wrangler deploy
-```
-
-## Step 6：同步正式站
+## Step 6：同步正式站（由使用者下達）
 
 見 `.cursor/rules/046-content-publishing.mdc` 第四節。sync 不會刪除舊文件，
 搬移或改名後要手動刪除正式站的舊條目。
@@ -106,7 +104,7 @@ cd apps/web; npx wrangler deploy
 - [ ] demo 可玩，算式有測試
 - [ ] 封面母題已在 `THEMES` 登記且朱印存在
 - [ ] 本機兩語系頁面目視通過
-- [ ] 有程式改動才部署
+- [ ] 有程式改動才由使用者 push 觸發 Workers Builds
 - [ ] 正式站已同步並驗證 200，舊路徑 404
 
 ## 參照

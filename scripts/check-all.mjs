@@ -31,6 +31,8 @@ const GATES = [
   { name: 'ports', script: 'check-dev-ports.mjs', purpose: '本機埠號一致且已接線' },
   { name: 'local-seed', script: 'check-local-seed.mjs', purpose: '本機 seed 與 dev server 隔離' },
   { name: 'demo-isolation', script: 'check-demo-isolation.mjs', purpose: 'demo 與本站設計系統隔離' },
+  { name: 'build-guard', script: 'check-build-guard.mjs', purpose: 'production build 的 dev server listener 守衛接線' },
+  { name: 'release-authority', script: 'check-release-authority.mjs', purpose: '送出授權紅線與規則一致性' },
 ];
 
 let failed = 0;

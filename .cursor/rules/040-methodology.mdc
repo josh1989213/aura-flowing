@@ -57,7 +57,7 @@ SDD 體系說明見 [`specs/README.md`](../../specs/README.md)。
 | 等級 | 需要的檔案 |
 |---|---|
 | L1 Trivial | 不需要 |
-| L2 Standard | 不需要檔案，但 commit 說明須寫驗收方式 |
+| L2 Standard | 不需要檔案，但由 agent 提供驗收方式與 commit footer 建議，commit 由使用者下達（052） |
 | L3 Heavy | `specs/00N-<slug>/plan.md` + `tasks.md` |
 | L3 Escape Hatch | `specs/00N-<slug>/spec.md` + `plan.md` + `tasks.md` |
 

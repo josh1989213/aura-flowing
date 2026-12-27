@@ -1,11 +1,12 @@
 ---
-description: 完工前驗證鐵律 — 任何宣稱完成、修復、通過的任務，必須先跑驗證指令並看到輸出。含驗證指令清單、改檔前檢查、commit message 格式要求。
+description: 完工前驗證鐵律 — 任何宣稱完成、修復、通過的任務，必須先跑驗證指令並看到輸出。含驗證指令清單、改檔前檢查、commit message 格式要求；送出指令一律由使用者下達。
 alwaysApply: true
 ---
 
 # 完工前驗證（MANDATORY）
 
-> 觸發：「完成了」「修好了」「跑過了」「可以部署了」「可以 push 了」
+> 觸發：「完成了」「修好了」「跑過了」「準備交付給使用者 commit / push 前」
+> 不觸發 agent 自行 deploy / push；送出授權見 `.cursor/rules/052-release-authority.mdc`。
 
 ## 一、鐵律
 
@@ -28,7 +29,9 @@ alwaysApply: true
 | 頁面規格 | `pnpm check:pages` | 路由 ↔ 規格 ↔ collection 一致 |
 | MCP 呼叫 | `pnpm check:mcp` | 無違規 |
 | 埠號一致性 | `pnpm check:ports` | 埠號一致且已接線 |
-| 建置 | `pnpm build` | exit 0 |
+| 建置守衛接線 | `pnpm check:build-guard` | `build` / `prebuild:worker` 接了 listener 守衛 |
+| 送出授權 | `pnpm check:release-authority` | 052 已索引、無 agent 自行送出指令 |
+| 建置（僅例外） | `pnpm build` | **仅允许 dev servers 已停時**（`scripts/build-guard.mjs` 會擋）；常態完工驗證不跑，由 CI 執行 |
 
 ### 直接呼叫腳本
 
@@ -38,7 +41,7 @@ alwaysApply: true
 node scripts/check-all.mjs
 ```
 
-一次跑完六支 gate。或個別執行：
+一次跑完十支 gate。或個別執行：
 
 ```bash
 node scripts/check-contrast.mjs
@@ -47,6 +50,10 @@ node scripts/check-rules-index.mjs
 node scripts/check-page-specs.mjs
 node scripts/check-mcp-calls.mjs
 node scripts/check-dev-ports.mjs
+node scripts/check-local-seed.mjs
+node scripts/check-demo-isolation.mjs
+node scripts/check-build-guard.mjs
+node scripts/check-release-authority.mjs
 ```
 
 `check-contrast.mjs` 在 `apps/web` 還不存在時仍可執行，
@@ -97,9 +104,10 @@ node scripts/check-dev-ports.mjs
 - 讀檔可用 PowerShell，但印非 ASCII 內容改用
   `node -e "console.log(require('fs').readFileSync(p,'utf8'))"`
 
-## 六、commit message 格式
+## 六、commit message 格式（由使用者下達 commit，agent 提供截錄）
 
-每條 commit 的 footer 必須附驗證輸出截錄：
+commit / push 一律由使用者親自執行（見 `.cursor/rules/052-release-authority.mdc`）。
+agent 交付時提供下列驗證輸出截錄，供使用者貼進 commit footer：
 
 ```
 feat(ui): add Seal component
@@ -125,9 +133,10 @@ Refs: specs/001-seal-component/spec.md
 - ❌ 「應該好了」→ 必須「確認好了」
 - ❌ 只跑單一測試就聲稱完成
 - ❌ 跳過覆蓋率檢查
-- ❌ 沒跑驗證就 commit
+- ❌ 沒跑驗證就交付給使用者 commit
 - ❌ 用 `Write` 覆蓋既有檔案
-- ❌ commit 訊息沒列驗證輸出
+- ❌ commit 訊息沒列驗證輸出（由 agent 提供截錄、使用者下達 commit）
+- ❌ agent 自行執行 `git commit` / `git push` / `wrangler deploy`（052 紅線）
 - ❌ 改了 rules / skills / `AGENTS.md` 但沒跑 `check:rules`
 - ❌ 驗證輸出含非 ASCII 內容時，未確認編碼無損就貼回紀錄
 - ❌ 宣告了門檻常數卻沒用負向探針驗證它真的會擋
@@ -179,4 +188,5 @@ CRLF vs LF、表格對齊、空白都可能讓比對失敗，而失敗是**靜�
 - `.cursor/rules/040-methodology.mdc` — 級距分流
 - `.cursor/rules/041-tdd.mdc` — TDD 流程
 - `.cursor/rules/043-uiux-gate.mdc` — 視覺合規 gate
+- `.cursor/rules/052-release-authority.mdc` — 送出授權紅線
 - `scripts/check-rules-index.mjs` — 規則索引一致性 gate

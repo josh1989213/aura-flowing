@@ -104,7 +104,14 @@ Remove-Item -Recurse -Force apps\web\.next
 .\scripts\dev-servers.cmd -Restart
 ```
 
-正式站 seed（`SEED_BASE_URL=https://aura-flowing.com`）走 REST，不受本機限制。
+**接線守衛（不是只靠文件禁止）**：`scripts/build-guard.mjs` 以 TCP listener 探測
+5174／8789，接在根 `package.json` 的 `build` 與 `apps/web/package.json` 的
+`build`／`prebuild:worker` 前；dev server 開著時 production build 會直接以 exit 1
+拒絕。CI（Workers Builds）是乾淨 checkout，無 listener，會直接通過。
+`pnpm check:build-guard` 驗證接線未被人為移除。
+
+正式站 seed（`SEED_BASE_URL=https://aura-flowing.com`）走 REST，不受本機限制，
+但**必須由使用者下達**（見 `.cursor/rules/052-release-authority.mdc`）。
 
 ## 四、Wrangler 認證
 

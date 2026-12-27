@@ -28,10 +28,13 @@ globs:
 ```
 寫 content/posts/<slug>.md
  → 本機 seed 並打開頁面目視
- → 部署（若程式有改動）
- → 正式站 seed
+ → 使用者 commit + push → Workers Builds 自動部署（若程式有改動）
+ → 由使用者下達正式站 seed
  → 驗證正式站頁面 200 且內容正確
 ```
+
+**送出授權**：commit / push / deploy / 正式站 seed 一律由使用者親自下達，
+agent 只準備本機改動、驗證輸出與檔案清單（見 `.cursor/rules/052-release-authority.mdc`）。
 
 ## 二、步驟
 
@@ -48,14 +51,11 @@ globs:
    不需 `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`（Local API 不需要登入）；
    5174 或 8789 仍被佔用時 seed 會主動拒絕執行。
    重啟後打開 `/blog/<slug>` 與 `/zh-TW/blog/<zhSlug>` 目視。
-3. **有程式改動才部署**：
-   ```powershell
-   pnpm --filter web build:worker
-   $env:CLOUDFLARE_ACCOUNT_ID='cd7b540f1629801932098c2f55cc372c'
-   cd apps/web; npx wrangler deploy
-   ```
-   只改文章內容（`content/`）不需要重新部署。
-4. **正式站 seed**：
+3. **有程式改動才由使用者 push 觸發 CI**：
+   工作者不改程式直接 `build:worker` 或 `npx wrangler deploy`。
+   使用者確認程式改動後親自 `git commit` + `git push`，Workers Builds 自動
+   完成建置與部署。只改文章內容（`content/`）不需要重新部署。
+4. **正式站 seed（由使用者下達）**：
    ```powershell
    $env:SEED_BASE_URL='https://aura-flowing.com'
    $env:SEED_ADMIN_EMAIL='josh1989213@aura-flowing.com'
@@ -86,7 +86,8 @@ localized 陣列列（skills、processSteps）的 id 在 zh-TW 會加 `-zh` 後�
 | 只跑本機 seed 就說「文章完成」 | 跑正式站 seed 並驗證頁面 |
 | dev server 開著時跑本機 seed | 先 `-Stop` → seed → `-Restart`（045） |
 | 把正式站密碼寫進檔案、commit 或 DEV log | 只用環境變數帶入，用完即忘 |
-| 未部署就期待正式站顯示新的程式行為 | 先 deploy，再發佈內容 |
+| 未部署就期待正式站顯示新的程式行為 | 由使用者 push 觸發 Workers Builds，再發佈內容 |
+| agent 自行執行 commit / push / deploy / 正式站 seed | 由使用者親自下達（052） |
 | 假設本機看到的就等於正式站看到的 | 兩邊 D1 不同，各驗一次 |
 
 ## 四、憑證
@@ -102,6 +103,7 @@ localized 陣列列（skills、processSteps）的 id 在 zh-TW 會加 `-zh` 後�
 - `.cursor/rules/048-blog-media.mdc` — 封面生成與最佳化
 - `.cursor/skills/aura-blog-post/SKILL.md` — 端到端流程
 - `.cursor/rules/045-local-dev.mdc` — 本機埠號與帳號
+- `.cursor/rules/052-release-authority.mdc` — 送出授權紅線
 - `.cursor/rules/020-cloudflare-platform.mdc` — 部署約束
 - `.cursor/rules/042-verification.mdc` — 完工前驗證
 - `apps/web/scripts/seed.ts`、`apps/web/scripts/sync-content.ts`

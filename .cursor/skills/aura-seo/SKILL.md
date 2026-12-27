@@ -80,7 +80,7 @@ description: SEO 稽核與修復流程 — 檢查 robots / sitemap / canonical /
 
 | 項目 | 指令 / 方式 | 通過條件 |
 |---|---|---|
-| 型別 / 測試 / 建置 | `pnpm typecheck`、`pnpm test`、`pnpm build` | exit 0 |
+| 型別 / 測試 / gates | `pnpm typecheck`、`pnpm test`、`pnpm check` | exit 0，全 PASS（常態完工驗證不跑 `pnpm build`；本機 worker 預演才跑，且須先停 dev servers 並受 `build-guard.mjs` 守衛） |
 | 六支 gate | `pnpm check` | 全 PASS |
 | 規則索引 | `pnpm check:rules` | exit 0 |
 | robots | 抓 `/robots.txt` | 無 `Disallow: /demo`；有 `Sitemap:` |
@@ -90,9 +90,10 @@ description: SEO 稽核與修復流程 — 檢查 robots / sitemap / canonical /
 
 不準在沒看到輸出前說完成。
 
-## Step 6：部署後
+## Step 6：由使用者 push 觸發部署後驗證
 
-部署後重新抓正式站，並在 Search Console 重新提交 sitemap。
+**commit / push / deploy 一律由使用者親自下達**（`.cursor/rules/052-release-authority.mdc`）。
+Workers Builds 完成後重新抓正式站，並在 Search Console 重新提交 sitemap。
 
 用 GA MCP 的即時報表確認同意後的追蹤確實有送出（例如開一個無痕視窗、按同意、
 再查 realtime）。GA4 不提供搜尋查詢與排名，索引與查詢仍以 Search Console 為準，
@@ -106,13 +107,14 @@ description: SEO 稽核與修復流程 — 檢查 robots / sitemap / canonical /
 - [ ] robots 未阻擋 noindex 頁
 - [ ] sitemap 無 `.example` 網域、有 alternates
 - [ ] JSON-LD 為絕對 URL
-- [ ] `pnpm check`、`typecheck`、`test`、`build` 全綠
-- [ ] 部署後已驗證正式站
+- [ ] `pnpm check`、`typecheck`、`test` 全綠
+- [ ] 送出由使用者親自 commit + push，觸發 Workers Builds 後已驗證正式站
 
 ## 參照
 
 - `.cursor/rules/049-seo.mdc`
 - `.cursor/rules/047-blog-authoring.mdc`
 - `.cursor/skills/aura-blog-post/SKILL.md`
+- `.cursor/rules/052-release-authority.mdc`
 - `decideLogs/09-seo.md`
 - `.agents/skills/`（kostja94 與 coreyhaines 的 SEO skill）

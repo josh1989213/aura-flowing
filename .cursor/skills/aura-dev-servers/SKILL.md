@@ -187,9 +187,13 @@ Payload Local API，直接寫 `apps/web/.wrangler/state/v3`。Miniflare 未啟�
 ```powershell
 .\scripts\dev-servers.cmd -Stop
 pnpm --filter web seed
-pnpm --filter web build:worker   # 只有在需要建置 worker 時
+# pnpm --filter web build:worker  # 僅在需要本機 worker 預演時，且已受 build-guard.mjs 守衛
 .\scripts\dev-servers.cmd -Restart
 ```
+
+本機 production build 另受 `scripts/build-guard.mjs` 的 5174／8789 listener 守衛：
+dev server 開著時會直接以 exit 1 拒絕（`pnpm check:build-guard` 驗證接線）。
+**commit / push / deploy 一律由使用者下達**（`.cursor/rules/052-release-authority.mdc`）。
 
 若 5174／8789 仍被佔用，seed 會主動以非 0 退出並列出佔用的埠號。
 **同時只能跑一個 seed/sync process**：`local-payload.ts` 以
@@ -216,6 +220,14 @@ Remove-Item -Recurse -Force apps\web\.next
 ```
 
 復原後先跑一次 `pnpm --filter web seed`（在停止狀態）再重啟，避免再次觸發。
+若是 dev server 開著時誤跑 production build，先確認
+`pnpm check:build-guard` 仍為 PASS（守衛未被移除）。
+
+### 授權界線
+
+本 skill 只管本機開發伺服器。任何 `git push`、`wrangler deploy`、
+`pnpm --filter web build:worker` 的正式上線動作都不由 agent 執行，
+必須由使用者親自下達（見 `.cursor/rules/052-release-authority.mdc`）。
 
 ### ECONNRESET（陸續多筆）
 

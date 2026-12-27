@@ -87,7 +87,7 @@ pnpm test src/components/ui/Seal.test.tsx
 | 無障礙降級 | 確認 `prefers-reduced-motion` 分支存在且不載入 three.js |
 | 動畫預算 | 確認同一視窗動畫元素 ≤ 2 個 |
 
-**在 commit 說明中記錄截圖證據**，取代測試輸出。
+**在交付給使用者的 commit 說明建議中記錄截圖證據**，取代測試輸出；commit 由使用者下達（052）。
 
 ## 四、覆蓋率門檻
 

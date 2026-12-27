@@ -1,0 +1,80 @@
+---
+description: 送出授權紅線 — agent 一律不得自行執行 git commit、git push、wrangler deploy 或任何推上遠端的指令；必須由使用者親自下達。涉及 commit、push、deploy、wrangler deploy、上線、發佈、Workers Builds 時必讀。
+alwaysApply: true
+---
+
+# 送出授權（MANDATORY）
+
+> 觸發：「commit」、「push」、「deploy」、「wrangler deploy」、「上線」、
+> 「發佈」、「Workers Builds」、「check-prod-parity」。
+> 本檔為 alwaysApply 紅線，優先於任何 skill 的流程步驟。
+
+## 一、鐵律
+
+**agent 一律不得執行任何把改動送出本機的指令，必須由使用者親自下達。**
+
+禁用清單（agent 不得執行）：
+
+- `git commit`、`git push`、`git tag`、`git push --force`
+- `npx wrangler deploy`、`npx wrangler versions upload`、`npx wrangler versions deploy`
+- `opennextjs-cloudflare deploy`、`pnpm --filter web deploy`
+- 任何透過 MCP / API 觸發遠端部署、寫入正式站 D1 / R2 的操作
+
+即使使用者說「幫我上線」「順便 commit」「部署一下」，agent 仍只準備交付物，
+**不代下送出指令**；應明確回覆「請由你親自下達 commit / push / deploy」。
+
+## 二、agent 的職責邊界
+
+agent 的工作止於：
+
+1. 本機實作與本機驗證（typecheck / lint / test / gates）
+2. 列出「待使用者送出的檔案清單」（`git status --short`）
+3. 提供驗證輸出截錄與建議的 commit message footer
+4. 停在此處，不碰任何遠端送出動作
+
+**「正式站還沒出現變化」是正常的中間狀態**，不是 agent 該自行補 deploy 的理由。
+
+## 三、正式上線路徑（唯一）
+
+```
+agent 完成本機實作與驗證
+ → 使用者目視 / 確認 → 使用者親自 git commit + git push
+ → GitHub push 觸發 Workers Builds
+     root_directory: /apps/web
+     build_command: pnpm build:worker   (prebuild:worker 先建 demos)
+     deploy_command: npx wrangler deploy
+ → 正式站上線
+```
+
+Workers Builds 已綁定 repo，CI 是乾淨 checkout（沒有 dev server listener），
+**不需要本機 `build:worker` 或 `wrangler deploy`**。詳見 `decideLogs/01-deployment.md`
+第 7 條與 `runs/DEV/12-2026/17-dev.md`。
+
+## 四、本機 production build 的例外
+
+僅在下列情況才允许 agent 跑本機 `pnpm build` / `pnpm --filter web build:worker`：
+
+- 重現 CI 失敗
+- 本機預演 Workers runtime
+- 使用者明確要求本機 parity gate（`check-prod-parity.mjs` 需本機 `.open-next/assets/`）
+
+且**必須先停 dev servers**（見 `.cursor/rules/045-local-dev.mdc` 三之一節與
+`scripts/build-guard.mjs` 的 listener 守衛），連 `check-prod-parity.mjs` 也不得
+觸發任何 deploy。
+
+## 五、禁止
+
+| ❌ 禁止 | ✅ 改成 |
+|---|---|
+| skill 寫「Step 4：commit」並由 agent 執行 | 「交付給使用者 commit；agent 不自行送出」 |
+| 在規則或 skill 直接給 agent `npx wrangler deploy` 指令 | 說明「由使用者 push → Workers Builds 自動部署」 |
+| 看到正式站沒變化就自行 deploy | 回報「尚未 push」，交回檔案清單與驗證輸出 |
+| dev server 開著時跑本機 production build | 先 `-Stop` → 建置（受 `build-guard.mjs` 擋）→ `-Restart` |
+
+## 參照
+
+- `AGENTS.md` 第 4.5 節、7.4–7.5 節
+- `.cursor/rules/042-verification.mdc` — 完工前驗證
+- `.cursor/rules/045-local-dev.mdc` — `.next` 隔離與 listener 守衛
+- `.cursor/skills/aura-self-improvement/SKILL.md` — 教訓落地但不自行送出
+- `scripts/check-release-authority.mjs` — 授權紅線與接線一致性 gate

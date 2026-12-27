@@ -194,7 +194,16 @@ aura-flowing/
 - 中文語系行高 1.85、行寬上限 40ch、斷行 `line-break: strict`。
 - 分隔線與版面語言用 1px 線，不用陰影。
 
-### 4.5 檔案層
+### 4.5 送出授權
+
+- **agent 一律不得執行 `git commit`、`git push`、`npx wrangler deploy` 或任何送出改動到遠端的指令；必須由使用者親自下達。**
+  正式上線走「使用者 commit + push → Workers Builds 自動建置部署」，詳見
+  `.cursor/rules/052-release-authority.mdc`。
+- agent 職責止於本機實作、本機驗證、列出待送出檔案清單與驗證輸出截錄。
+- 本機 production build 僅在重現 CI 失敗／預演 Workers runtime／使用者要求 parity gate
+  時執行，且必須先停 dev servers（受 `scripts/build-guard.mjs` 守衛）。
+
+### 4.6 檔案層
 
 - `apps/web/public/demos/` 是**建置產出**，不要手改；改 `apps/demos/*` 原始碼。
 - 靈感庫條目一律放 `content/inspirations/`，部落格文章一律放 `content/posts/`；
@@ -297,13 +306,16 @@ REFACTOR     重構程式碼
 | MCP 呼叫 | `pnpm check:mcp` | 無違規 |
 | 埠號一致性 | `pnpm check:ports` | 埠號一致且已接線 |
 | 本機 seed 隔離 | `pnpm check:local-seed` | 本機 seed 走 Local API、listener 守衛與 config factory 接線 |
-| 建置 | `pnpm build` | exit 0 |
+| 建置守衛接線 | `pnpm check:build-guard` | `build` / `prebuild:worker` 接了 listener 守衛 |
+| 送出授權 | `pnpm check:release-authority` | 052 已索引、無 agent 自行送出指令 |
+| 建置（僅例外） | `pnpm build` | **仅允许 dev servers 已停時**（`build-guard.mjs` 會擋）；常態完工驗證不跑，由 CI 執行 |
 
-pnpm workspace 已初始化，用 `pnpm check` 一次跑完。
+pnpm workspace 已初始化，用 `pnpm check` 一次跑完 10 gates。
 
-### 7.5 commit message 必須附驗證輸出
+### 7.5 使用者 commit 時必須附驗證輸出
 
-每條 commit 的 footer 附驗證結果截錄：
+**commit 與 push 一律由使用者親自下達**（見 4.5 與 `.cursor/rules/052-release-authority.mdc`）。
+agent 提供下列Verification 截錄供使用者參考，不代為執行 commit。每條 commit 的 footer 附驗證結果截錄：
 
 ```
 feat(ui): add Seal component
@@ -375,6 +387,7 @@ Refs: specs/00N-<slug>/spec.md
 | `.cursor/rules/049-seo.mdc` | robots / sitemap / seo / jsonld、寫文章 | robots 與 noindex 關係、canonical、JSON-LD、關鍵詞單一負責人 |
 | `.cursor/rules/050-inspiration-authoring.mdc` | `content/inspirations/*.md`、`components/inspiration/**` | 靈感庫條目：標題永遠是效果名稱、必須有可玩 demo、demo key 三方一致、禁止寫進 `content/posts/` |
 | `.cursor/rules/051-work-hover-video.mdc` | `ProjectCardMedia`、`ProjectCard`、`content/media/*`、`content/projects/*.md` | 作品集卡片 hover 影片：ffmpeg 轉檔配方（H.264 / yuv420p / faststart / -an / -t 3 / -crf 30）、`content/media/` 存放與 `cardVideo` / `legacySlugs` 關聯、404 排查 |
+| `.cursor/rules/052-release-authority.mdc` | alwaysApply | 送出授權紅線：agent 不得自行 commit / push / deploy；正式上線走使用者 push → Workers Builds；本機 production build 例外與守衛 |
 
 **Skills（依 description 由 Agent 判斷，載入時會給出具體步驟）**
 
@@ -502,7 +515,7 @@ crash 後的 stale lock 會自動回收。見 `.cursor/rules/045-local-dev.mdc` 
 
 | 指令 | 檢查什麼 | 失敗代表 |
 |---|---|---|
-| `node scripts/check-all.mjs` | 一次跑完下面七支 gate | 任一 gate 有違規 |
+| `node scripts/check-all.mjs` | 一次跑完下面十支 gate | 任一 gate 有違規 |
 | `node scripts/check-contrast.mjs` | 重算 `MASTER.md` 3.2 節對比表、跨檔配色組合、規則檔對比值 | 文件對比值過期或違反色彩階層 |
 | `node scripts/check-visual-tokens.mjs` | 掃描硬編碼 hex、圓角、陰影、間距、朱色越界 | 程式碼偏離設計系統 |
 | `node scripts/check-rules-index.mjs` | `AGENTS.md` 規則索引與磁碟實體一致性 | 規則被引用但檔案不存在（SAOME 同類事故） |
@@ -511,12 +524,15 @@ crash 後的 stale lock 會自動回收。見 `.cursor/rules/045-local-dev.mdc` 
 | `node scripts/check-dev-ports.mjs` | 埠號在事實來源與各消費檔案間一致，且開機腳本確實把埠號傳給程序 | 埠號漂移，或宣告了卻沒接線 |
 | `node scripts/check-local-seed.mjs` | 本機 seed 走 Local API、listener 守衛與 config factory 接線 | seed 走回 :5174 或守衛被移除 |
 | `node scripts/check-demo-isolation.mjs` | demo 是否引用本站 token/元件/字體 | 本站設計系統汙染 demo |
-| `CHECK_PROD_PARITY=1 SEED_BASE_URL=https://aura-flowing.com node scripts/check-prod-parity.mjs` | 正式站 `BUILD_ID`、外層 demo chunk 與 `/demos/*` 靜態 assets 的 SHA256 是否與本機 `.open-next/assets` 一致 | 正式站部署落後或 CDN/Static Assets  serving 舊檔 |
+| `node scripts/check-build-guard.mjs` | `build` / `prebuild:worker` 是否接了 `build-guard.mjs` listener 守衛 | production build 可撞壞 dev `.next` |
+| `node scripts/check-release-authority.mjs` | 052 已索引且 rules / skills 無 agent 自行 commit / push / deploy 指令 | agent 越權送出改動 |
+| `CHECK_PROD_PARITY=1 SEED_BASE_URL=https://aura-flowing.com node scripts/check-prod-parity.mjs` | 正式站 `BUILD_ID`、外層 demo chunk 與 `/demos/*` 靜態 assets 的 SHA256 是否與本機 `.open-next/assets` 一致（僅在例外本機 build 後由使用者執行） | 正式站部署落後或 CDN/Static Assets  serving 舊檔 |
 
-pnpm workspace 已初始化，`pnpm check`（一次跑完）、`pnpm check:contrast`、
+pnpm workspace 已初始化，`pnpm check`（一次跑完 10 gates）、`pnpm check:contrast`、
 `pnpm check:tokens`、`pnpm check:rules`、`pnpm check:pages`、
 `pnpm check:mcp`、`pnpm check:ports`、`pnpm check:local-seed`、
-`pnpm check:demo-isolation` 為等價指令。
+`pnpm check:demo-isolation`、`pnpm check:build-guard`、
+`pnpm check:release-authority` 為等價指令。
 
 `check-visual-tokens.mjs` 與 `check-mcp-calls.mjs` 在應用程式碼還不存在時
 會 exit code 2，代表「無可掃描內容」而非失敗；`check-all.mjs` 會把它們標為 SKIP。
