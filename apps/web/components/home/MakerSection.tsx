@@ -17,6 +17,7 @@ export async function MakerSection() {
     makerLead: t('makerLead'),
     makerAiLead: t('makerAiLead'),
     makerCaption: t('makerCaption'),
+    makerPlay: t('makerPlay'),
     makerReplay: t('makerReplay'),
     makerReduced: t('makerReduced'),
     makerPortraitAlt: t('makerPortraitAlt'),

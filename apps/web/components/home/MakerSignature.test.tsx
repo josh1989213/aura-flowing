@@ -9,6 +9,7 @@ const COPY = {
   makerLead: 'Lead copy.',
   makerAiLead: 'AI lead copy.',
   makerCaption: '1989 / TAIPEI',
+  makerPlay: 'Play portrait',
   makerReplay: 'Play again',
   makerReduced: 'Static portrait shown',
   makerPortraitAlt: 'Portrait of the maker',
@@ -77,7 +78,7 @@ describe('MakerSignature', () => {
     expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled()
   })
 
-  it('plays the silent portrait once without looping after all five strokes are opened', () => {
+  it('plays the silent portrait once without looping, then replays the same video element', () => {
     render(<MakerSignature t={COPY} />)
 
     for (const button of strokeButtons()) {
@@ -90,8 +91,77 @@ describe('MakerSignature', () => {
     expect(video?.muted ?? false).toBe(true)
     expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(1)
 
-    fireEvent.click(screen.getByRole('button', { name: COPY.makerReplay }))
+    // The center replay seal is hidden while playing, and appears after `ended`.
+    expect(screen.getAllByRole('button', { name: COPY.makerReplay })).toHaveLength(1)
+    fireEvent.ended(video!)
+    expect(screen.getAllByRole('button', { name: COPY.makerReplay })).toHaveLength(2)
+
+    Object.defineProperty(video!, 'ended', { configurable: true, value: true })
+    fireEvent.click(screen.getAllByRole('button', { name: COPY.makerReplay })[0])
+    expect(document.querySelector('video')).toBe(video)
+    expect(video!.currentTime).toBe(0)
     expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(2)
+  })
+
+  it('keeps the centered replay seal keyboard-operable and hides it on error or reduced motion', () => {
+    render(<MakerSignature t={COPY} />)
+
+    for (const button of strokeButtons()) {
+      fireEvent.click(button)
+    }
+    const video = document.querySelector('video')!
+    fireEvent.ended(video)
+
+    const buttons = screen.getAllByRole('button', { name: COPY.makerReplay })
+    expect(buttons).toHaveLength(2)
+    expect(buttons[0]).toContainElement(buttons[0].querySelector('svg'))
+    Object.defineProperty(video, 'ended', { configurable: true, value: true })
+    fireEvent.keyDown(buttons[0], { key: 'Enter' })
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(2)
+
+    fireEvent.error(video)
+    expect(screen.queryAllByRole('button', { name: COPY.makerReplay })).toHaveLength(0)
+  })
+
+  it('orders the strokes before the portrait on mobile and restores portrait-first on md+', () => {
+    const { container } = render(<MakerSignature t={COPY} />)
+
+    const grid = container.querySelector('.grid.grid-cols-1')
+    expect(grid).not.toBeNull()
+    const children = Array.from(grid!.children)
+    expect(children).toHaveLength(2)
+
+    // JSX keeps the portrait first for desktop; CSS order swaps them below 768px.
+    expect(children[0].className).toMatch(/\border-2\b/)
+    expect(children[0].className).toMatch(/\bmd:order-1\b/)
+    expect(children[1].className).toMatch(/\border-1\b/)
+    expect(children[1].className).toMatch(/\bmd:order-2\b/)
+  })
+
+  it('shows a centered play seal before the strokes are complete and never double-plays on completion', () => {
+    render(<MakerSignature t={COPY} />)
+
+    // Center play seal is present before any stroke is opened.
+    expect(screen.getByRole('button', { name: COPY.makerPlay })).toContainElement(
+      screen.getByRole('button', { name: COPY.makerPlay }).querySelector('svg'),
+    )
+    expect(screen.queryByRole('button', { name: COPY.makerReplay })).not.toBeInTheDocument()
+
+    const video = document.querySelector('video')
+    expect(video).not.toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: COPY.makerPlay }))
+    expect(video!.currentTime).toBe(0)
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(1)
+    // No center seal while playing.
+    expect(screen.queryAllByRole('button', { name: COPY.makerPlay })).toHaveLength(0)
+
+    for (const button of strokeButtons()) {
+      fireEvent.click(button)
+    }
+    // Already played manually: completing the strokes must not start a second playback.
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(1)
+    fireEvent.ended(video!)
+    expect(screen.getAllByRole('button', { name: COPY.makerReplay })).toHaveLength(2)
   })
 
   it('shows all strokes and only the poster under reduced motion', () => {
@@ -118,6 +188,7 @@ describe('MakerSignature', () => {
     fireEvent.error(video!)
 
     expect(screen.getByAltText(COPY.makerPortraitAlt)).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: COPY.makerReplay })).not.toBeInTheDocument()
+    expect(screen.queryAllByRole('button', { name: COPY.makerReplay })).toHaveLength(0)
+    expect(screen.queryAllByRole('button', { name: COPY.makerPlay })).toHaveLength(0)
   })
 })

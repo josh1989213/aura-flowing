@@ -29,6 +29,7 @@
     "makerLead": "Born in 1989, Aquarius, CS graduate, writing code for over ten years. React, GSAP, three.js and JavaScript are my tools — at AURA FLOWING I don't build systems, I make art and interaction: a site you can operate, that breathes, and that stays with you.",
     "makerAiLead": "AI can generate ten versions in a minute, but it cannot decide which one deserves to stay. I studied computer science and have written code for over ten years, and I use AI too; the difference isn't speed, it's experience knowing where to leave space, which interaction is worth building, and when to stop. Add a streak of Aquarius thinking outside the template, and what you get isn't another handsome website — it's a one-of-a-kind site that could only be yours.",
     "makerCaption": "1989 / TAIPEI",
+    "makerPlay": "Play portrait",
     "makerReplay": "Play again",
     "makerReduced": "Static portrait shown",
     "makerPortraitAlt": "Portrait of the maker flashing a peace sign",
@@ -51,7 +52,7 @@
       },
       "tools": {
         "title": "The tools",
-        "body": "React · React Native · GSAP · three.js · JavaScript — AURA FLOWING cares about art and interaction. The web is a canvas, and a person still holds the brush."
+        "body": "React · React Native · GSAP · three.js · JavaScript, plus Next.js, Node.js, Hono, TypeScript and Tailwind CSS. Deployment experience spans Cloudflare, AWS, Azure and GCP serverless platforms, with PostgreSQL and SQL in the toolkit too. That engineering foundation is what lets an idea actually land — AURA FLOWING cares about art and interaction. The web is a canvas, and a person still holds the brush."
       }
     },
     "principleWords": {

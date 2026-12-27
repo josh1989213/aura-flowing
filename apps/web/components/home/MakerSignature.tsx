@@ -10,6 +10,7 @@ export type MakerSignatureCopy = {
   makerLead: string
   makerAiLead: string
   makerCaption: string
+  makerPlay: string
   makerReplay: string
   makerReduced: string
   makerPortraitAlt: string
@@ -33,28 +34,41 @@ export function MakerSignature({ t }: { t: MakerSignatureCopy }) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [open, setOpen] = useState<boolean[]>(() => STROKE_KEYS.map(() => false))
   const [videoFailed, setVideoFailed] = useState(false)
-  const [replayCount, setReplayCount] = useState(0)
   const [hasAutoPlayed, setHasAutoPlayed] = useState(false)
+  const [hasManuallyPlayed, setHasManuallyPlayed] = useState(false)
+  const [hasEnded, setHasEnded] = useState(false)
+  const [isPlaying, setIsPlaying] = useState(false)
 
   const allOpen = open.every(Boolean)
-  const canPlay = !reduced && !videoFailed && allOpen
+  const canPlay = !reduced && !videoFailed
+  const showCenterSeal = canPlay && !isPlaying && (hasEnded || !hasAutoPlayed)
 
   const playPortrait = () => {
     const v = videoRef.current
     if (!v) return
-    if (v.ended) v.currentTime = 0
+    setHasManuallyPlayed(true)
+    setHasAutoPlayed(true)
+    setHasEnded(false)
+    setIsPlaying(true)
+    v.currentTime = 0
     v.play().catch(() => setVideoFailed(true))
-    setReplayCount((n) => n + 1)
   }
 
-  /** Autoplay only once all five strokes are visible; explicit replay is separate. */
+  /** Autoplay only once all five strokes are visible; manual play takes precedence. */
   useEffect(() => {
-    if (!canPlay || hasAutoPlayed || videoFailed) return
+    if (!canPlay || !allOpen || hasAutoPlayed || hasManuallyPlayed || videoFailed) return
     const v = videoRef.current
     if (!v) return
     setHasAutoPlayed(true)
+    setIsPlaying(true)
     v.play().catch(() => setVideoFailed(true))
-  }, [canPlay, hasAutoPlayed, videoFailed])
+  }, [canPlay, allOpen, hasAutoPlayed, hasManuallyPlayed, videoFailed])
+
+  /** Release the media element when the section unmounts. */
+  useEffect(() => {
+    const v = videoRef.current
+    return () => v?.pause()
+  }, [canPlay])
 
   const toggle = (index: number) => {
     setOpen((prev) => prev.map((value, i) => (i === index ? !value : value)))
@@ -92,7 +106,7 @@ export function MakerSignature({ t }: { t: MakerSignatureCopy }) {
 
         <div className="mt-16 grid grid-cols-1 gap-12 md:grid-cols-12 md:gap-10">
           {/* Left five columns: the portrait window and its one-time signature. */}
-          <div className="md:col-span-5">
+          <div className="order-2 md:order-1 md:col-span-5">
             <div className="border border-sumi-600 bg-sumi-800">
               <div className="relative aspect-[9/16] w-full overflow-hidden">
                 <img
@@ -104,7 +118,6 @@ export function MakerSignature({ t }: { t: MakerSignatureCopy }) {
                 {canPlay ? (
                     <video
                       ref={videoRef}
-                      key={replayCount}
                       src={PORTRAIT_VIDEO}
                       autoPlay={false}
                       muted={true}
@@ -112,9 +125,55 @@ export function MakerSignature({ t }: { t: MakerSignatureCopy }) {
                       preload="metadata"
                       aria-hidden="true"
                       onError={() => setVideoFailed(true)}
-                      onEnded={(e) => e.currentTarget.pause()}
+                      onPlay={() => setIsPlaying(true)}
+                      onEnded={(e) => {
+                        e.currentTarget.pause()
+                        setIsPlaying(false)
+                        setHasEnded(true)
+                      }}
                       className="absolute inset-0 h-full w-full object-cover"
                     />
+                ) : null}
+                {showCenterSeal ? (
+                  <button
+                    type="button"
+                    onClick={playPortrait}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        playPortrait()
+                      }
+                    }}
+                    aria-label={hasEnded ? t.makerReplay : t.makerPlay}
+                    className="absolute inset-0 m-auto flex h-16 w-16 items-center justify-center border border-indigo-300 bg-sumi-900/70 text-indigo-300 transition-opacity duration-200 ease-[var(--ease-enter)] hover:border-indigo-200 hover:text-indigo-200"
+                  >
+                    {hasEnded ? (
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="24"
+                        height="24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="square"
+                        strokeLinejoin="miter"
+                        aria-hidden="true"
+                      >
+                        <path d="M20 12a8 8 0 1 1-2.34-5.66" />
+                        <path d="M20 4v5h-5" />
+                      </svg>
+                    ) : (
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="24"
+                        height="24"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <path d="M8 5v14l11-7z" />
+                      </svg>
+                    )}
+                  </button>
                 ) : null}
               </div>
             </div>
@@ -122,7 +181,7 @@ export function MakerSignature({ t }: { t: MakerSignatureCopy }) {
               <p className="font-mono text-[0.75rem] uppercase tracking-[0.16em] text-ink-500">
                 {t.makerCaption}
               </p>
-              {canPlay ? (
+              {canPlay && hasAutoPlayed ? (
                 <button
                   type="button"
                   onClick={playPortrait}
@@ -139,7 +198,7 @@ export function MakerSignature({ t }: { t: MakerSignatureCopy }) {
           </div>
 
           {/* Right seven columns: five strokes as a ruled definition list. */}
-          <div className="md:col-span-7">
+          <div className="order-1 md:order-2 md:col-span-7">
             <dl className="border-t border-sumi-600">
               {STROKE_KEYS.map((key, i) => {
                 const stroke = t.makerStrokes[key]

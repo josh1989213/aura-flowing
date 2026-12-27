@@ -103,15 +103,25 @@
 - **版面**：12 欄格線，左 5 欄肖像窗（`--sumi-800` 底、`1px --sumi-600` 框、
   零圓角零陰影、下方 mono `1989 / TAIPEI`），右 7 欄定義列表
   （`dl` + `1px --sumi-600` 分隔線，複用 `about.md` 的定義列表語言）。
-- **五筆**（1989／水瓶座／資訊工程系／十年的經驗／畫具）：每筆為可點、
+- **五筆**  （1989／水瓶座／資訊工程系／十年的經驗／畫具）：每筆為可點、
   可 tap、可鍵盤操作的 `<button>`；active 時該列轉 `--indigo-800` 底
   `--ink-100` 字，底線以 `scaleX` 畫過（`流`，`MOTION.enter`），
   內文以 `滲` 淡入；`aria-expanded` / `aria-controls` 完備。
+  第 05 筆「畫具」除 React · React Native · GSAP · three.js · JavaScript 外，
+  並列 Next.js、Node.js、Hono、TypeScript、Tailwind CSS，以及
+  Cloudflare／AWS／Azure／GCP serverless 部署與 PostgreSQL／SQL 底子；
+  表述定位為**工程直覺與落地能力**，不是對外承攬後端或客戶資料庫服務。
 - **影片落款（UX-031）**：2 秒本人比 YA 肖像（720×1280 直式、無音軌、
-  < 400 KB、`+faststart`）**不在進場時自動播放**。五筆全開時播一次
-  （`muted playsInline`、`loop={false}`），停在末幀；肖像下有
-  `[ 再看一次 ]`（`--indigo-300`）由訪客主動重播。poster 用末幀 WebP
-  （< 60 KB），`onError` 時安靜退回 poster。
+  < 400 KB、`+faststart`）**不在進場時自動播放**。桌機左右並排，
+  五筆全開時播一次（`muted playsInline`、`loop={false}`），停在末幀；
+  **<768px 手機將五筆排在肖像之前**，讓 Portrait 出現在五筆正下方、
+  不會在點五筆時捲出視窗，並在肖像正中央提供 `1px --indigo-300` 方框
+  播放／回放按鈕（零圓角零陰影、`--indigo-300` on `--sumi-800`）：
+  集滿前可提前手動播放（播放三角形，走 `home.makerPlay`），
+  播完後切換回放圓箭頭（走 `home.makerReplay`）；手動播過後集滿五筆
+  不再重複自動播。中央按鈕與肖像下方 `[ 再看一次 ]` 共用同一個
+  `<video>` 元素（`currentTime = 0` + `play()`，不以 `key` 重建元素）。
+  poster 用末幀 WebP（< 60 KB），`onError` 時安靜退回 poster。
 - 不 pin（避開 `UX-027` 唯一例外）、不 scrub、不 loop、不用朱色；
   每個視窗最多 2 個動畫元素。`prefers-reduced-motion: reduce` 時
   五筆全部攤開、不建立任何 tween、不播放影片，只顯示 poster。

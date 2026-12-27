@@ -386,7 +386,7 @@ export function createLocalClient(payload: LocalPayload, root: string = ROOT) {
 
   async function syncContent(): Promise<{ posts: number; projects: number; inspirations: number }> {
     const sections = new Set(
-      (process.env.SYNC_SECTIONS ?? 'tags,posts,projects,inspirations')
+      (process.env.SYNC_SECTIONS ?? 'tags,posts,projects,inspirations,media')
         .split(',')
         .map((section) => section.trim())
         .filter(Boolean),
@@ -395,6 +395,12 @@ export function createLocalClient(payload: LocalPayload, root: string = ROOT) {
     const posts = sections.has('posts') ? await syncPosts() : 0
     const projects = sections.has('projects') ? await syncProjects() : 0
     const inspirations = sections.has('inspirations') ? await syncInspirations() : 0
+    // Maker signature media (home.md 02) is not referenced by any collection
+    // field, so upload it explicitly when the media section is enabled.
+    if (sections.has('media')) {
+      await media('maker-portrait.mp4', 'Maker portrait', 'Portrait of the maker flashing a peace sign')
+      await media('maker-portrait.webp', 'Maker portrait poster', 'Portrait of the maker flashing a peace sign')
+    }
     if (sections.has('tags') && sections.has('inspirations')) await pruneTags()
     return { posts, projects, inspirations }
   }

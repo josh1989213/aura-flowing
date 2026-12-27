@@ -436,11 +436,11 @@ export function createClient(base: string) {
   }
 
   async function syncContent(): Promise<{ posts: number; projects: number; inspirations: number }> {
-    // SYNC_SECTIONS=posts,projects,inspirations,tags narrows a run. Pushing
+    // SYNC_SECTIONS=tags,posts,projects,inspirations,media narrows a run. Pushing
     // every section at once is what trips the Worker's CPU limit, so a
     // targeted run (e.g. inspirations only) is the safe way to publish.
     const sections = new Set(
-      (process.env.SYNC_SECTIONS ?? 'tags,posts,projects,inspirations')
+      (process.env.SYNC_SECTIONS ?? 'tags,posts,projects,inspirations,media')
         .split(',')
         .map((section) => section.trim())
         .filter(Boolean),
@@ -449,6 +449,12 @@ export function createClient(base: string) {
     const posts = sections.has('posts') ? await syncPosts() : 0
     const projects = sections.has('projects') ? await syncProjects() : 0
     const inspirations = sections.has('inspirations') ? await syncInspirations() : 0
+    // Maker signature media (home.md 02) is not referenced by any collection
+    // field, so upload it explicitly when the media section is enabled.
+    if (sections.has('media')) {
+      await media('maker-portrait.mp4', 'Maker portrait', 'Portrait of the maker flashing a peace sign')
+      await media('maker-portrait.webp', 'Maker portrait poster', 'Portrait of the maker flashing a peace sign')
+    }
     // Only after every doc is written: a tag still referenced would fail the
     // delete here, which is the signal that content/tags.md is out of date.
     if (sections.has('tags') && sections.has('inspirations')) await pruneTags()
