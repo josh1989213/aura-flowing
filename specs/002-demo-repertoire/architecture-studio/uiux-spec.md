@@ -117,3 +117,33 @@
   不控制卡片聚光。手機（<=640px）軌道貼左緣並隱藏文字刻度。
 - `prefers-reduced-motion: reduce`：卡片三人全攤平（全彩、不縮放、無曝光讀數跳動）、
   縱軸游標無 transition、不載入 three.js（既有 `TowerStatic` 降級）。
+
+## 精選作品（港灣式作品抽屜／焦點放大，方案 B）
+
+6 件完工建築以像素風呈現，每張 512×384 WebP（單檔 1.8–3.8 KB），
+  由可重現腳本 `scripts/generate-works-art.mjs` 以 128×96 邏輯像素矩陣輸出
+crisp-edged SVG 再經 sharp 無損轉檔（每張 12–15 色、294–412 B），共用混凝土／
+標記橙／天光色票；`image-rendering: pixelated` 避免縮放模糊。
+
+| 代號 | 像素風格 | 地點（zh-TW） | 建案名稱（zh-TW） |
+|---|---|---|---|
+| `monolith` | 清水混凝土懸挑巨塊 | 美貓國 貓力市 | 雅筑典範 |
+| `terraced` | 梯田式綠化中庭 | 盟犬國 狗勾洲 | 搖尾台階 |
+| `brutal-tower` | 垂直格柵高塔 | 長耳聯邦 兔原市 | 月蝕塔樓 |
+| `timber-pavilion` | 木構格柵亭 | 棕熊王國 蜜栗鎮 | 拾光木亭 |
+| `cantilever` | 懸臂跨谷住宅 | 飛羽群島 鷹崖島 | 懸臂觀月居 |
+| `courtyard` | 圍合式光庭美術館 | 果凍共和國 碰碰港 | 迴廊光庭 |
+
+- 三語資料放 `src/i18n/locales/{en,zh-TW,ja}.json` 的 `worksContent.projects`，
+  每筆含 `location` / `name` / `concept` / `imageAlt`；卡片底部兩行恆可見，
+  對比 ≥ 4.5:1；`WorksSection` 以 `WORK_ASSETS` 對應三語文字與 ESM 圖片。
+- **方案 B 互動**：3×2 網格（桌機）／2×3（平板）／1×6（手機）；點選或
+  `Enter`/`Space` 聚焦任一卡（`aria-expanded` / `aria-pressed`），該卡
+  `scale(1.04) translateY(-6px)`，其餘 5 張 `opacity: 0.35`，同視窗動畫元素 ≤ 2。
+- **詳細面板**：聚焦時在主舞台下方顯示 `indexLabel`、`concept`、上一件／下一件／
+  關閉按鈕與 1px `--marker-orange` 標記線；左右方向鍵切換 6 案，`Escape` 或再點一次
+  關閉並把 focus 還給原卡片；不攔截捲動。
+- **動效**：只動 `transform`／`opacity`，進場 500ms
+  `cubic-bezier(0.16, 1, 0.3, 1)`、離場 200ms（離場比進場短）。
+- **降級**：`prefers-reduced-motion: reduce` 時 6 圖全攤平、不縮放不淡出、
+  無 transition，點選只靜態展開詳細文字；手機 ≤640px 單欄、軸測偏移與展開偏移歸零。

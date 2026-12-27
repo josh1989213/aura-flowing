@@ -68,4 +68,23 @@ describe('architecture-studio locale dictionaries', () => {
       }
     }
   })
+
+  it('has six completed works with distinct fictional locations and project names in every locale', () => {
+    for (const locale of locales) {
+      const projects = dictionaries[locale].worksContent.projects
+      expect(projects, locale).toHaveLength(6)
+      const locations = new Set<string>()
+      const names = new Set<string>()
+      for (const project of projects) {
+        expect(project.location.trim(), `${locale}.location`).not.toBe('')
+        expect(project.name.trim(), `${locale}.name`).not.toBe('')
+        expect(project.concept.trim(), `${locale}.concept`).not.toBe('')
+        expect(project.imageAlt.trim(), `${locale}.imageAlt`).not.toBe('')
+        locations.add(project.location)
+        names.add(project.name)
+      }
+      expect(locations.size, `${locale} distinct locations`).toBe(6)
+      expect(names.size, `${locale} distinct names`).toBe(6)
+    }
+  })
 })

@@ -15,8 +15,51 @@
     "ja": "日文"
   },
   "worksContent": {
-    "projectLabel": "作品 {n}",
-    "projectDescription": "結構設計概念"
+    "locationLabel": "地點",
+    "nameLabel": "建案名稱",
+    "conceptLabel": "結構概念",
+    "previous": "上一件",
+    "next": "下一件",
+    "close": "關閉",
+    "indexLabel": "作品 {n} / 6",
+    "projects": [
+      {
+        "location": "美貓國 貓力市",
+        "name": "雅筑典範",
+        "concept": "清水混凝土懸挑主體，以深凹窗與模板接縫定義晨光下的重量。",
+        "imageAlt": "像素風清水混凝土巨塊完工建築，晨光下的懸挑量體"
+      },
+      {
+        "location": "盟犬國 狗勾洲",
+        "name": "搖尾台階",
+        "concept": "逐層退台的植栽露台環抱中央天空井，讓綠意沿結構拾級而上。",
+        "imageAlt": "像素風梯田式綠化中庭完工建築，逐層植栽與天光井"
+      },
+      {
+        "location": "長耳聯邦 兔原市",
+        "name": "月蝕塔樓",
+        "concept": "層層挑出樓板與垂直格柵，精準切分日落側光與深影。",
+        "imageAlt": "像素風垂直格柵高塔完工建築，夕陽側光"
+      },
+      {
+        "location": "棕熊王國 蜜栗鎮",
+        "name": "拾光木亭",
+        "concept": "低矮水平屋簷下以細密木格柵篩時暖光，結構即為光影刻度。",
+        "imageAlt": "像素風木構格柵亭完工建築，室內暖光穿透木格"
+      },
+      {
+        "location": "飛羽群島 鷹崖島",
+        "name": "懸臂觀月居",
+        "concept": "一道橫跨山谷的玻璃帶與大跨度懸臂，錨定於右側岩壁。",
+        "imageAlt": "像素風懸臂跨谷住宅完工建築，玻璃帶橫越山谷"
+      },
+      {
+        "location": "果凍共和國 碰碰港",
+        "name": "迴廊光庭",
+        "concept": "圍合式柱廊承接方形天窗，將一道對角日光切割進中庭地坪。",
+        "imageAlt": "像素風圍合式光庭美術館完工建築，天窗與柱廊"
+      }
+    ]
   },
   "processSteps": ["會勘", "設計", "施工", "交付"],
   "credentialsContent": {

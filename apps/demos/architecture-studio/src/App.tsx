@@ -3,7 +3,7 @@ import './styles/tokens.css'
 import TowerBackdrop from './scene/TowerBackdrop'
 import GridExposure from './components/GridExposure'
 import MaterialStack from './components/MaterialStack'
-import AxonometricView from './components/AxonometricView'
+import WorksSection from './components/WorksSection'
 import CredentialsSection from './components/CredentialsSection'
 import DaylightSpine from './components/DaylightSpine'
 import { dictionaries, getInitialLocale, locales, type Locale } from './i18n'
@@ -92,24 +92,7 @@ const App: React.FC = () => {
           </section>
 
           {/* Works */}
-          <section className="demo-section" style={{ borderTop: '2px solid var(--concrete-800)', background: 'rgba(44,44,44,0.55)' }}>
-            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', marginBottom: '2rem' }}>{t.works}</h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '2rem' }}>
-              {[1, 2, 3].map((i) => (
-                <AxonometricView key={i}>
-                  <div style={{ border: '1px solid var(--concrete-800)', padding: '2rem', background: 'rgba(44,44,44,0.4)' }}>
-                    <div style={{ height: '200px', background: 'var(--concrete-800)', marginBottom: '1rem' }} />
-                    <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem', marginBottom: '0.5rem' }}>
-                      {t.worksContent.projectLabel.replace('{n}', String(i))}
-                    </h3>
-                    <p style={{ fontFamily: 'var(--font-body)', fontSize: '0.875rem', color: 'var(--concrete-400)' }}>
-                      {t.worksContent.projectDescription}
-                    </p>
-                  </div>
-                </AxonometricView>
-              ))}
-            </div>
-          </section>
+          <WorksSection content={t.worksContent} title={t.works} />
 
           {/* Process / Construction Timeline */}
           <section className="demo-section" style={{ borderTop: '2px solid var(--concrete-800)', background: 'rgba(44,44,44,0.55)' }}>

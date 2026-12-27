@@ -532,6 +532,167 @@ body {
   filter: url(#concrete-texture);
 }
 
+/* 精選作品：港灣式作品抽屜 / 焦點放大（方案 B） */
+.works-section {
+  overflow: clip;
+}
+.works-grid {
+  align-items: start;
+}
+.works-slot {
+  position: relative;
+  transform-origin: center top;
+  will-change: transform, opacity;
+}
+.works-slot--open {
+  z-index: 2;
+}
+.works-axo--open {
+  --axo-x: 0px;
+  --axo-y: 0px;
+}
+.works-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  background: var(--scrim-strong);
+  border: 1px solid var(--concrete-800);
+  color: var(--concrete-100);
+}
+.works-slot--open .works-card {
+  border-color: var(--marker-orange);
+}
+.works-card:focus-visible,
+.works-control:focus-visible {
+  outline: 2px solid var(--concrete-200);
+  outline-offset: 4px;
+}
+.works-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  image-rendering: pixelated;
+  border-bottom: 1px solid var(--concrete-800);
+}
+.works-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+}
+.works-meta-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+.works-meta-label {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+  color: var(--concrete-300);
+}
+.works-meta-value {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  color: var(--concrete-100);
+}
+.works-name {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+}
+.works-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 24px;
+  background: var(--marker-orange);
+  opacity: 0;
+  transition: opacity var(--duration-fast) ease;
+}
+.works-slot--open .works-marker {
+  opacity: 1;
+}
+.works-drawer {
+  margin-top: 2.5rem;
+  padding: 1.5rem 0 0;
+}
+.works-drawer-rule {
+  height: 1px;
+  margin-bottom: 1.25rem;
+  background: var(--marker-orange);
+}
+.works-drawer-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.works-drawer-index {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--concrete-300);
+}
+.works-drawer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.works-control {
+  padding: 0.5rem 0.875rem;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+  color: var(--concrete-100);
+  background: var(--scrim-strong);
+  border: 1px solid var(--concrete-800);
+  cursor: pointer;
+}
+.works-control:hover {
+  border-color: var(--concrete-300);
+}
+.works-drawer-concept {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--concrete-100);
+  max-width: 60ch;
+}
+.works-drawer-concept-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--marker-orange);
+}
+@media (max-width: 640px) {
+  .works-drawer {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+  }
+  .works-drawer-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .works-slot,
+  .works-section .axonometric-offset,
+  .works-marker {
+    transform: none !important;
+    transition: none !important;
+  }
+  .works-slot--receded {
+    opacity: 1 !important;
+  }
+}
+
 @keyframes drawLine {
   from {
     stroke-dashoffset: 1000;

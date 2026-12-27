@@ -15,8 +15,51 @@
     "ja": "日本語"
   },
   "worksContent": {
-    "projectLabel": "Project {n}",
-    "projectDescription": "Structural design concept"
+    "locationLabel": "Location",
+    "nameLabel": "Project",
+    "conceptLabel": "Structure",
+    "previous": "Previous",
+    "next": "Next",
+    "close": "Close",
+    "indexLabel": "Work {n} / 6",
+    "projects": [
+      {
+        "location": "Meowland, Meowri City",
+        "name": "Yazhu Paragon",
+        "concept": "A cantilevered raw-concrete mass cut by deep window reveals and formwork seams.",
+        "imageAlt": "Pixel-art completed monolith of board-formed concrete at dawn"
+      },
+      {
+        "location": "Allied Canines, Doggo Continent",
+        "name": "Wagging Terraces",
+        "concept": "Stepped planted terraces wrapped around a central skywell.",
+        "imageAlt": "Pixel-art completed terraced green atrium under daylight"
+      },
+      {
+        "location": "Long-Ear Federation, Usahara City",
+        "name": "Eclipse Tower",
+        "concept": "Projecting floor slabs and vertical fins calibrated to the setting sun.",
+        "imageAlt": "Pixel-art completed vertical-fin brutalist tower at dusk"
+      },
+      {
+        "location": "Brown Bear Kingdom, Chesnut Town",
+        "name": "Gathering Light Pavilion",
+        "concept": "A low timber lattice roof filtering warm interior light through fine slats.",
+        "imageAlt": "Pixel-art completed timber lattice pavilion with glowing interior"
+      },
+      {
+        "location": "Feather Isles, Hawkcliff Isle",
+        "name": "Moonview Cantilever",
+        "concept": "A long glass-ribboned span anchoring into a cliff above the valley.",
+        "imageAlt": "Pixel-art completed cantilevered house spanning a rocky valley"
+      },
+      {
+        "location": "Jelly Republic, Bounce Harbor",
+        "name": "Cloister Light Court",
+        "concept": "An enclosed colonnade framing a square skylight and diagonal daylight.",
+        "imageAlt": "Pixel-art completed courtyard museum with overhead skylight"
+      }
+    ]
   },
   "processSteps": ["Survey", "Design", "Build", "Deliver"],
   "credentialsContent": {
