@@ -144,7 +144,39 @@ for (const name of demos) {
     ok(`${relBase}/package.json scripts.build does not run tsc`);
   }
 
-  // 2. Non-test production sources must only import packages declared in the demo.
+  // 2. Vite config must resolve from the demo's own node_modules, never from
+  //    the root workspace (pnpm layout lacks root/node_modules/react/jsx-runtime.js).
+  for (const cfgName of ['vite.config.ts', 'vite.config.mts', 'vite.config.js', 'vite.config.mjs']) {
+    const cfgRel = `${relBase}/${cfgName}`;
+    const cfgFull = join(ROOT, cfgRel);
+    if (!existsSync(cfgFull)) continue;
+    let cfgText;
+    try {
+      cfgText = readFileSync(cfgFull, 'utf8');
+    } catch {
+      fail(`${cfgRel} could not be read`);
+      continue;
+    }
+    // Limit the alias check to production config (exclude the `test: {}` block),
+    // so test-only aliases pointing to the demo's own node_modules are allowed.
+    const prodConfig = cfgText.replace(/\n\s*test:\s*\{[\s\S]*?\n\s*\},/, '\n  test: {},');
+    const rootAlias =
+      /resolve\s*\(\s*(?:demoRoot|__dirname|[^)]*)\s*,\s*['"]\.\.\/['"]\s*,\s*['"]\.\.\/['"]\s*,\s*['"]\.\.\/['"]\s*\)/;
+    const crossesRoot =
+      (/\balias\s*:/.test(prodConfig) || /\bdedupe\s*:/.test(prodConfig)) &&
+      /workspaceRoot|root\s*node_modules|\.\.\/\.\.\/\.\.\/node_modules|resolve\(/.test(prodConfig) &&
+      /node_modules/.test(prodConfig);
+    if (crossesRoot || rootAlias.test(cfgText)) {
+      fail(
+        `${cfgRel} aliases React or other packages to root node_modules; ` +
+          `CI pnpm layout has no root/node_modules/react/jsx-runtime.js (ENOENT)`
+      );
+    } else {
+      ok(`${cfgRel} does not alias to root node_modules`);
+    }
+  }
+
+  // 3. Non-test production sources must only import packages declared in the demo.
   const srcDir = join(ROOT, relBase, 'src');
   if (!statSync(srcDir, { throwIfNoEntry: false })) {
     ok(`${relBase}/src does not exist`);

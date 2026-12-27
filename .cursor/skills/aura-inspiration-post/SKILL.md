@@ -75,10 +75,10 @@ sync 會主動拒絕執行。重啟後打開 `/inspiration/<slug>` 與 `/zh-TW/i
 - `/inspiration` 展牆 hover 有預覽反應
 - reduced motion 下是靜態堆疊
 
-## Step 5：需要時才由使用者 push 觸發部署
+## Step 5：需要時才由使用者下達 commit + push 觸發部署
 
 只改 `content/` 不用部署。改了 demo、registry 或頁面程式才需要新版本上線：
-agent 交付本機驗證輸出與待送出檔案清單，**由使用者親自 `git commit` + `git push`**
+agent 交付本機驗證輸出與待送出檔案清單，**由使用者明確下達 `commit & push` 後代為執行限定範圍**
 觸發 Workers Builds 自動執行 `pnpm build:worker`（含 `prebuild:worker`）與
 `npx wrangler deploy`；agent 不自行跑本機 `build:worker` 或 `wrangler deploy`
 （見 `.cursor/rules/052-release-authority.mdc`）。

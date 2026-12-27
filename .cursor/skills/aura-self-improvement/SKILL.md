@@ -75,19 +75,18 @@ node scripts/check-rules-index.mjs
 這支 gate 會確認三件事：磁碟上每個 rule 與 skill 都出現在 `AGENTS.md` 索引表、
 索引表列出的每個路徑都存在、規則與 skill 內引用的 repo 路徑都存在。
 
-### Step 4：交付給使用者 commit（agent 不自行送出）
+### Step 4：交付給使用者確認，授權後代為 commit（052）
 
-P1 初始化 git 後啟用。agent **不執行 commit 或 push**（見
-`.cursor/rules/052-release-authority.mdc`），只列出待送出檔案清單、
-本機驗證輸出與建議 commit 訊息，由使用者親自下達：
+P1 初始化 git 後啟用。agent 先列出待送出檔案清單、本機驗證輸出與建議 commit 訊息；
+**須由使用者明確下達 commit / push 後**，agent 才代為執行限定範圍的 commit / push
+（見 `.cursor/rules/052-release-authority.mdc`），不得帶入其他對話的 WIP：
 
 ```
 Self-improvement: runs/feedback/20261227-<topic>.md
 ```
 
 **規範層的檔案（rules / skills / AGENTS.md / feedback）必須進 commit**，
-不能只留在本機——留在本機等於下個 session 看不到，會重複犯錯；
-但送出動作由使用者完成，agent 只提醒並交付。
+不能只留在本機——留在本機等於下個 session 看不到，會重複犯錯。
 
 ### Step 5：寫 dev log
 
@@ -127,14 +126,14 @@ Self-improvement: runs/feedback/20261227-<topic>.md
 - 同步了 rules 但沒更新 `AGENTS.md` 索引
 - 引用 `AGENTS.md` 或 rules 中不存在的檔案路徑
 - feedback 寫得太長（AI 痕跡風險）、寫進 emoji
-- 規範層的檔案不進 commit（由 agent 交給使用者送出，提醒其必須進 commit）
-- agent 自行執行 `git commit` / `git push` / `wrangler deploy`（052）
+- 規範層的檔案不進 commit（agent 提醒其必須進 commit，經使用者授權後一併代為送出）
+- agent 未經使用者明確下達就 commit / push，或執行 `wrangler deploy`（052）
 
 ## 授權界線
 
-本 skill 所有送出動作（commit / push / deploy）皆由使用者親自下達；
-agent 止於寫 feedback、同步規範、更新索引並跑 `check-rules-index.mjs`。
-詳見 `.cursor/rules/052-release-authority.mdc`。
+commit / push 須由使用者明確下達，agent 確認狀態無誤後代為執行限定範圍；
+deploy 一律禁止 agent 執行。agent 止於寫 feedback、同步規範、更新索引並跑
+`check-rules-index.mjs`。詳見 `.cursor/rules/052-release-authority.mdc`。
 
 ## 參照
 

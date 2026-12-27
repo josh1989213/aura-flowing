@@ -193,7 +193,7 @@ pnpm --filter web seed
 
 本機 production build 另受 `scripts/build-guard.mjs` 的 5174／8789 listener 守衛：
 dev server 開著時會直接以 exit 1 拒絕（`pnpm check:build-guard` 驗證接線）。
-**commit / push / deploy 一律由使用者下達**（`.cursor/rules/052-release-authority.mdc`）。
+**commit / push 須由使用者明確下達，agent 確認後代為執行；deploy 一律禁止**（`.cursor/rules/052-release-authority.mdc`）。
 
 若 5174／8789 仍被佔用，seed 會主動以非 0 退出並列出佔用的埠號。
 **同時只能跑一個 seed/sync process**：`local-payload.ts` 以
@@ -225,9 +225,9 @@ Remove-Item -Recurse -Force apps\web\.next
 
 ### 授權界線
 
-本 skill 只管本機開發伺服器。任何 `git push`、`wrangler deploy`、
-`pnpm --filter web build:worker` 的正式上線動作都不由 agent 執行，
-必須由使用者親自下達（見 `.cursor/rules/052-release-authority.mdc`）。
+本 skill 只管本機開發伺服器。`git push` 須由使用者明確下達後由 agent 代為執行；
+任何 `wrangler deploy`、`pnpm --filter web build:worker` 的正式上線動作一律不由 agent 執行
+（見 `.cursor/rules/052-release-authority.mdc`）。
 
 ### ECONNRESET（陸續多筆）
 

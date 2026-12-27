@@ -116,7 +116,7 @@ Payload 已被 Figma 收購。Cloudflare 以 Payload 支撐 Cloudflare TV，
    `pnpm --filter web build:worker` 都會先產生 `/demos/*` 並被
    `opennextjs-cloudflare build` 複製進 `.open-next/assets/`。
    部署後必須對 `/demos/<demoSlug>/` 與其 `assets/*` 做 200 smoke。
-   **送出授權**：正式上線由使用者 commit + push 觸發 Workers Builds，
+   **送出授權**：正式上線由使用者下達 commit + push、agent 代為執行並觸發 Workers Builds，
    agent 不自行 deploy；本機 production build 僅為例外，需先停 dev servers
    且受 `scripts/build-guard.mjs` 守衛（見 `.cursor/rules/052-release-authority.mdc`）。
 

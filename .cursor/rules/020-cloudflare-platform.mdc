@@ -126,7 +126,7 @@ globs:
 - [ ] 寫入操作是單步驟，未依賴 transaction
 - [ ] Cloudflare Access 已保護 `/admin/*`
 - [ ] 確認使用 Workers Paid 帳戶
-- [ ] 送出授權：commit / push / deploy / remote migrations 皆由使用者下達（052），agent 只提供本機驗證與檔案清單
+- [ ] 送出授權：commit / push 須由使用者明確下達，agent 確認後代為限定範圍執行；deploy / remote migrations 禁止 agent 執行（052）
 
 ---
 

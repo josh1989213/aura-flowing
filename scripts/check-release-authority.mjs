@@ -3,9 +3,12 @@
  * Release authority guard.
  *
  * Checks that:
- *   1. .cursor/rules/052-release-authority.mdc exists and is indexed in AGENTS.md.
- *   2. No rule, skill, or AGENTS.md instructs the agent to run git commit/push or
- *      wrangler deploy itself (release actions belong to the user).
+ *   1. .cursor/rules/052-release-authority.mdc exists, is indexed in AGENTS.md,
+ *      and declares the correct boundary:
+ *      - git commit / git push: user-authorized, agent executes scoped commit/push
+ *      - wrangler deploy / remote deploy: forbidden for the agent
+ *   2. No rule, skill, or AGENTS.md instructs the agent to commit/push
+ *      WITHOUT explicit user authorization, or to run a remote deploy.
  *   3. production build scripts in root and apps/web package.json are wired to
  *      scripts/build-guard.mjs.
  *
@@ -48,21 +51,31 @@ function read(rel) {
   return readFileSync(full, 'utf8');
 }
 
-// 1. 052 exists and is indexed in AGENTS.md
+// 1. 052 exists, is indexed, and declares the authorized-commit / forbidden-deploy boundary.
 const rule052 = read(RULE_052);
 const agents = read(AGENTS);
 if (rule052 !== null && agents !== null) {
   if (agents.includes(RULE_052)) ok('052 indexed in AGENTS.md');
   else fail(`${AGENTS} does not index ${RULE_052}`);
-  if (rule052.includes('必須由使用者親自下達')) ok('052 declares user-only release authority');
-  else fail(`${RULE_052} missing user-only release authority statement`);
+
+  if (rule052.includes('必須先由使用者明確下達') && rule052.includes('代為執行'))
+    ok('052 declares user-authorized scoped commit/push');
+  else
+    fail(`${RULE_052} missing user-authorized scoped commit/push statement`);
+
+  if (rule052.includes('一律禁止 agent 執行'))
+    ok('052 forbids agent remote deploy');
+  else
+    fail(`${RULE_052} missing agent deploy prohibition`);
 }
 
-// 2. Scan rules, skills, AGENTS.md for agent-directed release commands.
+// 2. Scan rules, skills, AGENTS.md for agent-directed release commands without authorization.
 const FORBIDDEN = [
   { pattern: /Step\s*4[：:]\s*commit\b/i, label: 'Step 4: commit instructs the agent to commit' },
-  { pattern: /(?:git\s+commit|git\s+push|npx\s+wrangler\s+deploy|wrangler\s+deploy|opennextjs-cloudflare\s+deploy)\b/,
-    label: 'release command presented as an agent action' },
+  { pattern: /(?:npx\s+wrangler\s+deploy|wrangler\s+deploy|opennextjs-cloudflare\s+deploy|pnpm\s+--filter\s+web\s+deploy)\b/,
+    label: 'remote deploy command presented as an agent action' },
+  { pattern: /\bgit\s+(?:commit|push)\b/,
+    label: 'git commit/push presented as an unauthorized agent action' },
 ];
 
 function collectDocs() {
@@ -82,23 +95,23 @@ function collectDocs() {
   return docs;
 }
 
+// Lines where the user performs / authorizes the release, or the agent is prohibited,
+// are normative statements rather than agent-directed commands.
+const AUTHORIZATION_OR_PROHIBITION =
+  /由使用者|使用者.{0,12}(?:下達|授權|明確|確認|push|commit)|不得|禁止|不自行|不執行|不由|不改程式|任何 `git push`|Workers Builds|agent 不/;
+
 for (const rel of collectDocs()) {
   const text = read(rel);
   if (text === null) continue;
-  // Strip code fences and table cells that are explicitly quoting the forbidden list
-  // (e.g. 052's own 禁用清單 or 禁止 tables) before checking for agent directives.
+  if (rel === RULE_052) continue; // 052 is the authority source itself
   const lines = text.split(/\r?\n/);
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    const trimmed = line.trim();
-    // Skip tables, bullet prohibitions, and prose stating that the USER performs
-    // the release or that the AGENT is forbidden from performing it.
+    const trimmed = lines[i].trim();
     if (/^[-*]\s*[❌✅]|^\s*-\s+agent 自行執行/.test(trimmed)) continue;
-    if (/由使用者|不得|禁止|不自行|不執行|不由|不改程式|任何 `git push`|Workers Builds/.test(trimmed)) continue;
+    if (AUTHORIZATION_OR_PROHIBITION.test(trimmed)) continue;
     if (rel === '.cursor/rules/044-mcp-pattern.mdc' && trimmed.startsWith('「MCP」')) continue;
-    if (rel === RULE_052) continue; // 052 is the authority source itself
     for (const { pattern, label } of FORBIDDEN) {
-      if (pattern.test(line)) {
+      if (pattern.test(trimmed)) {
         fail(`${rel}:${i + 1} ${label}: ${trimmed.slice(0, 100)}`);
       }
     }
@@ -137,4 +150,4 @@ if (problems.length > 0) {
   console.error(`${problems.length} release-authority check(s) FAILED`);
   process.exit(1);
 }
-console.log('OK    release authority (052 indexed, no agent release directives, build-guard wired)');
+console.log('OK    release authority (052 indexed, user-authorized commit/push, no agent deploy directives, build-guard wired)');

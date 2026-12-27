@@ -1,12 +1,12 @@
 ---
-description: 完工前驗證鐵律 — 任何宣稱完成、修復、通過的任務，必須先跑驗證指令並看到輸出。含驗證指令清單、改檔前檢查、commit message 格式要求；送出指令一律由使用者下達。
+description: 完工前驗證鐵律 — 任何宣稱完成、修復、通過的任務，必須先跑驗證指令並看到輸出。含驗證指令清單、改檔前檢查、commit message 格式要求；commit / push 須由使用者明確下達後由 agent 代為執行，deploy 一律禁止。
 alwaysApply: true
 ---
 
 # 完工前驗證（MANDATORY）
 
 > 觸發：「完成了」「修好了」「跑過了」「準備交付給使用者 commit / push 前」
-> 不觸發 agent 自行 deploy / push；送出授權見 `.cursor/rules/052-release-authority.mdc`。
+> 不觸發 agent 自行 deploy；commit / push 的送出授權見 `.cursor/rules/052-release-authority.mdc`。
 
 ## 一、鐵律
 
@@ -111,10 +111,10 @@ node scripts/check-release-authority.mjs
 - 讀檔可用 PowerShell，但印非 ASCII 內容改用
   `node -e "console.log(require('fs').readFileSync(p,'utf8'))"`
 
-## 六、commit message 格式（由使用者下達 commit，agent 提供截錄）
+## 六、commit message 格式（使用者明確下達後由 agent 代為 commit / push）
 
-commit / push 一律由使用者親自執行（見 `.cursor/rules/052-release-authority.mdc`）。
-agent 交付時提供下列驗證輸出截錄，供使用者貼進 commit footer：
+commit / push 須由使用者明確下達，agent 確認本機狀態與驗證輸出無誤後代為執行限定範圍（見 `.cursor/rules/052-release-authority.mdc`）。
+agent 先提供下列驗證輸出截錄，並寫進 commit footer：
 
 ```
 feat(ui): add Seal component
@@ -140,10 +140,10 @@ Refs: specs/001-seal-component/spec.md
 - ❌ 「應該好了」→ 必須「確認好了」
 - ❌ 只跑單一測試就聲稱完成
 - ❌ 跳過覆蓋率檢查
-- ❌ 沒跑驗證就交付給使用者 commit
+- ❌ 沒跑驗證就交付給使用者確認、或沒經使用者下達就 commit / push
 - ❌ 用 `Write` 覆蓋既有檔案
-- ❌ commit 訊息沒列驗證輸出（由 agent 提供截錄、使用者下達 commit）
-- ❌ agent 自行執行 `git commit` / `git push` / `wrangler deploy`（052 紅線）
+- ❌ commit 訊息沒列驗證輸出
+- ❌ agent 未經使用者明確下達就 commit / push，或任何情況下自行執行 `wrangler deploy`（052 紅線）
 - ❌ 改了 rules / skills / `AGENTS.md` 但沒跑 `check:rules`
 - ❌ 驗證輸出含非 ASCII 內容時，未確認編碼無損就貼回紀錄
 - ❌ 宣告了門檻常數卻沒用負向探針驗證它真的會擋

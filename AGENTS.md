@@ -196,10 +196,9 @@ aura-flowing/
 
 ### 4.5 送出授權
 
-- **agent 一律不得執行 `git commit`、`git push`、`npx wrangler deploy` 或任何送出改動到遠端的指令；必須由使用者親自下達。**
-  正式上線走「使用者 commit + push → Workers Builds 自動建置部署」，詳見
-  `.cursor/rules/052-release-authority.mdc`。
-- agent 職責止於本機實作、本機驗證、列出待送出檔案清單與驗證輸出截錄。
+- **`git commit` / `git push` 須由使用者明確下達，確認狀態無誤後由 agent 代為執行限定範圍的 commit / push；不得帶入其他對話的 WIP。**
+  正式上線走「commit + push → Workers Builds 自動建置部署」，**agent 一律不得執行 `npx wrangler deploy` 或任何透過 MCP / API 的遠端部署**，詳見 `.cursor/rules/052-release-authority.mdc`。
+- agent 職責：本機實作與驗證、列出待送出檔案清單與驗證輸出截錄；使用者明確授權後代為執行限定範圍的 commit / push，但不碰 deploy。
 - 本機 production build 僅在重現 CI 失敗／預演 Workers runtime／使用者要求 parity gate
   時執行，且必須先停 dev servers（受 `scripts/build-guard.mjs` 守衛）。
 
@@ -309,7 +308,7 @@ REFACTOR     重構程式碼
 | Demo 設計隔離 | `pnpm check:demo-isolation` | demo 未引用本站 token / 元件 / 字體 |
 | Demo CI 建置隔離 | `pnpm check:demo-tsconfig` | demo production `tsc` 排除測試檔、無未宣告套件 import |
 | 建置守衛接線 | `pnpm check:build-guard` | `build` / `prebuild:worker` 接了 listener 守衛 |
-| 送出授權 | `pnpm check:release-authority` | 052 已索引、無 agent 自行送出指令 |
+| 送出授權 | `pnpm check:release-authority` | 052 已索引、無未授權的 agent 送出指令與 deploy 指令 |
 | 建置（僅例外） | `pnpm build` | **仅允许 dev servers 已停時**（`build-guard.mjs` 會擋）；常態完工驗證不跑，由 CI 執行 |
 
 > `pnpm typecheck` / `pnpm test` 目前只覆蓋 `apps/web`，不能取代 demo 的 CI 建置檢查；
@@ -317,10 +316,10 @@ REFACTOR     重構程式碼
 
 pnpm workspace 已初始化，用 `pnpm check` 一次跑完 11 gates。
 
-### 7.5 使用者 commit 時必須附驗證輸出
+### 7.5 commit 時必須附驗證輸出
 
-**commit 與 push 一律由使用者親自下達**（見 4.5 與 `.cursor/rules/052-release-authority.mdc`）。
-agent 提供下列Verification 截錄供使用者參考，不代為執行 commit。每條 commit 的 footer 附驗證結果截錄：
+**commit / push 須由使用者明確下達， agent 確認狀態無誤後代為執行**（見 4.5 與 `.cursor/rules/052-release-authority.mdc`）。
+agent 提供下列Verification 截錄，每條 commit 的 footer 附驗證結果截錄：
 
 ```
 feat(ui): add Seal component
@@ -392,7 +391,7 @@ Refs: specs/00N-<slug>/spec.md
 | `.cursor/rules/049-seo.mdc` | robots / sitemap / seo / jsonld、寫文章 | robots 與 noindex 關係、canonical、JSON-LD、關鍵詞單一負責人 |
 | `.cursor/rules/050-inspiration-authoring.mdc` | `content/inspirations/*.md`、`components/inspiration/**` | 靈感庫條目：標題永遠是效果名稱、必須有可玩 demo、demo key 三方一致、禁止寫進 `content/posts/` |
 | `.cursor/rules/051-work-hover-video.mdc` | `ProjectCardMedia`、`ProjectCard`、`content/media/*`、`content/projects/*.md` | 作品集卡片 hover 影片：ffmpeg 轉檔配方（H.264 / yuv420p / faststart / -an / -t 3 / -crf 30）、`content/media/` 存放與 `cardVideo` / `legacySlugs` 關聯、404 排查 |
-| `.cursor/rules/052-release-authority.mdc` | alwaysApply | 送出授權紅線：agent 不得自行 commit / push / deploy；正式上線走使用者 push → Workers Builds；本機 production build 例外與守衛 |
+| `.cursor/rules/052-release-authority.mdc` | alwaysApply | 送出授權紅線：使用者明確下達後 agent 代為限定範圍 commit / push；deploy 一律禁止，正式上線走 push → Workers Builds；本機 production build 例外與守衛 |
 
 **Skills（依 description 由 Agent 判斷，載入時會給出具體步驟）**
 
@@ -531,7 +530,7 @@ crash 後的 stale lock 會自動回收。見 `.cursor/rules/045-local-dev.mdc` 
 | `node scripts/check-demo-isolation.mjs` | demo 是否引用本站 token/元件/字體 | 本站設計系統汙染 demo |
 | `node scripts/check-demo-tsconfig.mjs` | demo production `tsc` 是否排除測試檔、正式原始碼是否只 import 已宣告套件 | 本機靠 root `node_modules` 通過，CI `npm install` 卻報 TS2307 |
 | `node scripts/check-build-guard.mjs` | `build` / `prebuild:worker` 是否接了 `build-guard.mjs` listener 守衛 | production build 可撞壞 dev `.next` |
-| `node scripts/check-release-authority.mjs` | 052 已索引且 rules / skills 無 agent 自行 commit / push / deploy 指令 | agent 越權送出改動 |
+| `node scripts/check-release-authority.mjs` | 052 已索引、授權邊界一致且 rules / skills 無 agent 主動 commit / push / deploy 指令 | agent 越權送出改動或 deploy |
 | `CHECK_PROD_PARITY=1 SEED_BASE_URL=https://aura-flowing.com node scripts/check-prod-parity.mjs` | 正式站 `BUILD_ID`、外層 demo chunk 與 `/demos/*` 靜態 assets 的 SHA256 是否與本機 `.open-next/assets` 一致（僅在例外本機 build 後由使用者執行） | 正式站部署落後或 CDN/Static Assets  serving 舊檔 |
 
 pnpm workspace 已初始化，`pnpm check`（一次跑完 11 gates）、`pnpm check:contrast`、

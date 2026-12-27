@@ -111,7 +111,7 @@ Remove-Item -Recurse -Force apps\web\.next
 `pnpm check:build-guard` 驗證接線未被人為移除。
 
 正式站 seed（`SEED_BASE_URL=https://aura-flowing.com`）走 REST，不受本機限制，
-但**必須由使用者下達**（見 `.cursor/rules/052-release-authority.mdc`）。
+但**禁止 agent 自行執行，必須由使用者下達**（見 `.cursor/rules/052-release-authority.mdc`）。
 
 ## 四、Wrangler 認證
 
