@@ -97,7 +97,20 @@ pnpm test src/components/ui/Seal.test.tsx
 | 純函式與業務邏輯 | ≥ 90% |
 | UI 元件 | ≥ 70% |
 
-## 五、禁止
+## 五、Demo 測試的建置隔離
+
+`apps/demos/*` 是獨立 Vite app，CI 以 `npm install` + `tsc && vite build` 建置。
+若 `tsconfig.json` 未排除 `*.test.ts` / `*.test.tsx`，新增的元件測試會被 `tsc` 編入，
+而 `@testing-library/react` 只存在 root workspace，將在 Worker Builds 觸發 `TS2307`。
+
+- 在 `apps/demos/*/src` 新增測試時，先確認該 demo 的 `tsconfig.json` 已排除測試檔
+  （見 `.cursor/rules/030-workflow-conventions.mdc` 8.3 節）。
+- 測試一律由 root `pnpm test`（Vitest + React 19 RTL）執行；**禁止**把 `@testing-library/react`
+  加進 React 18 demo 的 `package.json`，雙 React 實例會讓渲染炸
+  `Objects are not valid as a React child`。
+- 改完跑 `pnpm check:demo-tsconfig` 確認無未排除測試檔與未宣告套件 import。
+
+## 六、禁止
 
 - ❌ 沒寫 failing test 就實作（L2 以上）
 - ❌ 測試通過後刪除測試
@@ -106,7 +119,7 @@ pnpm test src/components/ui/Seal.test.tsx
 - ❌ 覆蓋率低於門檻就宣稱完成
 - ❌ 只跑單一測試就宣稱完成（必須跑全部）
 
-## 六、觸發關鍵字
+## 七、觸發關鍵字
 
 「實作」、「新增」、「修 bug」、「加功能」**必須**引用此 rule。
 

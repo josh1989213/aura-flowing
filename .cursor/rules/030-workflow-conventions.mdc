@@ -155,6 +155,7 @@ aura-flowing/
 - [ ] 改動 `wrangler.jsonc` 時已重跑 `wrangler types`
 - [ ] 改動 `.cursor/rules/` 或 `.cursor/skills/` 時已更新 `AGENTS.md` 索引
 - [ ] 改過本機埠號時已跑 `check:ports`（埠號要同步五處，不只改文件）
+- [ ] demo production `tsc` 排除測試檔、無未宣告 import（已跑 `check:demo-tsconfig`）
 - [ ] 對應文件已同步更新
 - [ ] 能在本機跑起來（不只看 code review）
 
@@ -179,7 +180,7 @@ aura-flowing/
 }
 ```
 
-目前 architecture-studio 的 package.json 只有 `dev` 和 `build`，需補齊。
+目前每個 demo 的 package.json 已包含上述 scripts，勿刪減。
 
 ### 8.2 建置順序
 
@@ -191,7 +192,23 @@ aura-flowing/
 本機不得在 dev server 開著時跑 production build，改用 `scripts/build-guard.mjs`
 listener 守衛（見 `.cursor/rules/045-local-dev.mdc` 三之一節）。
 
-### 8.3 版本鎖定
+### 8.3 Demo tsconfig 與測試隔離（MANDATORY）
+
+CI 在 `apps/demos/<slug>/` 下執行 `npm install` + `npm run build`
+（`tsc && vite build`），只看的見該 demo 自己的 `package.json`；
+本機 Node 卻會向上查找 root pnpm workspace 的 `node_modules`，
+造成「本機全綠、CI 報 TS2307」的假通過。
+
+- 每個 `tsconfig.json` 只要 `scripts.build` 跑 `tsc`，**必須**排除測試檔：
+  `"exclude": ["src/**/*.test.ts", "src/**/*.test.tsx"]`（含 `*.spec.*` 亦比照）。
+- 正式原始碼（`src/` 非測試檔）只能 import 該 demo `package.json` 已宣告的套件；
+  `@testing-library/react` 等測試依賴由 root `pnpm test` 提供，**禁止**為了讓
+  `tsc` 通過而裝進 demo `package.json`（root 為 React 19、demo 為 React 18，
+  雙 React 實例會讓元件測試炸 `Objects are not valid as a React child`）。
+- 改動 demo 原始碼或測試後必跑 `pnpm check:demo-tsconfig`；
+  以 `node scripts/check-demo-tsconfig.mjs` 為靜態閘門。
+
+### 8.4 版本鎖定
 
 - Demo 的 Vite 版本應與 web 的相容
 - 新增 demo 相依套件前先確認 Cloudflare Workers 相容性

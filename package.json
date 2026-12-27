@@ -13,6 +13,7 @@
     "check:ports": "node scripts/check-dev-ports.mjs",
     "check:local-seed": "node scripts/check-local-seed.mjs",
     "check:demo-isolation": "node scripts/check-demo-isolation.mjs",
+    "check:demo-tsconfig": "node scripts/check-demo-tsconfig.mjs",
     "check:build-guard": "node scripts/check-build-guard.mjs",
     "check:release-authority": "node scripts/check-release-authority.mjs",
     "check": "node scripts/check-all.mjs",

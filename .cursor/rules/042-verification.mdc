@@ -20,18 +20,24 @@ alwaysApply: true
 
 | 驗證項 | 指令 | 通過條件 |
 |---|---|---|
-| TypeScript | `pnpm typecheck` | exit 0，無錯誤 |
+| TypeScript | `pnpm typecheck` | exit 0，無錯誤（目前 `--filter web`，**不含 demo**） |
 | Lint | `pnpm lint` | exit 0 |
-| 單元測試 | `pnpm test` | 全綠 |
+| 單元測試 | `pnpm test` | 全綠（目前 `--filter web`，**不含 demo**） |
 | 對比驗證 | `pnpm check:contrast` | 無失敗列 |
 | Token 合規 | `pnpm check:tokens` | 0 違規 |
 | 規則索引 | `pnpm check:rules` | 索引與磁碟一致 |
 | 頁面規格 | `pnpm check:pages` | 路由 ↔ 規格 ↔ collection 一致 |
 | MCP 呼叫 | `pnpm check:mcp` | 無違規 |
 | 埠號一致性 | `pnpm check:ports` | 埠號一致且已接線 |
+| 本機 seed 隔離 | `pnpm check:local-seed` | 本機 seed 走 Local API、listener 守衛與 config factory 接線 |
+| Demo 設計隔離 | `pnpm check:demo-isolation` | demo 未引用本站 token / 元件 / 字體 |
+| Demo CI 建置隔離 | `pnpm check:demo-tsconfig` | demo production `tsc` 排除測試檔、無未宣告套件 import |
 | 建置守衛接線 | `pnpm check:build-guard` | `build` / `prebuild:worker` 接了 listener 守衛 |
 | 送出授權 | `pnpm check:release-authority` | 052 已索引、無 agent 自行送出指令 |
 | 建置（僅例外） | `pnpm build` | **仅允许 dev servers 已停時**（`scripts/build-guard.mjs` 會擋）；常態完工驗證不跑，由 CI 執行 |
+
+> `pnpm typecheck` / `pnpm test` 目前只覆蓋 `apps/web`，不能取代 demo 的 CI 建置檢查；
+> 動到 `apps/demos/*` 時必跑 `pnpm check:demo-tsconfig`，並在需要的話於該 demo 目錄跑 `npm run build`。
 
 ### 直接呼叫腳本
 
@@ -41,7 +47,7 @@ alwaysApply: true
 node scripts/check-all.mjs
 ```
 
-一次跑完十支 gate。或個別執行：
+一次跑完十一支 gate。或個別執行：
 
 ```bash
 node scripts/check-contrast.mjs
@@ -52,6 +58,7 @@ node scripts/check-mcp-calls.mjs
 node scripts/check-dev-ports.mjs
 node scripts/check-local-seed.mjs
 node scripts/check-demo-isolation.mjs
+node scripts/check-demo-tsconfig.mjs
 node scripts/check-build-guard.mjs
 node scripts/check-release-authority.mjs
 ```

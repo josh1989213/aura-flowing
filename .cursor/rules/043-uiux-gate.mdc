@@ -120,13 +120,15 @@ demo 載入環、語系切換提示。
 
 視覺回歸（Playwright 截圖比對）於 P4 建置，屆時取代人工比對。
 
-## 五、六支 gate 一次跑完
+## 五、十一支 gate 一次跑完
 
 ```bash
 node scripts/check-all.mjs
 ```
 
-依序執行 contrast、tokens、rules、pages、mcp、ports 六支，把結果整理成 PASS / FAIL / SKIP：
+依序執行 contrast、tokens、rules、pages、mcp、ports、local-seed、
+demo-isolation、demo-tsconfig、build-guard、release-authority，
+把結果整理成 PASS / FAIL / SKIP：
 
 - **PASS** = 通過
 - **FAIL** = 有違規，exit code 1，印出所有違規明細

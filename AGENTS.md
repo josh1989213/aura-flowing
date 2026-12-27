@@ -296,9 +296,9 @@ REFACTOR     重構程式碼
 
 | 驗證項 | 指令 | 通過條件 |
 |---|---|---|
-| TypeScript | `pnpm typecheck` | exit 0，無錯誤 |
+| TypeScript | `pnpm typecheck` | exit 0，無錯誤（目前 `--filter web`，不含 demo） |
 | Lint | `pnpm lint` | exit 0 |
-| 單元測試 | `pnpm test` | 全綠 |
+| 單元測試 | `pnpm test` | 全綠（目前 `--filter web`，不含 demo） |
 | 對比驗證 | `pnpm check:contrast` | 無失敗列 |
 | Token 合規 | `pnpm check:tokens` | 0 違規 |
 | 規則索引 | `pnpm check:rules` | 索引與磁碟一致 |
@@ -306,11 +306,16 @@ REFACTOR     重構程式碼
 | MCP 呼叫 | `pnpm check:mcp` | 無違規 |
 | 埠號一致性 | `pnpm check:ports` | 埠號一致且已接線 |
 | 本機 seed 隔離 | `pnpm check:local-seed` | 本機 seed 走 Local API、listener 守衛與 config factory 接線 |
+| Demo 設計隔離 | `pnpm check:demo-isolation` | demo 未引用本站 token / 元件 / 字體 |
+| Demo CI 建置隔離 | `pnpm check:demo-tsconfig` | demo production `tsc` 排除測試檔、無未宣告套件 import |
 | 建置守衛接線 | `pnpm check:build-guard` | `build` / `prebuild:worker` 接了 listener 守衛 |
 | 送出授權 | `pnpm check:release-authority` | 052 已索引、無 agent 自行送出指令 |
 | 建置（僅例外） | `pnpm build` | **仅允许 dev servers 已停時**（`build-guard.mjs` 會擋）；常態完工驗證不跑，由 CI 執行 |
 
-pnpm workspace 已初始化，用 `pnpm check` 一次跑完 10 gates。
+> `pnpm typecheck` / `pnpm test` 目前只覆蓋 `apps/web`，不能取代 demo 的 CI 建置檢查；
+> 動到 `apps/demos/*` 時必跑 `pnpm check:demo-tsconfig`。
+
+pnpm workspace 已初始化，用 `pnpm check` 一次跑完 11 gates。
 
 ### 7.5 使用者 commit 時必須附驗證輸出
 
@@ -378,7 +383,7 @@ Refs: specs/00N-<slug>/spec.md
 | `.cursor/rules/040-methodology.mdc` | alwaysApply | Task Router 四級分流、SDD 觸發時機、強制決策情境 |
 | `.cursor/rules/041-tdd.mdc` | 全部 test / spec 檔 | Red-Green-Refactor、測試分層、動效不做單元測試的替代驗證 |
 | `.cursor/rules/042-verification.mdc` | alwaysApply | 完工前驗證指令、改檔前檢查、commit message 格式 |
-| `.cursor/rules/043-uiux-gate.mdc` | `apps/web` 與 `apps/demos` 的 tsx / css / ts | 對比驗證與 token 合規 gate 的執行方式與違規型態 |
+| `.cursor/rules/043-uiux-gate.mdc` | `apps/web` 與 `apps/demos` 的 tsx / css / ts | 對比驗證、token 合規與 11 gates orchestrator 的執行方式與違規型態 |
 | `.cursor/rules/044-mcp-pattern.mdc` | alwaysApply | MCP 工具呼叫方式（pre-listed 直呼 vs CallMcpTool 包裝） |
 | `.cursor/rules/045-local-dev.mdc` | wrangler.jsonc、payload.config.ts、seed / local-payload、dev-servers 腳本 | 本機埠號、`.next` 與 SQLite 寫入隔離、remote bindings、認證過期、禁止事項 |
 | `.cursor/rules/046-content-publishing.mdc` | `content/posts/*.md`、seed / sync / local-client 腳本 | 文章寫好必須同步到正式站並驗證；本機 seed 須先停 dev servers |
@@ -515,7 +520,7 @@ crash 後的 stale lock 會自動回收。見 `.cursor/rules/045-local-dev.mdc` 
 
 | 指令 | 檢查什麼 | 失敗代表 |
 |---|---|---|
-| `node scripts/check-all.mjs` | 一次跑完下面十支 gate | 任一 gate 有違規 |
+| `node scripts/check-all.mjs` | 一次跑完下面十一支 gate | 任一 gate 有違規 |
 | `node scripts/check-contrast.mjs` | 重算 `MASTER.md` 3.2 節對比表、跨檔配色組合、規則檔對比值 | 文件對比值過期或違反色彩階層 |
 | `node scripts/check-visual-tokens.mjs` | 掃描硬編碼 hex、圓角、陰影、間距、朱色越界 | 程式碼偏離設計系統 |
 | `node scripts/check-rules-index.mjs` | `AGENTS.md` 規則索引與磁碟實體一致性 | 規則被引用但檔案不存在（SAOME 同類事故） |
@@ -524,15 +529,16 @@ crash 後的 stale lock 會自動回收。見 `.cursor/rules/045-local-dev.mdc` 
 | `node scripts/check-dev-ports.mjs` | 埠號在事實來源與各消費檔案間一致，且開機腳本確實把埠號傳給程序 | 埠號漂移，或宣告了卻沒接線 |
 | `node scripts/check-local-seed.mjs` | 本機 seed 走 Local API、listener 守衛與 config factory 接線 | seed 走回 :5174 或守衛被移除 |
 | `node scripts/check-demo-isolation.mjs` | demo 是否引用本站 token/元件/字體 | 本站設計系統汙染 demo |
+| `node scripts/check-demo-tsconfig.mjs` | demo production `tsc` 是否排除測試檔、正式原始碼是否只 import 已宣告套件 | 本機靠 root `node_modules` 通過，CI `npm install` 卻報 TS2307 |
 | `node scripts/check-build-guard.mjs` | `build` / `prebuild:worker` 是否接了 `build-guard.mjs` listener 守衛 | production build 可撞壞 dev `.next` |
 | `node scripts/check-release-authority.mjs` | 052 已索引且 rules / skills 無 agent 自行 commit / push / deploy 指令 | agent 越權送出改動 |
 | `CHECK_PROD_PARITY=1 SEED_BASE_URL=https://aura-flowing.com node scripts/check-prod-parity.mjs` | 正式站 `BUILD_ID`、外層 demo chunk 與 `/demos/*` 靜態 assets 的 SHA256 是否與本機 `.open-next/assets` 一致（僅在例外本機 build 後由使用者執行） | 正式站部署落後或 CDN/Static Assets  serving 舊檔 |
 
-pnpm workspace 已初始化，`pnpm check`（一次跑完 10 gates）、`pnpm check:contrast`、
+pnpm workspace 已初始化，`pnpm check`（一次跑完 11 gates）、`pnpm check:contrast`、
 `pnpm check:tokens`、`pnpm check:rules`、`pnpm check:pages`、
 `pnpm check:mcp`、`pnpm check:ports`、`pnpm check:local-seed`、
-`pnpm check:demo-isolation`、`pnpm check:build-guard`、
-`pnpm check:release-authority` 為等價指令。
+`pnpm check:demo-isolation`、`pnpm check:demo-tsconfig`、
+`pnpm check:build-guard`、`pnpm check:release-authority` 為等價指令。
 
 `check-visual-tokens.mjs` 與 `check-mcp-calls.mjs` 在應用程式碼還不存在時
 會 exit code 2，代表「無可掃描內容」而非失敗；`check-all.mjs` 會把它們標為 SKIP。

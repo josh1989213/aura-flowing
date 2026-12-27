@@ -74,4 +74,22 @@ ffmpeg -sseof -0.1 -i "content/media/maker-portrait.mp4" `
 - `pnpm typecheck`：exit 0；`pnpm lint`：exit 0（0 errors、4 warnings）
 - `pnpm test`：34/35 檔、242/242 tests 通過；既有 `scripts/local-payload.test.ts` 因 jsdom `TextEncoder instanceof Uint8Array` 環境不相容失敗（與本次改動無關）
 
+### CI 建置失敗修正：architecture-studio tsconfig 排除測試檔（2026-12-28）
+
+- **根因**：CI（`pnpm build:worker` → `prebuild:worker` → `build-demos.mjs` → demo `npm run build` = `tsc && vite build`）
+  在 `apps/demos/architecture-studio` 下用 `npm install` 裝獨立套件；`tsconfig.json` 的 `include: ["src"]`
+  把新增的 `WorksSection.test.tsx` 納入 `tsc`，但 demo 的 `package.json` 沒有 `@testing-library/react`。
+  本機能過是因為 Node 向上查找到 root pnpm workspace 的 `@testing-library/react`（React 19），
+  而 demo 自身是 React 18，把 `@testing-library/react` 加進 demo 還會引發雙 React 版本的
+  `Objects are not valid as a React child`，因此不應把測試依賴塞進 demo production 依賴。
+- **修正**：`apps/demos/architecture-studio/tsconfig.json` 加
+  `"exclude": ["src/**/*.test.ts", "src/**/*.test.tsx"]`，讓 `tsc && vite build` 只檢查正式原始碼；
+  測試仍由 `pnpm test`（Vitest + root RTL）執行。
+- **驗證**：demo `npm run build` exit 0（`index-BAYZvzMV.js`）、`pnpm test` 44/44 pass、
+  `pnpm typecheck` exit 0、`node scripts/check-all.mjs` 10/10 PASS、CI-like isolated `tsc` exit 0。
+- **防護落地**：新增第 11 支 gate `scripts/check-demo-tsconfig.mjs`（排除測試檔 +
+  正式原始碼僅 import 已宣告套件），接進 `check-all.mjs` 與根 `package.json`；
+  同步 030／041／042／043／`AGENTS.md` 與 feedback
+  `runs/feedback/20261228-demo-tsc-includes-test-files.md`。
+
 
