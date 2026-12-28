@@ -106,7 +106,13 @@ posts 的 tags、`apps/demos/*` 的四個 demo。
 | `/blog/mobile-menu-motion` | gsap mobile menu animation | 資訊 | 文章本體 |
 | `/blog/ink-ring-to-seal` | canvas ink ring animation | 資訊 | 文章本體 |
 | `/blog/principle-card-stack` | gsap scrolltrigger card stack | 資訊 | 文章本體 |
+| `/blog/section-weighted-daylight` | three.js scroll progress sections | 資訊 | 文章本體（對應 `apps/demos/architecture-studio/src/scene/progress.ts`） |
+| `/blog/tower-yaw-shadow-sweep` | three.js rotating building shadow | 資訊 | 文章本體（對應 `src/scene/sun.ts` 的 `shadowGroundPoint`） |
+| `/blog/dusk-tower-visibility` | three.js dusk lighting contrast | 資訊 | 文章本體（對應 `src/scene/sun.ts` 的 `skyAt`） |
 | `/inspiration/card-stack-3d` | gsap scrolltrigger pin duration | 資訊 | 文章本體 |
+| `/inspiration/section-weighted-daylight` | three.js scroll progress sections | 資訊 | 文章本體（對應 `apps/demos/architecture-studio/src/scene/progress.ts`） |
+| `/inspiration/tower-yaw-shadow-sweep` | three.js shadow ground projection formula | 資訊 | 文章本體（對應 `src/scene/sun.ts` 的 `shadowGroundPoint`） |
+| `/inspiration/dusk-visibility` | three.js dusk sky gradient threshold | 資訊 | 文章本體（對應 `src/scene/sun.ts` 的 `skyAt`） |
 | `/about` | freelance web developer taipei | 商業 | `content/settings.md` 地點 |
 | `/contact` | hire gsap three.js developer | 商業 | `aboutIntro` |
 
@@ -132,7 +138,13 @@ posts 的 tags、`apps/demos/*` 的四個 demo。
 | `/zh-TW/blog/mobile-menu-motion` | GSAP 手機選單 動畫 | 資訊 | 文章本體 |
 | `/zh-TW/blog/ink-ring-to-seal` | Canvas 墨環 動畫 | 資訊 | 文章本體 |
 | `/zh-TW/blog/principle-card-stack` | GSAP 卡片堆疊 翻卡 動效 | 資訊 | 文章本體 |
+| `/zh-TW/blog/section-weighted-daylight` | three.js 捲動進度 段落等權重 | 資訊 | 文章本體 |
+| `/zh-TW/blog/tower-yaw-shadow-sweep` | three.js 大樓旋轉 影子同步 | 資訊 | 文章本體 |
+| `/zh-TW/blog/dusk-tower-visibility` | three.js 日落 大樓 可見性 | 資訊 | 文章本體 |
 | `/zh-TW/inspiration/card-stack-3d` | GSAP 釘住捲動 距離 | 資訊 | 文章本體 |
+| `/zh-TW/inspiration/section-weighted-daylight` | three.js 捲動進度 段落錨點 | 資訊 | 文章本體 |
+| `/zh-TW/inspiration/tower-yaw-shadow-sweep` | three.js 地面影子 投影公式 | 資訊 | 文章本體 |
+| `/zh-TW/inspiration/dusk-visibility` | three.js 暮色 天空 漸層 下限 | 資訊 | 文章本體 |
 | `/zh-TW/about` | 台北 自由接案 網頁開發 | 商業 | `content/settings.md` 地點 |
 | `/zh-TW/contact` | GSAP three.js 接案 開發 | 商業 | `zhAboutIntro` |
 

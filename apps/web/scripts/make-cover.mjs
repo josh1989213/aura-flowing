@@ -203,6 +203,27 @@ const THEMES = {
     cards: 5,
     seal: 'top-right',
   },
+  // Three architecture daylight covers. Each names its own motif rather than
+  // reusing the ink wash: sunpath (equal-weight bands), shadow-plan (tower
+  // elevation + ground sweep) and dusk-band (luminance floor at dusk).
+  'section-weighted-daylight': {
+    motif: 'sunpath',
+    steps: 5,
+    seal: 'bottom-right',
+    wash: 0.25,
+  },
+  'tower-yaw-shadow-sweep': {
+    motif: 'shadow-plan',
+    steps: 5,
+    seal: 'bottom-right',
+    wash: 0.2,
+  },
+  'dusk-visibility': {
+    motif: 'dusk-band',
+    steps: 5,
+    seal: 'bottom-right',
+    wash: 0.15,
+  },
 }
 
 const THEME_NAMES = Object.keys(THEMES)
@@ -574,6 +595,126 @@ function deckLayers(theme, rand) {
   </g>`
 }
 
+/**
+ * The sunpath motif: five equal-weight section ticks along a spine, a dotted
+ * sun arc rising from 18° to 60°, and progressively angled ground shadows.
+ * The cover is the section map itself, not an ink wash.
+ */
+function sunpathLayers(theme) {
+  const count = theme.steps ?? 5
+  const spineX = SAFE_X0 + SAFE_W * 0.14
+  const x1 = SAFE_X0 + SAFE_W * 0.82
+  const y0 = H * 0.2
+  const y1 = H * 0.8
+
+  const ticks = Array.from({ length: count }, (_, i) => {
+    const t = i / (count - 1)
+    const y = y0 + (y1 - y0) * t
+    const len = 90 + (1 - Math.sin(Math.PI * t)) * 120
+    return `<g filter="url(#raggedFine)">
+      <line x1="${spineX.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y.toFixed(1)}"
+        stroke="${TOKEN.indigo800}" stroke-width="1.5" opacity="${(0.35 + t * 0.35).toFixed(3)}"/>
+      <text x="${(spineX - 74).toFixed(1)}" y="${(y + 11).toFixed(1)}"
+        font-family="Consolas, 'Courier New', monospace" font-size="30" letter-spacing="4"
+        fill="${TOKEN.indigo900}" opacity="0.8">${String(i + 1).padStart(2, '0')}</text>
+      <rect x="${(spineX + 180 + t * 360).toFixed(1)}" y="${(y + 12).toFixed(1)}"
+        width="${len.toFixed(1)}" height="3" fill="${TOKEN.indigo800}" opacity="0.45"/>
+    </g>`
+  }).join('\n    ')
+
+  const arcPoints = Array.from({ length: 28 }, (_, i) => {
+    const t = i / 27
+    const x = spineX + 120 + t * (x1 - spineX - 180)
+    const y = H * (0.62 - 0.42 * Math.sin(Math.PI * t))
+    return `${x.toFixed(1)},${y.toFixed(1)}`
+  }).join(' ')
+
+  return `  <g>
+    <polyline points="${arcPoints}" fill="none" stroke="${TOKEN.indigo300}" stroke-width="5"
+      stroke-dasharray="14 12" opacity="0.85" filter="url(#raggedFine)"/>
+    ${ticks}
+  </g>`
+}
+
+/**
+ * The shadow-plan motif: a gridded tower elevation above five ground shadow
+ * bands sweeping across the plane as p goes 0..1.
+ */
+function shadowPlanLayers(theme) {
+  const count = theme.steps ?? 5
+  const cx = SAFE_X0 + SAFE_W * 0.44
+  const towerW = SAFE_W * 0.18
+  const towerTop = H * 0.16
+  const groundY = H * 0.58
+
+  const grid = Array.from({ length: 9 }, (_, i) => {
+    const y = towerTop + ((groundY - towerTop) * i) / 8
+    return `<line x1="${(cx - towerW / 2).toFixed(1)}" y1="${y.toFixed(1)}"
+      x2="${(cx + towerW / 2).toFixed(1)}" y2="${y.toFixed(1)}"
+      stroke="${TOKEN.indigo800}" stroke-width="2" opacity="0.55"/>`
+  }).join('\n    ')
+  const mullions = [-0.25, 0, 0.25]
+    .map((q) => {
+      const x = cx + towerW * q
+      return `<line x1="${x.toFixed(1)}" y1="${towerTop.toFixed(1)}" x2="${x.toFixed(1)}" y2="${groundY.toFixed(1)}"
+        stroke="${TOKEN.indigo900}" stroke-width="1.5" opacity="0.45"/>`
+    })
+    .join('\n    ')
+
+  const shadows = Array.from({ length: count }, (_, i) => {
+    const t = i / (count - 1)
+    const y = groundY + 55 + i * 62
+    const shift = (0.5 - t) * SAFE_W * 0.56
+    const x0 = cx + shift - 90
+    return `<rect x="${x0.toFixed(1)}" y="${y.toFixed(1)}" width="180" height="5"
+      fill="${TOKEN.indigo800}" opacity="${(0.25 + t * 0.45).toFixed(3)}" filter="url(#raggedFine)"/>`
+  }).join('\n    ')
+
+  return `  <g filter="url(#raggedFine)">
+    <rect x="${(cx - towerW / 2).toFixed(1)}" y="${towerTop.toFixed(1)}"
+      width="${towerW.toFixed(1)}" height="${(groundY - towerTop).toFixed(1)}"
+      fill="none" stroke="${TOKEN.sumi}" stroke-width="3" opacity="0.8"/>
+    ${grid}
+    ${mullions}
+    <line x1="${(SAFE_X0 + SAFE_W * 0.08).toFixed(1)}" y1="${groundY.toFixed(1)}"
+      x2="${(SAFE_X0 + SAFE_W * 0.84).toFixed(1)}" y2="${groundY.toFixed(1)}"
+      stroke="${TOKEN.sumi}" stroke-width="2" opacity="0.6"/>
+    ${shadows}
+  </g>`
+}
+
+/**
+ * The dusk-band motif: a muted horizon, a crisp indigo-outlined tower and five
+ * luminance bands encoding the visibility floor at p = 1. No orange wash —
+ * the subject is precisely what stays readable when dusk settles.
+ */
+function duskBandLayers(theme) {
+  const count = theme.steps ?? 5
+  const horizonY = H * 0.72
+  const cx = SAFE_X0 + SAFE_W * 0.4
+  const towerW = SAFE_W * 0.16
+  const towerTop = H * 0.2
+
+  const bands = Array.from({ length: count }, (_, i) => {
+    const y = H * (0.28 + i * 0.1)
+    return `<rect x="${(SAFE_X0 + SAFE_W * 0.68).toFixed(1)}" y="${y.toFixed(1)}"
+      width="${(SAFE_W * 0.2).toFixed(1)}" height="4"
+      fill="${TOKEN.indigo800}" opacity="${(0.2 + i * 0.12).toFixed(3)}"/>`
+  }).join('\n    ')
+
+  return `  <g filter="url(#raggedFine)">
+    <rect x="${(SAFE_X0 + SAFE_W * 0.04).toFixed(1)}" y="${horizonY.toFixed(1)}"
+      width="${(SAFE_W * 0.82).toFixed(1)}" height="3" fill="${TOKEN.sumi}" opacity="0.55"/>
+    <rect x="${(cx - towerW / 2).toFixed(1)}" y="${towerTop.toFixed(1)}"
+      width="${towerW.toFixed(1)}" height="${(horizonY - towerTop).toFixed(1)}"
+      fill="${TOKEN.sumi}" opacity="0.28"/>
+    <rect x="${(cx - towerW / 2).toFixed(1)}" y="${towerTop.toFixed(1)}"
+      width="${towerW.toFixed(1)}" height="${(horizonY - towerTop).toFixed(1)}"
+      fill="none" stroke="${TOKEN.indigo300}" stroke-width="4" opacity="0.95"/>
+    ${bands}
+  </g>`
+}
+
 export function coverSvg({ slug, seed = 0, theme: themeOverride }) {
   const rand = prng(hash(slug) ^ (seed * 2654435761))
   const theme = themeOverride
@@ -677,6 +818,36 @@ export function coverSvg({ slug, seed = 0, theme: themeOverride }) {
     ${sealEdgeDef}`
     subject = deckLayers(theme, rand)
     washOpacity = 0.3
+  } else if (motif === 'sunpath') {
+    defs = `${washDef}
+    <filter id="raggedFine" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" seed="${seed + 7}" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="8" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    ${grainDef}
+    ${sealEdgeDef}`
+    subject = sunpathLayers(theme)
+    washOpacity = theme.wash ?? 0.25
+  } else if (motif === 'shadow-plan') {
+    defs = `${washDef}
+    <filter id="raggedFine" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" seed="${seed + 7}" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="8" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    ${grainDef}
+    ${sealEdgeDef}`
+    subject = shadowPlanLayers(theme)
+    washOpacity = theme.wash ?? 0.2
+  } else if (motif === 'dusk-band') {
+    defs = `${washDef}
+    <filter id="raggedFine" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" seed="${seed + 7}" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="8" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    ${grainDef}
+    ${sealEdgeDef}`
+    subject = duskBandLayers(theme)
+    washOpacity = theme.wash ?? 0.15
   } else {
     defs = `<radialGradient id="ink" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="${TOKEN.sumi}" stop-opacity="0.95"/>

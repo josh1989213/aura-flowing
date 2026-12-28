@@ -35,6 +35,9 @@ export const demoStageBlock: Block = {
         { label: 'Ink Particles（three.js）', value: 'ink-particles' },
         { label: 'Ring to Ink（three.js shader）', value: 'ring-to-ink' },
         { label: 'Card Stack 3D（GSAP ScrollTrigger）', value: 'card-stack' },
+        { label: 'Section-Weighted Daylight（分段日照進度）', value: 'daylight-sections' },
+        { label: 'Tower Yaw × Shadow Sweep（塔體微轉與影子）', value: 'tower-shadow' },
+        { label: 'Dusk Visibility（暮色可見性）', value: 'dusk-visibility' },
       ],
     },
     {

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 
-import { getPosts } from '@/lib/queries'
+import { getInspirations, getPosts } from '@/lib/queries'
 import { localePath, siteUrl } from '@/lib/seo'
 import type { Locale } from '@/i18n/routing'
 
@@ -28,9 +28,11 @@ export async function GET() {
   const base = siteUrl()
   if (!base) return new NextResponse('Not found', { status: 404 })
 
-  const [enPosts, zhPosts] = await Promise.all([
+  const [enPosts, zhPosts, enInspirations, zhInspirations] = await Promise.all([
     getPosts('en', { limit: 50 }),
     getPosts('zh-TW', { limit: 50 }),
+    getInspirations('en', { limit: 50 }),
+    getInspirations('zh-TW', { limit: 50 }),
   ])
 
   const pageLines = PAGES.flatMap((path) =>
@@ -39,10 +41,14 @@ export async function GET() {
     ),
   )
 
-  const postLines = (locale: Locale, posts: Awaited<ReturnType<typeof getPosts>>) =>
-    posts.map(
-      (post) =>
-        `- [${post.title}](${base}${localePath(locale, `/blog/${encodeURIComponent(post.slug)}`)}): ${post.excerpt}`,
+  const itemLines = (
+    locale: Locale,
+    basePath: string,
+    items: Awaited<ReturnType<typeof getPosts>> | Awaited<ReturnType<typeof getInspirations>>,
+  ) =>
+    items.map(
+      (item) =>
+        `- [${item.title}](${base}${localePath(locale, `${basePath}/${encodeURIComponent(item.slug)}`)}): ${item.excerpt}`,
     )
 
   const body = [
@@ -56,11 +62,19 @@ export async function GET() {
     '',
     '## Blog (English)',
     '',
-    ...postLines('en', enPosts),
+    ...itemLines('en', '/blog', enPosts),
     '',
     '## Blog (中文)',
     '',
-    ...postLines('zh-TW', zhPosts),
+    ...itemLines('zh-TW', '/blog', zhPosts),
+    '',
+    '## Inspirations (English)',
+    '',
+    ...itemLines('en', '/inspiration', enInspirations),
+    '',
+    '## Inspirations (中文)',
+    '',
+    ...itemLines('zh-TW', '/inspiration', zhInspirations),
     '',
     '## Optional',
     '',

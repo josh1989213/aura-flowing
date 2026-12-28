@@ -208,3 +208,6 @@
 | `ink-particles` | three.js 粒子 |
 | `ring-to-ink` | three.js shader：同心圓經 domain warp 被墨吃掉 |
 | `card-stack` | GSAP ScrollTrigger：3D 卡片堆疊（五張和紙色中央朱印卡）；展牆 hover 均速抽走 1–2 張，文章舞台右側靛藍捲軸 bar 上下拖曳抽卡／回卡 |
+| `daylight-sections` | Canvas：五段等權重日照時間軸；展牆 hover 均速走過前兩段，文章舞台右側靛藍 bar 拖曳／鍵盤前後移動 |
+| `tower-shadow` | Canvas：塔體 12° 有限微轉 × 地面影子掃動（共用 `sunVector`）；右側靛藍 bar 拖曳／鍵盤控制 |
+| `dusk-visibility` | Canvas：正午至暮灰的天空混合與大樓可見性下限；右側靛藍 bar 拖曳／鍵盤，附舊端點對照 |

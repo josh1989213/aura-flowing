@@ -53,6 +53,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const collections = [
     { collection: 'posts' as const, basePath: '/blog', priority: 0.8 },
     { collection: 'projects' as const, basePath: '/works', priority: 0.8 },
+    { collection: 'inspirations' as const, basePath: '/inspiration', priority: 0.7 },
   ]
 
   const dynamicEntries = await Promise.all(

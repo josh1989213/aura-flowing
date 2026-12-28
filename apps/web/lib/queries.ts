@@ -164,7 +164,7 @@ export async function getPostBySlug(locale: Locale, slug: string) {
  * recomputing the alternate from one locale's slug produces a URL that does not
  * exist, and Google drops the whole hreflang group when it is inconsistent.
  */
-export async function getLocalizedEntries(collection: 'posts' | 'projects') {
+export async function getLocalizedEntries(collection: 'posts' | 'projects' | 'inspirations') {
   const payload = await getPayloadClient()
 
   const perLocale = await Promise.all(

@@ -218,7 +218,15 @@ export function faqFromContent(
  * component registry) so the server, the tests and the Payload admin all use
  * one list without importing any client code.
  */
-export const DEMO_KEYS = ['hover-ink', 'ink-particles', 'ring-to-ink', 'card-stack'] as const
+export const DEMO_KEYS = [
+  'hover-ink',
+  'ink-particles',
+  'ring-to-ink',
+  'card-stack',
+  'daylight-sections',
+  'tower-shadow',
+  'dusk-visibility',
+] as const
 export type DemoKey = (typeof DEMO_KEYS)[number]
 
 const DEMO_BASE = '/inspiration-demos/'

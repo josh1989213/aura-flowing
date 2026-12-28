@@ -21,12 +21,26 @@ const hoverInk = dynamic(() => import('./demos/HoverInk'), { ssr: false })
 const inkParticles = dynamic(() => import('./demos/InkParticles'), { ssr: false })
 const ringToInk = dynamic(() => import('./demos/RingToInk'), { ssr: false })
 const cardStack = dynamic(() => import('./demos/CardStack3D'), { ssr: false })
+const daylightSections = dynamic(
+  () => import('./demos/DaylightDemos').then((m) => m.DaylightSections),
+  { ssr: false },
+)
+const towerShadow = dynamic(() => import('./demos/DaylightDemos').then((m) => m.TowerShadow), {
+  ssr: false,
+})
+const duskVisibility = dynamic(
+  () => import('./demos/DaylightDemos').then((m) => m.DuskVisibility),
+  { ssr: false },
+)
 
 const REGISTRY = {
   'hover-ink': hoverInk,
   'ink-particles': inkParticles,
   'ring-to-ink': ringToInk,
   'card-stack': cardStack,
+  'daylight-sections': daylightSections,
+  'tower-shadow': towerShadow,
+  'dusk-visibility': duskVisibility,
 } satisfies Record<DemoKey, ComponentType<DemoProps>>
 
 export const DEMO_KEY_SET: ReadonlySet<string> = new Set(DEMO_KEYS)
