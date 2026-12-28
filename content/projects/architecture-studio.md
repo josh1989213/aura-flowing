@@ -8,41 +8,41 @@ order: 1
 featured: true
 demoSlug: architecture-studio
 demoKind: embedded
+cover: architecture-studio-preview.webp
+cardVideo: architecture-studio-preview.mp4
 tags: [gsap, three.js]
-tech: [GSAP ScrollTrigger with pinned sections, SVG stroke-dashoffset line drawing, three.js point cloud, pixel ratio capped at 2]
+tech: [Section-weighted daylight progress, Finite tower yaw with shadow map, Pointer-driven exposure meter, Harbour-style works drawer]
 interactions:
-  - Move pointer => Layers parallax and the scene tilts
-  - Scroll => Sections pin and draw in sequence
-  - Click => Palette shifts between two moods
+  - Scroll => Dawn-to-dusk sky and sun sweep across the tower
+  - Scroll => Tower rotates 0-12deg as the ground shadow tracks the sun
+  - Move pointer => Designer exposure meter readouts respond
+  - Click => Completed works open in a focused harbour drawer
 zhInteractions:
-  - 移動滑鼠 => 圖層視差、場景隨之傾斜
-  - 滾動 => 區段依序釘住並繪製
-  - 點擊 => 色盤在兩種情緒間切換
-summary: An interactive architecture showcase built for the demo repertoire.
-zhSummary: 為展示專案系列打造的互動建築網站。
-designConcept: "Ink on paper: a restrained palette, one accent, and motion that follows the pointer instead of playing on a loop. Art direction: warm paper ground, sumi linework, blueprint-thin rules."
-zhDesignConcept: 紙上落墨：克制的色盤、唯一的強調色，動效跟隨指標而不是無限循環。美術方向：暖紙底、墨線、藍圖般的細線。
+  - 滾動 => 天空與日照從晨光掃到暮色
+  - 滾動 => 塔樓微轉 0-12度，地面影子隨太陽位移
+  - 移動滑鼠 => 設計師曝光計讀數隨之變化
+  - 點擊 => 完工建築以港灣式抽屜聚焦展開
+summary: Scroll-driven daylight, tower yaw and shadow sweep turn structural beauty into an operable time system.
+zhSummary: 以捲動驅動的日照、塔樓微轉與影子位移，示範結構美學與日夜光影如何被實際操作。
+designConcept: "Not a played animation but an operable time system: scrolling shifts the sky from cool to warm, the tower turns through a finite angle, and the ground shadow sweeps with the sun. Six fictional works and a designer exposure meter form a daylight showcase for a fictional architecture studio."
+zhDesignConcept: 不是播放一段動畫，而是一套可操作的時間系統：捲動推進天空由冷至暖，大樓以有限角度轉動，影子依太陽位置在地面掃動；六件虛構建案與設計師曝光計，共同構成一場光影展示。
 status: published
 ---
 
-This is the Architecture Studio demo: a self-contained brand page that you can actually operate.
-
-Every effect is driven by interaction, so the page stays quiet until you touch it.
+This is a fiction architecture studio demo built to showcase interaction effects. The background tower, sky gradient and real shadow map are the subject of the page: scrolling moves daylight from cool morning light to a low-saturation dusk, while the facade and ground shadow stay in sync.
 
 ## What to try
 
-- Move the pointer across the hero and watch the layers parallax
-- Scroll slowly: sections pin, then draw in sequence
-- Click the seal to shift the palette
+- Scroll slowly: the sky shifts from dawn to noon to dusk, and the tower yaws as its shadow sweeps across the ground
+- Move the pointer over a designer card: the exposure meter responds to your pointer
+- Click one of the six completed works to open the focused harbour drawer
 
 <!--:zh-TW-->
 
-這是建築事務所展示專案：一個可以真正操作的獨立品牌頁。
-
-每個效果都由互動驅動，所以頁面在您碰它之前保持安靜。
+這是為效果展示而建的虛擬建築事務所 Demo。背景大樓、天空漸層與真實投影就是頁面的主體：捲動時，光從清冷晨間走到低飽和暮色，立面受光與地面影子始終保持一致，以日夜時間敘事呈現結構美學與冷暖色調的交會。
 
 ## 可以試試
 
-- 在 hero 上移動滑鼠，看圖層視差
-- 慢慢滾動：區段會釘住，然後依序繪製
-- 點一下印記，切換色盤
+- 慢慢捲動：天空從日出、正午走到暮色，塔樓微轉，影子在地面橫掃
+- 在設計師卡片上移動滑鼠：曝光計讀數隨之變化
+- 點選六件完工建築之一：以港灣式抽屜聚焦展開

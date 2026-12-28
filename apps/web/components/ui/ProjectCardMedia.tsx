@@ -83,7 +83,7 @@ export function ProjectCardMedia({
 
   return (
     <div
-      className="relative h-full w-full"
+      className="relative h-full w-full bg-sumi-900"
       onMouseEnter={() => { if (!isTouch) requestPlay() }}
       onMouseLeave={() => { if (!isTouch) stopPlay() }}
       onPointerDown={(e) => {
@@ -98,7 +98,7 @@ export function ProjectCardMedia({
           src={posterUrl}
           alt={posterAlt}
           loading={priority ? 'eager' : 'lazy'}
-          className={`h-full w-full object-cover transition-all duration-200 ease-[var(--ease-enter)] ${
+          className={`h-full w-full object-contain transition-all duration-200 ease-[var(--ease-enter)] ${
             playing ? 'opacity-0 scale-[1.02]' : 'opacity-100 scale-100'
           }`}
         />
@@ -115,7 +115,7 @@ export function ProjectCardMedia({
           aria-hidden="true"
           preload="none"
           onError={() => setPlaying(false)}
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-200 ease-[var(--ease-enter)] ${
+          className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-200 ease-[var(--ease-enter)] ${
             playing ? 'opacity-100' : 'opacity-0'
           }`}
         />

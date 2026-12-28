@@ -26,6 +26,21 @@ describe('ProjectCardMedia', () => {
     expect(container.querySelector('video')).toBeNull()
   })
 
+  it('uses object-contain on a sumi-900 letterbox so neither poster nor video is cropped', () => {
+    const { container } = render(
+      <ProjectCardMedia
+        posterUrl="/api/media/file/arch-1.svg"
+        posterAlt="Architecture Studio"
+        videoUrl="/api/media/file/aura-flowing-preview.mp4"
+      />,
+    )
+
+    const root = container.firstElementChild
+    expect(root).toHaveClass('bg-sumi-900')
+    expect(container.querySelector('img')).toHaveClass('object-contain')
+    expect(container.querySelector('video')).toHaveClass('object-contain')
+  })
+
   it('renders a hidden, not-preloaded video when a videoUrl is given', () => {
     const { container } = render(
       <ProjectCardMedia

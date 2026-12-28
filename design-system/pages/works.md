@@ -34,22 +34,21 @@
   的規則自然成立，不需要額外分支
 - 沒有任何內容可展開時（`designConcept` 空且無 `interactionNotes`）不渲染按鈕
 
-### 卡片：hero 影片 + hover scrub
+### 卡片：hero 影片 + hover 3 秒預覽（尚未實作 scrub）
 
 卡片 hero 區是一段預錄的互動影片，不是 iframe：
 
-- 影片 16:10、`muted` `playsinline` `preload="metadata"`、`aria-hidden="true"`
+- 影片 16:10 容器、`muted` `playsInline`、`preload="none"`、`aria-hidden="true"`
   （卡片本身是 `<a>`，可讀資訊由下方文字提供）
-- **桌機 hover**：
-  - 影片播放，`video.currentTime` 隨滑鼠在卡片內的 X 位置 scrub
-    （`requestAnimationFrame` 節流；以 `video.duration` 換算）
-  - 卡片微傾斜：`rotateX/rotateY` 依游標位置，**上限 3deg**，`transform` 實作
-  - 「View demo」標籤跟隨游標（`gsap.quickTo`，阻尼 0.3）
-  - 此互動屬 **流**（方向跟隨游標），標記 `data-motion="current"`
-- **同一時間最多一張卡片影片在播放**：任一卡片 hover 時，暫停其他卡片
+- **桌機 hover**：`ProjectCardMedia` 播放影片，`PREVIEW_DURATION_MS = 3000`
+  3 秒後停並重置回 poster；離開卡片立即停。影片與 poster 皆以 `object-contain`
+  置於 `--sumi-900` 墨底上，非 16:10 來源完整顯示、不裁切左右（letterbox）
 - **手機**（`matchMedia` 無 hover）：不做 scrub；點一下播放，再點一下進入 demo
 - **`prefers-reduced-motion: reduce`**：不載入影片，只顯示 `cardPoster` 靜圖
 - **無 `cardVideo`**：只顯示 `cardPoster`，不渲染 `<video>`
+- **待辦（與 UX-025 的差距）**：規格原訂的 `video.currentTime` 隨滑鼠 X 位置 scrub、
+  卡片 ≤3deg 微傾斜與「View demo」標籤跟游標尚未實作；補上時屬 L3 動效改動，
+  影片需重錄為 8–12 秒。此互動歸類為**流**（方向跟隨游標），標記 `data-motion="current"`
 - 卡片點擊目標依 `demoKind`：
   - `embedded` → `/demo/[slug]`
   - `site`（本站）→ `/`
