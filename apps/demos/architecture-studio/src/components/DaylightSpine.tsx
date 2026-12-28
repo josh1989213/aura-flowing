@@ -1,14 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { createProgressSource } from '../scene/progress'
 import type { Dictionary } from '../i18n'
 
 interface DaylightSpineProps {
   content: Dictionary['credentialsContent']
 }
 
-const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
-
 /**
- * 全頁宏觀日照縱軸：讀取與 TowerScene 相同的全頁捲動進度 p，
+ * 全頁宏觀日照縱軸：讀取與 TowerScene 相同的分段捲動進度 p，
  * 以左緣 1px 垂直軌道與 transform 游標視覺化 06:00 → 12:00 → 17:30。
  * 刻度按鈕只做段落跳轉，不控制設計師卡片的聚光。
  */
@@ -37,12 +36,11 @@ export const DaylightSpine: React.FC<DaylightSpineProps> = ({ content }) => {
   useEffect(() => {
     const track = trackRef.current
     if (!track) return
+    const progress = createProgressSource()
     let raf = 0
     const update = () => {
       raf = 0
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight
-      const p = clamp01(window.scrollY / Math.max(maxScroll, 1))
-      track.style.setProperty('--spine-progress', String(p))
+      track.style.setProperty('--spine-progress', String(progress.get()))
     }
     const schedule = () => {
       if (raf) return
@@ -59,8 +57,8 @@ export const DaylightSpine: React.FC<DaylightSpineProps> = ({ content }) => {
   }, [])
 
   const jumpTo = (ratio: number) => {
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight
-    window.scrollTo({ top: maxScroll * ratio, behavior: reduced ? 'auto' : 'smooth' })
+    const progress = createProgressSource()
+    window.scrollTo({ top: progress.scrollToProgress(ratio), behavior: reduced ? 'auto' : 'smooth' })
   }
 
   return (

@@ -79,7 +79,7 @@ const App: React.FC = () => {
         <DaylightSpine content={t.credentialsContent} />
         <MaterialStack>
           {/* Hero */}
-          <section className="demo-hero" style={{ minHeight: '100svh', display: 'flex', flexDirection: 'column', position: 'relative' }}>
+          <section className="demo-hero" data-daylight-anchor="hero" style={{ minHeight: '100svh', display: 'flex', flexDirection: 'column', position: 'relative' }}>
             <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(2rem, 9vw, 6rem)', fontWeight: 700, lineHeight: 1.1, marginBottom: '1rem' }}>
               {t.title}
             </h1>
@@ -95,7 +95,7 @@ const App: React.FC = () => {
           <WorksSection content={t.worksContent} title={t.works} />
 
           {/* Process / Construction Timeline */}
-          <section className="demo-section" style={{ borderTop: '2px solid var(--concrete-800)', background: 'rgba(44,44,44,0.55)' }}>
+          <section className="demo-section section-scrim-horizontal" data-daylight-anchor="process" style={{ borderTop: '2px solid var(--concrete-800)' }}>
             <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', marginBottom: '2rem' }}>{t.process}</h2>
             <div style={{ position: 'relative', display: 'flex', gap: '2rem', flexWrap: 'wrap', justifyContent: 'center' }}>
               {/* SVG Timeline */}
@@ -143,7 +143,7 @@ const App: React.FC = () => {
           <CredentialsSection content={t.credentialsContent} title={t.credentials} />
 
           {/* Contact */}
-          <section className="demo-section" style={{ borderTop: '2px solid var(--concrete-800)', background: 'rgba(44,44,44,0.55)' }}>
+          <section className="demo-section section-scrim-horizontal" data-daylight-anchor="contact" style={{ borderTop: '2px solid var(--concrete-800)' }}>
             <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', marginBottom: '2rem' }}>{t.contact}</h2>
             <form style={{ maxWidth: '600px' }}>
               <input type="text" placeholder={t.contactForm.name} aria-label={t.contactForm.name} style={{ width: '100%', padding: '1rem', marginBottom: '1rem', border: '1px solid var(--concrete-800)', background: 'rgba(44,44,44,0.5)', color: 'var(--concrete-100)', fontFamily: 'var(--font-body)' }} />

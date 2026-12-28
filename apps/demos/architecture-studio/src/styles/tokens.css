@@ -31,8 +31,8 @@
   --sky-dawn-horizon: #ff6b35;
   --sky-noon-zenith: #2c2c2c;
   --sky-noon-horizon: #4a4a4a;
-  --sky-dusk-zenith: #1a1a2e;
-  --sky-dusk-horizon: #e55a2b;
+  --sky-dusk-zenith: #202228;
+  --sky-dusk-horizon: #55504e;
 
   /* scrim（文字對比） */
   --scrim-strong: rgba(44, 44, 44, 0.85);
@@ -50,6 +50,12 @@
 
   /* 材質 */
   --noise-opacity: 0.08;
+}
+
+/* 內容區塊水平 scrim：左側保文字對比，右側透出背景大樓 */
+.section-scrim-horizontal,
+.demo-section.section-scrim-horizontal {
+  background: linear-gradient(90deg, var(--scrim-strong) 0%, var(--scrim-soft) 60%, transparent 100%);
 }
 
 * {
@@ -180,7 +186,6 @@ body {
 /* 設計師資質：互動曝光計卡片與全頁日照縱軸 */
 .credentials-section {
   border-top: 2px solid var(--concrete-800);
-  background: rgba(44, 44, 44, 0.55);
 }
 .credentials-heading {
   font-family: var(--font-display);

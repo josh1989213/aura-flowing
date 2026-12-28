@@ -74,8 +74,9 @@ export const WorksSection: React.FC<WorksSectionProps> = ({ content, title }) =>
 
   return (
     <section
-      className="demo-section works-section"
-      style={{ borderTop: '2px solid var(--concrete-800)', background: 'rgba(44,44,44,0.55)' }}
+      className="demo-section works-section section-scrim-horizontal"
+      data-daylight-anchor="works"
+      style={{ borderTop: '2px solid var(--concrete-800)' }}
     >
       <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', marginBottom: '2rem' }}>{title}</h2>
 

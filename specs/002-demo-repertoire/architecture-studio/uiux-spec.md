@@ -67,8 +67,27 @@
 - 塔狀量體：層層挑出的樓板 + 垂直格柵 + 退縮核心
 - 色調：深色鋼材 `#2A3340` + 酸性黑 `#0F1218`（混凝土底上不使用混凝土）
 - 太陽隨滾動橫越畫面：日出（左低空）→ 正午（正上方）→ 日落（右低空）
-- 陰影：真 shadow map，條件重烘（角度變化 > 0.5°）
-- 天空漸層：dawn / noon / dusk 三停點混合
+- **分段進度**：不再用 `scrollY / (scrollHeight - innerHeight)` 直接映射，改由五個主要
+  `<section>` 的 `data-daylight-anchor` 錨點等權重分配（每段 0.2，
+  `sectionProgress` 純函式）；`TowerScene` 與 `DaylightSpine` 共用 `createProgressSource()`。
+  手機 Works 單欄拉長不再把後段擠進 `p ≈ 0.9–1.0` 的飽和尾巴
+- **有限角度旋轉 × 影子位移**（同一 `p` 驅動，兩個不同物理量）：
+  - 大樓本體 `θ_T(p) = 12°·p`（有限、單向）；鏡頭有限繞行 `-12° → +12°`，
+    手機取消 `0.4×` 折減改 `0.8×`
+  - 太陽向量 `S(p) = r(p)(cos e sin a, sin e, cos e cos a)`，
+    `a(p) = -75° + 150°p`、`e(p) = 18° + 42° sin(πp)`、`r(p) = 30 + 10p`；
+    `sway` 只微調光色／強度，**不改方位**
+  - 地面影子 `G(p) = B - (H / S_y)(S_x, S_z)`、`a_shadow(p) = a(p) + 180°`
+    （`H = 9.86`）；影子的方向與位移由太陽決定，形狀由旋轉後的塔體經 shadow map 投射
+  - `a_shadow(p) - θ_T(p)` 從 `105° → 243°` 單調不反轉
+  - 仰角下限 `18°`、`intensity ≥ 0.70`、`warmth ≤ 0.40`、`skyAt(1).dusk ≤ 0.55`，
+    搭配低強度 hemi／fill 補光與中性暮灰端點，日落大樓暗面仍可辨識
+- 陰影：真 shadow map，正交範圍覆蓋 `G(p)` 掃動（`±36`）；
+  條件重烘（太陽角度或 `θ_T` 任一變化 > 0.5°）
+- 天空漸層：dawn / noon / dusk 三停點混合（`--sky-dusk-zenith: #202228`、
+  `--sky-dusk-horizon: #55504e`），尾段落在低飽和暮灰而非整片橘；
+  決策見 `runs/decisions/2026-12-28-architecture-daylight-progress.md` 與
+  `runs/decisions/2026-12-28-architecture-dusk-visibility.md`
 
 ### 降級
 
@@ -84,10 +103,11 @@
   - `TowerStatic`：`left: 50%; translateX(-50%)`，
     `width: min(78vw, 420px); height: 50vh`，`preserveAspectRatio="xMidYMax"`
   - `TowerScene`：`tower.position.x = 0`、`camera.fov = 56`、`camera.position = (-0.6, 4.31, 10.5)`，
-    捲動時鏡頭 horizontal parallax 縮為桌機的 0.4 倍，維持底部置中與文字可讀性
+    捲動時鏡頭 horizontal parallax 為桌機的 0.8 倍（不再停滯），維持底部置中與文字可讀性
 - 響應式版面：section padding 桌機 `4rem` / 平板（<=1023px）`2rem` /
   手機（<=640px）`1.25rem 1rem`；手機卡片單欄、`AxonometricView` 偏移歸零
-- 文字區塊加 scrim（`--scrim-strong` → `--scrim-soft`）確保對比 ≥ 4.5:1
+- 文字區塊加 scrim（`--scrim-strong` → `--scrim-soft` → `transparent` 水平漸層，
+  `.section-scrim-horizontal`）確保對比 ≥ 4.5:1 且右側大樓不被全幅灰簾吞沒
 - 卡片底色改半透明，讓大樓透出
 - 天空權重 `--sky-dawn / --sky-noon / --sky-dusk` 由 `TowerScene` 回報至 `.tower-backdrop`，
   三層漸層疊合讓日出／正午／日落肉眼可見（`TowerBackdrop.tsx` + `tokens.css`）

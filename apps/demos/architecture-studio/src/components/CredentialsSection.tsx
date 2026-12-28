@@ -126,7 +126,8 @@ export const CredentialsSection: React.FC<CredentialsSectionProps> = ({ content,
 
   return (
     <section
-      className="demo-section credentials-section"
+      className="demo-section credentials-section section-scrim-horizontal"
+      data-daylight-anchor="credentials"
       id="credentials"
       aria-label={title}
     >
