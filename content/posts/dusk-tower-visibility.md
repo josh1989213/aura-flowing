@@ -11,12 +11,18 @@ cover: dusk-visibility-cover.webp
 ogImage: dusk-visibility-og.webp
 coverAlt: A muted dusk horizon with a crisp indigo-outlined tower silhouette and five luminance bands on washi, a vermilion AF seal at the lower right.
 publishedAt: 2026-12-28T12:00:00.000Z
+sourceProject: architecture-studio
+sourcePath: apps/demos/architecture-studio/src/scene/TowerScene.tsx
 status: published
 ---
 
 TL;DR: At `p = 1` an orange sky, orange low-angle light and dark tower surfaces shared one luminance, so the building disappeared. We clamped elevation ≥ 18°, key intensity ≥ 0.70, warmth ≤ 0.40, and dusk sky weight ≤ 0.55, then added low-intensity hemisphere and fill lights.
 
 The last beat of the architecture demo is supposed to be the most memorable: the sun low on the horizon, the sky warm, the tower standing against it. Instead the tower vanished. Not faded — gone. You could scroll past the final section and see only an orange gradient with a shadow on the ground and no building casting it.
+
+## Where this effect lives
+
+This dusk luminance fix belongs to the [Architecture Studio](/works/architecture-studio) showcase. Scroll to the final beat in [the playable demo](/demo/architecture-studio) to see the tower stay readable against the warm sky. This article records the four floors we chose; to know how the effect is made, see [the dusk visibility note](/inspiration/dusk-visibility) and the [inspiration library](/inspiration).
 
 ## Why did the tower disappear at dusk?
 
@@ -70,6 +76,10 @@ In [Dusk Visibility](/inspiration/dusk-visibility) you can drag the vertical bar
 TL;DR：在 `p = 1`，橘色暮空、低仰角橘光與深色塔體暗面落在同一個明度，建築直接消失。我們把仰角下限訂在 18°、主光強度 ≥ 0.70、色溫 ≤ 0.40、暮色天空權重 ≤ 0.55，再加上低強度半球光與補光，把輪廓救回來。
 
 建築 demo 的最後一拍本該最難忘：夕陽壓低、天空轉暖、大樓立在光前面。結果大樓不見了。不是淡出，是整棟消失：捲到最後一段，只剩一片橘色漸層與地面影子，卻看不到投射影子的建築。
+
+## 這個效果做在哪裡
+
+這份暮色可見性修正屬於 [Architecture Studio 作品](/works/architecture-studio)。在[完整可玩 Demo](/demo/architecture-studio)捲到最後一拍，就能看到大樓在暖色暮空前仍保持清晰輪廓。本文記錄這四道下限的取捨；想知道怎麼做，可以參考[暮色可見性靈感條目](/inspiration/暮色可見性)與[靈感庫](/inspiration)。
 
 ## 為什麼大樓在暮色裡消失？
 

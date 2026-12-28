@@ -6,6 +6,7 @@ import type { Locale } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
 import { getAdjacentPosts, getPostBySlug, getRelatedPosts, getSettings, resolveLocalizedSlug } from '@/lib/queries'
 import { alternates, siteUrl } from '@/lib/seo'
+import { inspirationOriginHref } from '@/lib/origin'
 import { blogPostingJsonLd, breadcrumbJsonLd } from '@/lib/jsonld'
 import { populated } from '@/lib/payload'
 import { whatsappHref } from '@/lib/whatsapp'
@@ -13,6 +14,7 @@ import type { Category, Media, Post, Tag as TagDoc } from '@/payload-types'
 
 import { RichText, extractHeadings } from '@/components/blog/RichText'
 import { JsonLd } from '@/components/seo/JsonLd'
+import { OriginCallout } from '@/components/ui/OriginCallout'
 import { ReadingTime } from '@/components/ui/ReadingTime'
 import { Seal } from '@/components/ui/Seal'
 
@@ -154,6 +156,13 @@ export default async function PostPage({
           </h1>
           <p className="mt-4 max-w-[65ch] text-[1.125rem] leading-[1.85] text-sumi-secondary">{post.excerpt}</p>
         </header>
+
+        <OriginCallout
+          locale={locale as Locale}
+          sourceProject={post.sourceProject}
+          sourcePath={post.sourcePath}
+          inspirationHref={inspirationOriginHref('posts', post.slug, locale)}
+        />
 
         {cover?.url ? (
           <figure className="mt-12">

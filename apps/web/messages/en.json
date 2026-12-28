@@ -353,5 +353,11 @@
     "body": "This site uses one small cookie to remember your language. If you accept, we also load Google Analytics to understand how the site is used; choosing necessary-only loads nothing else.",
     "accept": "Accept",
     "necessary": "Necessary only"
+  },
+  "origin": {
+    "label": "Where this effect lives",
+    "projectLink": "Full interactive work",
+    "demoLink": "Open the playable demo",
+    "inspirationLink": "Want to know how it's made? Browse the inspiration notes"
   }
 }

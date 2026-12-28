@@ -11,10 +11,16 @@ cover: mobile-menu-motion-cover.webp
 ogImage: mobile-menu-motion-og.webp
 coverAlt: Ragged indigo ink strokes forming a hamburger menu on washi paper, a vermilion AF seal at the lower right.
 publishedAt: 2026-12-20T21:00:00.000Z
+sourcePath: apps/web/components/layout/Nav.tsx
 status: published
 ---
 
 The mobile menu looked broken before any animation existed. Text sat on top of the page, half of it unreadable, as if the panel had no background at all. It had one. That was the clue that the problem was not styling.
+
+
+## Where this effect lives
+
+The mobile menu and its ink-mask transition live in the site header across every page. Open the site at a narrow width (375px) and tap the menu button to watch the same panel described here. Want to know how it is made? Browse the [inspiration library](/inspiration).
 
 ## It was never a motion problem
 
@@ -106,6 +112,11 @@ That is not a compromise path bolted on afterwards. The mask reveal, the fade, t
 <!--:zh-TW-->
 
 行動選單在還沒有任何動畫之前就看起來壞掉了。文字疊在頁面上，一半讀不到，像是面板根本沒有背景。它有。這正是線索：問題不在樣式。
+
+
+## 這個效果做在哪裡
+
+行動選單與墨色遮罩轉場在全站每一頁的導覽列都有它。把網站寬度縮到 375px、點選選單按鈕，就能親自操作本文提到的同一個面板。想知道怎麼做？可以參考[靈感庫](/inspiration)。
 
 ## 這從來不是動效問題
 

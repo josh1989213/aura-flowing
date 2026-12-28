@@ -28,9 +28,27 @@ globs:
 | `coverAlt` | 封面替代文字，見下節 |
 | `publishedAt` | ISO 8601 UTC |
 | `status` | `published` / `draft` |
+| `sourceProject`（選填） | 文章分析或展示的可玩作品 slug（必須存在於 `content/projects/`），例如 `architecture-studio`；前台 callout 組出 `/works/<slug>` 與 `/demo/<slug>` |
+| `sourcePath`（選填，內部欄位） | 效果實作的單一真實來源檔案路徑，例如 `apps/web/components/hero/InkScene.tsx`；**`sourceProject` 與 `sourcePath` 至少填一項**。僅供後台與 `content/` 溯源，禁止出現在前台 UI／正文／JSON-LD／metadata |
 
 `cover` 與 `ogImage` 指向 `content/media/` 底下的產出檔，
 由 `.cursor/rules/048-blog-media.mdc` 的流程生成。
+
+## 二之一、效果出處揭露（MANDATORY）
+
+每篇文章都必須讓讀者知道「這個效果做在哪裡、哪裡能親自操作」。英中兩版各在開場／TL;DR 之後加入固定 H2：
+
+- 英文：`## Where this effect lives`
+- 中文：`## 這個效果做在哪裡`
+
+段落固定三要素：
+
+1. **實作在哪裡**：可玩作品連到 `[Architecture Studio](/works/architecture-studio)` 與 `[the full interactive demo](/demo/architecture-studio)`；網站本體效果則點名首頁／全站區塊，**不寫任何 repo 檔案路徑、檔名或 `filename=` caption**。
+2. **兩者關係**：寫清楚本文記錄的是該作品的哪一顆 bug／哪一條取捨，或該效果如何出現在本站。
+3. **導向靈感庫**：加一句「想知道怎麼做可以參考靈感庫的文章」，有對應條目時連特定 `/inspiration/<slug>`（中文用 `zhSlug`），其餘連 `/inspiration`。
+4. **不塞進 `## FAQ`**：`faqFromContent` 以同層 H2 關閉 FAQ，出處段落放在 FAQ 之外。
+
+前台另由 `apps/web/components/ui/OriginCallout.tsx` 依 `sourceProject`（及 `apps/web/lib/origin.ts` 的靈感庫對應）在 `<header>` 後、封面 `<figure>` 前自動渲染出處卡片；`sourcePath` 絕不渲染；字串走 `next-intl` `origin` namespace，不新增朱色（UX-029）。正文不得出現 repo 檔案路徑。
 
 ## 三、coverAlt 撰寫規範
 

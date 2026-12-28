@@ -195,6 +195,21 @@ export function createLocalClient(payload: LocalPayload, root: string = ROOT) {
     return upsert('categories', slugify(title), { title, slug: slugify(title) })
   }
 
+  /** Frontmatter `sourceProject` holds a project slug; an unknown slug is an authoring error. */
+  async function projectId(slug: string): Promise<number> {
+    const found = await payload.find({
+      collection: 'projects',
+      where: { slug: { equals: slug } },
+      limit: 1,
+      depth: 0,
+    })
+    const id = found.docs[0]?.id
+    if (id === undefined) {
+      throw new Error(`sourceProject "${slug}" matches no document in projects`)
+    }
+    return id as number
+  }
+
   function placeholderSvg(label: string, tone: string): Buffer {
     return Buffer.from(
       `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
@@ -262,6 +277,7 @@ export function createLocalClient(payload: LocalPayload, root: string = ROOT) {
         : undefined
       const tags = await Promise.all(post.tags.map(tagId))
       const category = await categoryId(post.category)
+      const sourceProject = post.sourceProject ? await projectId(post.sourceProject) : undefined
       const id = await upsert('posts', post.slug, {
         title: post.title,
         slug: post.slug,
@@ -272,6 +288,8 @@ export function createLocalClient(payload: LocalPayload, root: string = ROOT) {
         category,
         tags,
         publishedAt: post.publishedAt,
+        ...(sourceProject !== undefined ? { sourceProject } : {}),
+        ...(post.sourcePath ? { sourcePath: post.sourcePath } : {}),
         _status: post.status,
       })
       if (post.zhTitle || post.body.zh) {
@@ -280,6 +298,8 @@ export function createLocalClient(payload: LocalPayload, root: string = ROOT) {
           ...(post.zhSlug ? { slug: post.zhSlug } : {}),
           ...(post.zhExcerpt ? { excerpt: post.zhExcerpt } : {}),
           ...(post.body.zh ? { content: markdownToLexical(post.body.zh) } : {}),
+          ...(sourceProject !== undefined ? { sourceProject } : {}),
+          ...(post.sourcePath ? { sourcePath: post.sourcePath } : {}),
         })
       }
     }
@@ -360,6 +380,7 @@ export function createLocalClient(payload: LocalPayload, root: string = ROOT) {
       const related = (await Promise.all(entry.related.map(upsertInspirationRef))).filter(
         (id): id is number => id !== null,
       )
+      const sourceProject = entry.sourceProject ? await projectId(entry.sourceProject) : undefined
       const id = await upsert('inspirations', entry.slug, {
         title: entry.title,
         slug: entry.slug,
@@ -370,6 +391,8 @@ export function createLocalClient(payload: LocalPayload, root: string = ROOT) {
         stack,
         ...(related.length > 0 ? { related } : {}),
         publishedAt: entry.publishedAt,
+        ...(sourceProject !== undefined ? { sourceProject } : {}),
+        ...(entry.sourcePath ? { sourcePath: entry.sourcePath } : {}),
         _status: entry.status,
       })
       if (entry.zhTitle || entry.body.zh) {
@@ -378,6 +401,8 @@ export function createLocalClient(payload: LocalPayload, root: string = ROOT) {
           ...(entry.zhSlug ? { slug: entry.zhSlug } : {}),
           ...(entry.zhExcerpt ? { excerpt: entry.zhExcerpt } : {}),
           ...(entry.body.zh ? { content: markdownToLexical(entry.body.zh) } : {}),
+          ...(sourceProject !== undefined ? { sourceProject } : {}),
+          ...(entry.sourcePath ? { sourcePath: entry.sourcePath } : {}),
         })
       }
     }

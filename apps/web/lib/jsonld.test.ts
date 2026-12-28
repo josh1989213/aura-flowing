@@ -105,6 +105,44 @@ describe('jsonld', () => {
     })
   })
 
+  it('links BlogPosting and TechArticle to their source project without replacing isPartOf', () => {
+    const sourceProject = {
+      id: 7,
+      title: 'Architecture Studio',
+      slug: 'architecture-studio',
+      summary: 'A studio demo.',
+      updatedAt: '2026-12-18T10:00:00.000Z',
+    } as unknown as Project
+    const withSource = { ...post, sourceProject } as unknown as Post
+    const data = blogPostingJsonLd(withSource, 'en') as unknown as Record<string, unknown>
+    expect(data.about).toEqual({
+      '@type': 'CreativeWork',
+      '@id': `${BASE}/works/architecture-studio#project`,
+      url: `${BASE}/works/architecture-studio`,
+      name: 'Architecture Studio',
+    })
+    expect(data.isPartOf).toMatchObject({ '@type': 'WebSite', '@id': `${BASE}/#website` })
+
+    const note = {
+      id: 9,
+      title: 'Daylight',
+      slug: 'daylight',
+      excerpt: 'Daylight note.',
+      publishedAt: '2026-12-20T10:00:00.000Z',
+      updatedAt: '2026-12-21T10:00:00.000Z',
+      sourceProject,
+      stack: [{ id: 3, title: 'GSAP', slug: 'gsap' }],
+    } as unknown as Inspiration
+    const noteData = techArticleJsonLd(note, 'zh-TW') as unknown as Record<string, unknown>
+    expect(noteData.about).toEqual({
+      '@type': 'CreativeWork',
+      '@id': `${BASE}/zh-TW/works/architecture-studio#project`,
+      url: `${BASE}/zh-TW/works/architecture-studio`,
+      name: 'Architecture Studio',
+    })
+    expect(noteData.isPartOf).toMatchObject({ '@type': 'WebSite', '@id': `${BASE}/#website` })
+  })
+
   it('builds CollectionPage and ItemList for listing pages', () => {
     expect(collectionPageJsonLd('zh-TW', '/blog/tag/gsap', '#GSAP')).toMatchObject({
       '@type': 'CollectionPage',

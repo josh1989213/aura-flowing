@@ -10,10 +10,16 @@ cover: tower-yaw-shadow-sweep-cover.webp
 ogImage: tower-yaw-shadow-sweep-og.webp
 coverAlt: A gridded tower elevation above five ground shadow bands sweeping from left to right on washi, a vermilion AF seal at the lower right.
 publishedAt: 2026-12-28T11:15:00.000Z
+sourceProject: architecture-studio
+sourcePath: apps/web/lib/motion/daylight-cluster.ts
 status: published
 ---
 
 One `p`, two different physical quantities. The tower turns a finite 12° while its ground shadow sweeps right to left across the plane, following `G = B − (H / S_y)(S_x, S_z)`.
+
+## Where this effect lives
+
+This stage is a 2D concentration of the same `p` used by the [Architecture Studio](/works/architecture-studio) showcase; the full 3D tower, shadow map and five scrolling sections live in [the playable demo](/demo/architecture-studio). The shared math and the real scene are explained here and across the [inspiration library](/inspiration).
 
 ```demo
 mode: inline
@@ -50,7 +56,7 @@ The rightmost column rises strictly from 105° to 243°. That is why the scene r
 
 The shadow map is rebaked whenever any of the three angles moves past `0.5°`:
 
-```ts filename=apps/web/lib/motion/daylight-cluster.ts
+```ts
 export function shadowRebakeNeeded(prev: AngleState, next: AngleState): boolean {
   return (
     Math.abs(next.azimuth - prev.azimuth) > 0.5 ||
@@ -82,6 +88,10 @@ For the sway bug, the yaw-inclusive rebake condition and the sampled angle table
 <!--:zh-TW-->
 
 同一條 `p`，兩個不同的物理量。大樓有限微轉 12°，地面影子卻由右向左大幅掃過，服從 `G = B − (H / S_y)(S_x, S_z)`。
+
+## 這個效果做在哪裡
+
+本頁舞台是 [Architecture Studio 作品](/works/architecture-studio) 同一條 `p` 的 2D 濃縮版；完整 3D 塔景、陰影圖與五段捲動在[可玩 Demo](/demo/architecture-studio)裡。共用算式與真實場景的說明都在本頁與[靈感庫](/inspiration)。
 
 ```demo
 mode: inline
@@ -118,7 +128,7 @@ code: |
 
 只要三個角度任一項超過 `0.5°`，就重烘陰影圖：
 
-```ts filename=apps/web/lib/motion/daylight-cluster.ts
+```ts
 export function shadowRebakeNeeded(prev: AngleState, next: AngleState): boolean {
   return (
     Math.abs(next.azimuth - prev.azimuth) > 0.5 ||

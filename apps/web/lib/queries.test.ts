@@ -6,13 +6,42 @@ vi.mock('./payload', () => ({
   getPayloadClient: () => Promise.resolve({ find, findByID }),
 }))
 
-import { resolveLocalizedSlug } from './queries'
+import { getInspirations, getPosts, resolveLocalizedSlug } from './queries'
 
 function hit(slug: string, id = 1) {
   return { docs: [{ id, slug }] }
 }
 
 const miss = { docs: [] }
+
+function hasOmittedInternalField(args: { select?: unknown }): boolean {
+  const select = args.select
+  if (!select || typeof select !== 'object') return false
+  const entries = Object.entries(select as Record<string, unknown>)
+  return (
+    entries.some(([key, value]) => key === 'sourcePath' && value === false) ||
+    (entries.length > 0 && !entries.some(([key, value]) => key === 'sourcePath' && value === true))
+  )
+}
+
+/** Matches Payload `slug: { exists: true }`, ignores the `_status` sibling clause. */
+function whereRequiresSlug(where: unknown): boolean {
+  if (!where || typeof where !== 'object') return false
+  if ('slug' in where) {
+    const slug = (where as { slug?: unknown }).slug
+    return (
+      slug === 'exists' ||
+      (typeof slug === 'object' &&
+        slug !== null &&
+        'exists' in slug &&
+        (slug as { exists: unknown }).exists === true)
+    )
+  }
+  if ('and' in where && Array.isArray((where as { and: unknown[] }).and)) {
+    return (where as { and: unknown[] }).and.some(whereRequiresSlug)
+  }
+  return false
+}
 
 describe('resolveLocalizedSlug', () => {
   beforeEach(() => {
@@ -28,6 +57,7 @@ describe('resolveLocalizedSlug', () => {
     expect(result).toEqual({ kind: 'render', doc: { id: 1, slug: 'ink-ring-to-seal' } })
     expect(find).toHaveBeenCalledTimes(1)
     expect(find.mock.calls[0][0].locale).toBe('en')
+    expect(whereRequiresSlug(find.mock.calls[0][0].where)).toBe(true)
     expect(findByID).not.toHaveBeenCalled()
   })
 
@@ -74,3 +104,27 @@ describe('resolveLocalizedSlug', () => {
     expect(findByID).not.toHaveBeenCalled()
   })
 })
+
+describe('locale-less shell guard and internal field isolation', () => {
+  beforeEach(() => {
+    find.mockReset()
+    findByID.mockReset()
+    find.mockResolvedValue({ docs: [] })
+  })
+
+  it('requires slug existence and omits sourcePath in getPosts', async () => {
+    await getPosts('en')
+    expect(whereRequiresSlug(find.mock.calls[0][0].where)).toBe(true)
+    expect(find.mock.calls[0][0].where.and).toContainEqual(PUBLISHED_MATCH)
+    expect(hasOmittedInternalField(find.mock.calls[0][0])).toBe(true)
+  })
+
+  it('requires slug existence and omits sourcePath in getInspirations', async () => {
+    await getInspirations('en')
+    expect(whereRequiresSlug(find.mock.calls[0][0].where)).toBe(true)
+    expect(find.mock.calls[0][0].where.and).toContainEqual(PUBLISHED_MATCH)
+    expect(hasOmittedInternalField(find.mock.calls[0][0])).toBe(true)
+  })
+})
+
+const PUBLISHED_MATCH = { _status: { equals: 'published' } }

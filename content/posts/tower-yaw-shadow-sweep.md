@@ -11,12 +11,18 @@ cover: tower-yaw-shadow-sweep-cover.webp
 ogImage: tower-yaw-shadow-sweep-og.webp
 coverAlt: A gridded tower elevation above five ground shadow bands sweeping from left to right on washi, a vermilion AF seal at the lower right.
 publishedAt: 2026-12-28T11:00:00.000Z
+sourceProject: architecture-studio
+sourcePath: apps/demos/architecture-studio/src/scene/TowerScene.tsx
 status: published
 ---
 
 TL;DR: Tower yaw and sun azimuth are two different quantities sharing one `p`. The ground shadow is `G = B − (H / S_y)(S_x, S_z)` and depends only on the sun vector, never on tower yaw. We removed a small `sway` term from azimuth and added `yawDelta` to the shadow-map rebake check.
 
 At first glance the bug looked like a shadow that "lagged" behind the tower. A gentle 12° one-way yaw had been added to the building so the facade never looked like a flat elevation, and the team expected the shadow to turn along with it. It did not — and when we tried making it turn, the shadow stopped matching the sun.
+
+## Where this effect lives
+
+This yaw/shadow mismatch was found and fixed in the [Architecture Studio](/works/architecture-studio) showcase. Watch the tower and its ground shadow move together in [the full playable demo](/demo/architecture-studio) as you scroll from dawn to dusk. This article records that debugging pass; to know how the effect is made, see [the tower yaw × shadow sweep note](/inspiration/tower-yaw-shadow-sweep) and the [inspiration library](/inspiration).
 
 ## Why doesn't the shadow rotate with the building?
 
@@ -71,6 +77,10 @@ Do not yaw a building whose facade carries readable signage or typography: a 12�
 TL;DR：塔體微轉與太陽方位是兩個不同的物理量，只是共用同一條 `p`。地面影子是 `G = B − (H / S_y)(S_x, S_z)`，只由太陽向量決定，從不跟著大樓自轉。我們把 `sway` 從方位移走，並把塔體角度差 `yawDelta` 加進陰影圖重烘條件，錯位就消失了。
 
 一開始 bug 看起來像「影子落後大樓」。我們為了讓立面不像平面圖，替建築加了一整天 12° 的單向微轉，直覺上以為影子會跟著轉；結果沒有。硬讓它跟著轉之後，影子反而和太陽對不起來。
+
+## 這個效果做在哪裡
+
+這組微轉與影子的錯位，是在 [Architecture Studio 作品](/works/architecture-studio) 裡發現並修好的。打開[完整可玩 Demo](/demo/architecture-studio)，從黎明捲到黃昏，就能看見塔體與地面影子同步前進。本文記錄這除錯過程；想知道怎麼做，可以參考[塔體微轉影子掃動靈感條目](/inspiration/塔體微轉影子掃動)與[靈感庫](/inspiration)。
 
 ## 為什麼影子不跟著大樓轉？
 

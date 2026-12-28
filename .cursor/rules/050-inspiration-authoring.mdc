@@ -52,9 +52,27 @@ globs:
 | `coverAlt` | 封面替代文字，規範同 `047` 第三節 |
 | `publishedAt` | ISO 8601 UTC |
 | `status` | `published` / `draft` |
+| `sourceProject`（選填） | 舞台效果所屬／濃縮自的可玩作品 slug（必須存在於 `content/projects/`），例如 `architecture-studio`；前台 callout 組出 `/works/<slug>` 與 `/demo/<slug>` |
+| `sourcePath`（選填，內部欄位） | 效果實作的單一真實來源檔案路徑，例如 `apps/web/lib/motion/daylight-cluster.ts`；**`sourceProject` 與 `sourcePath` 至少填一項**。僅供後台與 `content/` 溯源，禁止出現在前台 UI／正文／JSON-LD／metadata |
 
 `related` 是選填。collection 定義見
 [`decideLogs/08-content-model.md`](../../decideLogs/08-content-model.md)。
+
+## 三之一、效果出處揭露（MANDATORY）
+
+每則條目英中兩版都要在開場（或「How to play it／怎麼玩」）之前／之後加入固定 H2：
+
+- 英文：`## Where this effect lives`
+- 中文：`## 這個效果做在哪裡`
+
+內容固定三要素：
+
+1. **實作在哪裡**：可玩作品連到 `[Architecture Studio](/works/architecture-studio)` 與 `[the playable demo](/demo/architecture-studio)`；網站本體效果則點名首頁／全站區塊，**不寫任何 repo 檔案路徑、檔名或 `filename=` caption**。
+2. **兩者關係**：明寫「本頁舞台是同一條 `p`／同一組常數的 2D 濃縮版，完整 3D 與真實投影在作品 Demo 裡」，或指出首頁上的原始互動在哪。
+3. **導向靈感庫**：加一句「想知道怎麼做可以參考靈感庫的文章」，有對應條目時連特定 `/inspiration/<slug>`（中文用 `zhSlug`），其餘連 `/inspiration`。
+4. **位置限制**：出處段落**不得插入 `## FAQ` 之內**（`faqFromContent` 以同層 H2 關閉 FAQ）；標題仍遵守第二節命名鐵律，不因加出處而改標題。
+
+前台另由 `apps/web/components/ui/OriginCallout.tsx` 依 `sourceProject`（及 `apps/web/lib/origin.ts` 的靈感庫對應）在 `<header>` 後、封面 `<figure>` 前渲染；`sourcePath` 絕不渲染；字串走 `next-intl` `origin` namespace。正文不得出現 repo 檔案路徑。
 
 ## 四、正文必須有可玩的 demo
 
@@ -132,6 +150,8 @@ pnpm --filter web sync:content
 | 標題用句子或文章式標題 | 效果的名稱 |
 | 只有自動播放的 demo | 指標／點擊／鍵盤互動 |
 | 只改 `registry.ts`，忘了 `DEMO_KEYS` 或後台選項 | 三處一起改 |
+| 文章不交代效果做在哪裡、沒有可玩入口或靈感庫導引，或外洩原始碼路徑 | 補 `sourceProject`／內部 `sourcePath` 與「Where this effect lives／這個效果做在哪裡」，移除路徑 |
+| 出處段落塞進 `## FAQ` 裡 | 放在 FAQ 之外的同層 H2 |
 | 只同步本機就說完成 | 正式站同步並驗證 |
 
 ## 參照

@@ -10,10 +10,16 @@ cover: dusk-visibility-cover.webp
 ogImage: dusk-visibility-og.webp
 coverAlt: A muted dusk horizon with a crisp indigo-outlined tower silhouette and five luminance bands on washi, a vermilion AF seal at the lower right.
 publishedAt: 2026-12-28T12:15:00.000Z
+sourceProject: architecture-studio
+sourcePath: apps/web/lib/motion/daylight-cluster.ts
 status: published
 ---
 
 The tower at 18° elevation, against a sky that never turns fully orange. Drag the vertical bar through the last half of the day, then toggle the old endpoint to see what the visibility floors prevent.
+
+## Where this effect lives
+
+This stage is a 2D concentration of the visibility floors in the [Architecture Studio](/works/architecture-studio) showcase. Toggle the legacy endpoint in [the full playable demo](/demo/architecture-studio) to see the same dusk lighting in three dimensions. The shared constants and scene lighting are explained here and in the [inspiration library](/inspiration).
 
 ```demo
 mode: inline
@@ -37,7 +43,7 @@ The sky is a Gaussian blend of dawn, noon and dusk with `σ = 0.5`; noon carries
 
 Five horizontal luminance bands on the right encode the contrast range the tower must survive. The tower itself keeps a 1px indigo outline matched to `--indigo-300` (6.30 AA on dark), the same edge that `TowerStatic` uses for reduced-motion readers:
 
-```ts filename=apps/web/lib/motion/daylight-cluster.ts
+```ts
 export function visibilityFloor(p: number, endpoint = null): VisibilityState {
   const sun = sunAt(p)
   const state = endpoint ?? {
@@ -82,6 +88,10 @@ For the luminance collision, the four floors and `TowerStatic` parity, read [How
 
 18° 仰角的大樓，背著一片不會全橘的天空。拖曳垂直 bar 走過半天，再切到舊端點，直接看可見性下限擋住了什麼。
 
+## 這個效果做在哪裡
+
+本頁舞台是 [Architecture Studio 作品](/works/architecture-studio) 可見性下限的 2D 濃縮版；在[完整可玩 Demo](/demo/architecture-studio)切換舊端點，就能看到同一組暮色燈光在 3D 場景裡的差別。共用常數與場景燈光的說明都在本頁與[靈感庫](/inspiration)。
+
 ```demo
 mode: inline
 inlineKey: dusk-visibility
@@ -104,7 +114,7 @@ code: |
 
 右側五道水平亮度帶標出塔體必須存活的對比範圍。塔體保留 1px 靛藍描邊，對照 `--indigo-300`（暗底 6.30 AA），與 reduced-motion 讀者看到的 `TowerStatic` 同源：
 
-```ts filename=apps/web/lib/motion/daylight-cluster.ts
+```ts
 export function visibilityFloor(p: number, endpoint = null): VisibilityState {
   const sun = sunAt(p)
   const state = endpoint ?? {

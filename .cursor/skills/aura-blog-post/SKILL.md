@@ -43,6 +43,10 @@ description: 端到端部落格文章流程 — 選級距、寫 content/posts/*.
 2. 英文在前，`<!--:zh-TW-->` 之後中文
 3. `cover: <slug>-cover.webp`、`ogImage: <slug>-og.webp`
 4. `coverAlt` 先寫草稿（圖生成後再依實際構圖修正）
+5. 補 `sourceProject`（可玩作品 slug）或 `sourcePath`（**內部**真實來源檔，絕不公開）至少一項，
+   並在英中開場後各寫一節 `## Where this effect lives`／`## 這個效果做在哪裡`
+   （含 `/works/<slug>` 與 `/demo/<slug>` 或首頁區塊說明，以及靈感庫文章連結，
+   不寫任何 repo 檔案路徑，見 `047` 二之一節）
 
 ## Step 2：生成封面
 
@@ -134,6 +138,7 @@ pnpm --filter web seed
 ## 檢查清單
 
 - [ ] frontmatter 必填欄位齊全（047）
+- [ ] `sourceProject`／內部 `sourcePath` 至少填一項，英中「Where this effect lives／這個效果做在哪裡」齊全、可玩與靈感庫連結可點，且正文無 repo 檔案路徑（047 二之一）
 - [ ] 封面母題表達文章主題、朱印存在，且已在 `THEMES` 顯式登記（048）
 - [ ] 三個 preset 都生成且在上限內（048）
 - [ ] `coverAlt` 與實際構圖一致、每篇不同

@@ -10,10 +10,16 @@ cover: ring-to-ink-cover.webp
 ogImage: ring-to-ink-og.webp
 coverAlt: Concentric indigo rings dissolving into a ragged ink blot on washi paper, a vermilion AF seal at the upper right.
 publishedAt: 2026-12-23T06:00:00.000Z
+sourcePath: apps/web/components/hero/InkScene.tsx
 status: published
 ---
 
 The ink drifting across the homepage is not an image and not a video. Every frame is a fragment shader: one small program run for every pixel. The rings, the blot and the seal are not three effects stacked together - they are one distance field, read three different ways.
+
+
+## Where this effect lives
+
+The same distance field animates the homepage hero (`/`). This inspiration stage isolates the three acts so you can steer the ink with the pointer and replay them, while [From concentric rings to a vermilion seal](/blog/ink-ring-to-seal) explains how the shader was written. For more making-of notes, browse the [inspiration library](/inspiration).
 
 ```demo
 mode: inline
@@ -111,7 +117,7 @@ for (int k = 0; k < 6; k++) {
 - `fray` is noise scaled by `r` (a fraction of the radius, never a fixed amount), so the ragged edge can never eat the whole blob.
 - `trail` is clamped to 1, so overlapping samples saturate into solid ink instead of blowing past white.
 
-```ts filename=RingToInk.tsx
+```ts
 uniforms.uRingIn.value = segment(elapsed, 0, 0.6)
 uniforms.uDeform.value = segment(elapsed, 0.4, 2.6)
 uniforms.uProgress.value = segment(elapsed, 1.0, 3.2)
@@ -145,6 +151,11 @@ No. Any WebGL context works; three.js is just convenient for the renderer, resiz
 <!--:zh-TW-->
 
 首頁那團飄動的墨不是圖片，也不是影片。每一格都是 fragment shader 算出來的：一小段程式，對每個像素各跑一次。圓環、墨團、朱印不是三個效果疊在一起，而是同一個距離場，用三種方式讀它。
+
+
+## 這個效果做在哪裡
+
+同一個距離場也驅動首頁 Hero（`/`）。本靈感舞台把三段演出拆出來，讓你用游標牽引墨團並重播；[從同心圓到朱印](/blog/ink-ring-to-seal)則記錄這支 shader 是怎麼寫出來的。更多實作說明可參考[靈感庫](/inspiration)。
 
 ```demo
 mode: inline
@@ -242,7 +253,7 @@ for (int k = 0; k < 6; k++) {
 - `fray` 是乘上 `r` 的噪聲（是半徑的比例，不是固定值），所以皺邊永遠吃不掉整個墨團。
 - `trail` 最後 clamp 到 1，重疊的樣本會飽和成實墨，而不是衝過頭變白。
 
-```ts filename=RingToInk.tsx
+```ts
 uniforms.uRingIn.value = segment(elapsed, 0, 0.6)
 uniforms.uDeform.value = segment(elapsed, 0.4, 2.6)
 uniforms.uProgress.value = segment(elapsed, 1.0, 3.2)

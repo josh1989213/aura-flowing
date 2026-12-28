@@ -43,6 +43,8 @@ export type PostEntry = {
   cover?: string
   coverAlt?: string
   ogImage?: string
+  sourceProject?: string
+  sourcePath?: string
   status: 'published' | 'draft'
   body: Pair
 }
@@ -87,6 +89,8 @@ export type InspirationEntry = {
   cover?: string
   coverAlt?: string
   ogImage?: string
+  sourceProject?: string
+  sourcePath?: string
   status: 'published' | 'draft'
   body: Pair
 }
@@ -139,6 +143,8 @@ export function loadPosts(root: string): PostEntry[] {
       cover: asString(data.cover),
       coverAlt: asString(data.coverAlt),
       ogImage: asString(data.ogImage),
+      sourceProject: asString(data.sourceProject),
+      sourcePath: asString(data.sourcePath),
       status: status(data),
       body,
     }
@@ -196,6 +202,8 @@ export function loadInspirations(root: string): InspirationEntry[] {
       cover: asString(data.cover),
       coverAlt: asString(data.coverAlt),
       ogImage: asString(data.ogImage),
+      sourceProject: asString(data.sourceProject),
+      sourcePath: asString(data.sourcePath),
       status: status(data),
       body,
     }

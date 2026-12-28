@@ -12,6 +12,50 @@ import type { Inspiration, Post, Project } from '@/payload-types'
  * than something inherited from the collection config.
  */
 const PUBLISHED = { _status: { equals: 'published' } } as const
+/**
+ * D1 writes are non-transactional on Workers, so an interrupted seed can leave
+ * a published parent row with no locale row (undefined slug/title/excerpt).
+ * Every localized read must require a localized slug to exist.
+ */
+const PUBLISHED_LOCALIZED = { and: [PUBLISHED, { slug: { exists: true } }] }
+
+/**
+ * Frontend select clauses: `sourcePath` is internal provenance (admin / content
+ * only) and must never enter the RSC payload sent to the browser.
+ */
+const POST_PUBLIC_SELECT = {
+  id: true,
+  title: true,
+  slug: true,
+  excerpt: true,
+  content: true,
+  cover: true,
+  ogImage: true,
+  category: true,
+  tags: true,
+  publishedAt: true,
+  sourceProject: true,
+  updatedAt: true,
+  createdAt: true,
+  _status: true,
+} as const
+
+const INSPIRATION_PUBLIC_SELECT = {
+  id: true,
+  title: true,
+  slug: true,
+  excerpt: true,
+  content: true,
+  cover: true,
+  ogImage: true,
+  stack: true,
+  related: true,
+  publishedAt: true,
+  sourceProject: true,
+  updatedAt: true,
+  createdAt: true,
+  _status: true,
+} as const
 
 export async function getSettings(locale: Locale) {
   const payload = await getPayloadClient()
@@ -26,7 +70,7 @@ export async function getFeaturedProjects(locale: Locale, limit = 3) {
     depth: 1,
     limit,
     sort: 'order',
-    where: { and: [PUBLISHED, { featured: { equals: true } }] },
+    where: { and: [PUBLISHED_LOCALIZED, { featured: { equals: true } }] },
   })
   return result.docs
 }
@@ -38,7 +82,7 @@ export async function getProjects(
   const payload = await getPayloadClient()
   const { industry = null, limit = 24 } = options
 
-  const where = industry ? { and: [PUBLISHED, { industry: { equals: industry } }] } : PUBLISHED
+  const where = industry ? { and: [PUBLISHED_LOCALIZED, { industry: { equals: industry } }] } : PUBLISHED_LOCALIZED
 
   const result = await payload.find({
     collection: 'projects',
@@ -58,7 +102,7 @@ export async function getProjectBySlug(locale: Locale, slug: string) {
     locale,
     depth: 2,
     limit: 1,
-    where: { and: [PUBLISHED, { slug: { equals: slug } }] },
+    where: { and: [PUBLISHED_LOCALIZED, { slug: { equals: slug } }] },
   })
   return result.docs[0] ?? null
 }
@@ -90,12 +134,37 @@ export async function resolveLocalizedSlug(
   const payload = await getPayloadClient()
 
   const findIn = async (candidate: Locale) => {
+    // `sourcePath` is internal provenance; never let it enter the RSC payload.
+    // Payload's `select` inference cannot correlate a union `collection` with
+    // its matching select clause, so branch on the literal collection.
+    if (collection === 'posts') {
+      const result = await payload.find({
+        collection: 'posts',
+        select: POST_PUBLIC_SELECT,
+        locale: candidate,
+        depth: 2,
+        limit: 1,
+        where: { and: [PUBLISHED_LOCALIZED, { slug: { equals: slug } }] },
+      })
+      return result.docs[0] as unknown as Post
+    }
+    if (collection === 'inspirations') {
+      const result = await payload.find({
+        collection: 'inspirations',
+        select: INSPIRATION_PUBLIC_SELECT,
+        locale: candidate,
+        depth: 2,
+        limit: 1,
+        where: { and: [PUBLISHED_LOCALIZED, { slug: { equals: slug } }] },
+      })
+      return result.docs[0] as unknown as Inspiration
+    }
     const result = await payload.find({
-      collection,
+      collection: 'projects',
       locale: candidate,
       depth: 2,
       limit: 1,
-      where: { and: [PUBLISHED, { slug: { equals: slug } }] },
+      where: { and: [PUBLISHED_LOCALIZED, { slug: { equals: slug } }] },
     })
     return result.docs[0]
   }
@@ -106,17 +175,40 @@ export async function resolveLocalizedSlug(
   const fallback = await findIn(otherLocale(locale))
   if (!fallback) return null
 
-  const target = await payload.findByID({
-    collection,
-    id: fallback.id,
-    locale,
-    depth: 2,
-  })
-  if (target.slug === slug) return { kind: 'render', doc: target }
+  let target: { slug?: string | null }
+  if (collection === 'posts') {
+    const result = await payload.findByID({
+      collection: 'posts',
+      select: POST_PUBLIC_SELECT,
+      id: fallback.id,
+      locale,
+      depth: 2,
+    })
+    target = result as unknown as Post
+  } else if (collection === 'inspirations') {
+    const result = await payload.findByID({
+      collection: 'inspirations',
+      select: INSPIRATION_PUBLIC_SELECT,
+      id: fallback.id,
+      locale,
+      depth: 2,
+    })
+    target = result as unknown as Inspiration
+  } else {
+    target = await payload.findByID({
+      collection: 'projects',
+      id: fallback.id,
+      locale,
+      depth: 2,
+    })
+  }
+  if (target.slug === slug) return { kind: 'render', doc: target as Post | Project | Inspiration }
 
+  const targetSlug = target.slug
+  if (!targetSlug) return null
   return {
     kind: 'redirect',
-    href: localeHref(locale, `${basePath}/${encodeURIComponent(target.slug)}`),
+    href: localeHref(locale, `${basePath}/${encodeURIComponent(targetSlug)}`),
   }
 }
 
@@ -134,11 +226,12 @@ export async function getPosts(locale: Locale, options: { limit?: number } = {})
   const { limit = 24 } = options
   const result = await payload.find({
     collection: 'posts',
+    select: POST_PUBLIC_SELECT,
     locale,
     depth: 1,
     limit,
     sort: '-publishedAt',
-    where: PUBLISHED,
+    where: PUBLISHED_LOCALIZED,
   })
   return result.docs
 }
@@ -147,10 +240,11 @@ export async function getPostBySlug(locale: Locale, slug: string) {
   const payload = await getPayloadClient()
   const result = await payload.find({
     collection: 'posts',
+    select: POST_PUBLIC_SELECT,
     locale,
     depth: 2,
     limit: 1,
-    where: { and: [PUBLISHED, { slug: { equals: slug } }] },
+    where: { and: [PUBLISHED_LOCALIZED, { slug: { equals: slug } }] },
   })
   return result.docs[0] ?? null
 }
@@ -169,13 +263,37 @@ export async function getLocalizedEntries(collection: 'posts' | 'projects' | 'in
 
   const perLocale = await Promise.all(
     LOCALES.map(async (locale) => {
+      if (collection === 'posts') {
+        const result = await payload.find({
+          collection: 'posts',
+          select: POST_PUBLIC_SELECT,
+          locale,
+          depth: 0,
+          limit: 200,
+          pagination: false,
+          where: PUBLISHED_LOCALIZED,
+        })
+        return [locale, result.docs] as const
+      }
+      if (collection === 'inspirations') {
+        const result = await payload.find({
+          collection: 'inspirations',
+          select: INSPIRATION_PUBLIC_SELECT,
+          locale,
+          depth: 0,
+          limit: 200,
+          pagination: false,
+          where: PUBLISHED_LOCALIZED,
+        })
+        return [locale, result.docs] as const
+      }
       const result = await payload.find({
-        collection,
+        collection: 'projects',
         locale,
         depth: 0,
         limit: 200,
         pagination: false,
-        where: PUBLISHED,
+        where: PUBLISHED_LOCALIZED,
       })
       return [locale, result.docs] as const
     }),
@@ -237,11 +355,12 @@ export async function getPostsByTag(locale: Locale, tagId: number) {
   const payload = await getPayloadClient()
   const result = await payload.find({
     collection: 'posts',
+    select: POST_PUBLIC_SELECT,
     locale,
     depth: 1,
     limit: 24,
     sort: '-publishedAt',
-    where: { and: [PUBLISHED, { tags: { in: [tagId] } }] },
+    where: { and: [PUBLISHED_LOCALIZED, { tags: { in: [tagId] } }] },
   })
   return result.docs
 }
@@ -250,11 +369,12 @@ export async function getPostsByCategory(locale: Locale, categoryId: number) {
   const payload = await getPayloadClient()
   const result = await payload.find({
     collection: 'posts',
+    select: POST_PUBLIC_SELECT,
     locale,
     depth: 1,
     limit: 24,
     sort: '-publishedAt',
-    where: { and: [PUBLISHED, { category: { equals: categoryId } }] },
+    where: { and: [PUBLISHED_LOCALIZED, { category: { equals: categoryId } }] },
   })
   return result.docs
 }
@@ -265,12 +385,13 @@ export async function getRelatedPosts(locale: Locale, post: Post, limit = 2) {
   const payload = await getPayloadClient()
   const result = await payload.find({
     collection: 'posts',
+    select: POST_PUBLIC_SELECT,
     locale,
     depth: 1,
     limit,
     sort: '-publishedAt',
     where: {
-      and: [PUBLISHED, { category: { equals: categoryId } }, { id: { not_equals: post.id } }],
+      and: [PUBLISHED_LOCALIZED, { category: { equals: categoryId } }, { id: { not_equals: post.id } }],
     },
   })
   return result.docs
@@ -282,19 +403,21 @@ export async function getAdjacentPosts(locale: Locale, publishedAt: string) {
   const [older, newer] = await Promise.all([
     payload.find({
       collection: 'posts',
+    select: POST_PUBLIC_SELECT,
       locale,
       depth: 0,
       limit: 1,
       sort: '-publishedAt',
-      where: { and: [PUBLISHED, { publishedAt: { less_than: publishedAt } }] },
+      where: { and: [PUBLISHED_LOCALIZED, { publishedAt: { less_than: publishedAt } }] },
     }),
     payload.find({
       collection: 'posts',
+    select: POST_PUBLIC_SELECT,
       locale,
       depth: 0,
       limit: 1,
       sort: 'publishedAt',
-      where: { and: [PUBLISHED, { publishedAt: { greater_than: publishedAt } }] },
+      where: { and: [PUBLISHED_LOCALIZED, { publishedAt: { greater_than: publishedAt } }] },
     }),
   ])
   return { prev: older.docs[0] ?? null, next: newer.docs[0] ?? null }
@@ -307,11 +430,12 @@ export async function getInspirations(locale: Locale, options: { limit?: number 
   const { limit = 60 } = options
   const result = await payload.find({
     collection: 'inspirations',
+    select: INSPIRATION_PUBLIC_SELECT,
     locale,
     depth: 1,
     limit,
     sort: '-publishedAt',
-    where: PUBLISHED,
+    where: PUBLISHED_LOCALIZED,
   })
   return result.docs
 }
@@ -320,10 +444,11 @@ export async function getInspirationBySlug(locale: Locale, slug: string) {
   const payload = await getPayloadClient()
   const result = await payload.find({
     collection: 'inspirations',
+    select: INSPIRATION_PUBLIC_SELECT,
     locale,
     depth: 2,
     limit: 1,
-    where: { and: [PUBLISHED, { slug: { equals: slug } }] },
+    where: { and: [PUBLISHED_LOCALIZED, { slug: { equals: slug } }] },
   })
   return result.docs[0] ?? null
 }
@@ -338,10 +463,11 @@ export async function getRelatedInspirations(locale: Locale, doc: Inspiration, l
   if (manual.length > 0) {
     const result = await payload.find({
       collection: 'inspirations',
+    select: INSPIRATION_PUBLIC_SELECT,
       locale,
       depth: 0,
       limit,
-      where: { and: [PUBLISHED, { id: { in: manual } }] },
+      where: { and: [PUBLISHED_LOCALIZED, { id: { in: manual } }] },
     })
     return result.docs
   }
@@ -349,13 +475,14 @@ export async function getRelatedInspirations(locale: Locale, doc: Inspiration, l
   const stack = (doc.stack ?? []).map((entry) => (typeof entry === 'object' ? entry.id : entry))
   const result = await payload.find({
     collection: 'inspirations',
+    select: INSPIRATION_PUBLIC_SELECT,
     locale,
     depth: 0,
     limit,
     sort: '-publishedAt',
     where: {
       and: [
-        PUBLISHED,
+        PUBLISHED_LOCALIZED,
         { id: { not_equals: doc.id } },
         ...(stack.length > 0 ? [{ stack: { in: stack } }] : []),
       ],
@@ -370,19 +497,21 @@ export async function getAdjacentInspirations(locale: Locale, publishedAt: strin
   const [older, newer] = await Promise.all([
     payload.find({
       collection: 'inspirations',
+    select: INSPIRATION_PUBLIC_SELECT,
       locale,
       depth: 0,
       limit: 1,
       sort: '-publishedAt',
-      where: { and: [PUBLISHED, { publishedAt: { less_than: publishedAt } }] },
+      where: { and: [PUBLISHED_LOCALIZED, { publishedAt: { less_than: publishedAt } }] },
     }),
     payload.find({
       collection: 'inspirations',
+    select: INSPIRATION_PUBLIC_SELECT,
       locale,
       depth: 0,
       limit: 1,
       sort: 'publishedAt',
-      where: { and: [PUBLISHED, { publishedAt: { greater_than: publishedAt } }] },
+      where: { and: [PUBLISHED_LOCALIZED, { publishedAt: { greater_than: publishedAt } }] },
     }),
   ])
   return { prev: older.docs[0] ?? null, next: newer.docs[0] ?? null }

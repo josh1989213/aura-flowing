@@ -11,10 +11,16 @@ cover: vermilion-sweep-cover.webp
 ogImage: vermilion-sweep-og.webp
 coverAlt: A dark panel framed in indigo on washi, a two-layer vermilion band crossing it at 105 degrees, a vermilion AF seal at the lower right.
 publishedAt: 2026-12-20T10:00:00.000Z
+sourcePath: apps/web/components/ui/ProjectCard.tsx
 status: published
 ---
 
 Cards on this site have swept a vermilion light across their thumbnails since early on. It was always a hover detail, never a rule. When the blog cards and the home CTA got their own animated buttons, the question was whether that same light belonged on them too - and the answer turned out to be yes, but only under conditions strict enough to be worth writing down.
+
+
+## Where this effect lives
+
+Hover any card on [/works](/works) to see the vermilion sweep across its thumbnail; the same restrained treatment appears on the blog cards. This article records the conditions that keep the sweep within the design system's vermilion whitelist. Want to know how it is made? Browse the [inspiration library](/inspiration).
 
 ## Why a light sweep at all
 
@@ -84,6 +90,11 @@ A light sweep is a small thing. It needed a colour exception with a reason, an o
 <!--:zh-TW-->
 
 本站的卡片從很早以前就會在縮圖上掃過一道朱色光。它一直是 hover 的小細節，不是規則。當部落格卡片與首頁 CTA 有了自己的動效按鈕，問題就是：同一道光該不該也放上去？答案是該，但條件嚴格到值得寫下來。
+
+
+## 這個效果做在哪裡
+
+到 [/works](/works) 懸停任一張作品卡，就能看到朱色光掃過縮圖；部落格卡片也用了同一套克制處理。本文記錄的是讓這道光不越過設計系統朱色白名單的條件。想知道怎麼做？可以參考[靈感庫](/inspiration)。
 
 ## 為什麼是光掃
 

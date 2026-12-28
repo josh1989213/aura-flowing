@@ -11,10 +11,16 @@ cover: process-line-draw-cover.webp
 ogImage: process-line-draw-og.webp
 coverAlt: An indigo spine drawn halfway down washi, tick marks and four numbered nodes, the lower two faint, a vermilion AF seal.
 publishedAt: 2026-12-21T10:00:00.000Z
+sourcePath: apps/web/components/home/ProcessLine.tsx
 status: published
 ---
 
 The process section on the homepage is four steps and a line. The steps are text; the line is one pixel wide and one viewport tall, and it draws itself as you scroll. It is the smallest animation on the site and the most constrained one, which is exactly why it is worth writing down.
+
+
+## Where this effect lives
+
+Scroll down to the collaboration-process section on the homepage (`/`) to see the 1px line draw itself, driven by the site's shared ScrollTrigger setup. Want to know how it is made? Browse the [inspiration library](/inspiration).
 
 ## Decide the verb first
 
@@ -67,7 +73,7 @@ scrollTrigger: {
 
 The section already had one animation: the `<ol>` itself is marked `data-motion="current"` and drifts with a parallax of up to 120px. The line is the second. The rule is at most two animated elements per viewport, so this section is exactly at budget - no third effect can be added without removing one. [The seal article](/blog/ink-ring-to-seal) explains the same budget from the shader side.
 
-The parallax is applied by [`useMotion`](../../apps/web/lib/motion/useMotion.ts), which filters to the outermost declared element:
+The parallax is applied by the shared `useMotion` hook, which filters to the outermost declared element:
 ```ts
 const outermost = (selector: string) =>
   gsap.utils.toArray<HTMLElement>(selector, el).filter((item) => {
@@ -110,6 +116,11 @@ A 1px line is a good test of whether a motion system is actually a system. It ne
 <!--:zh-TW-->
 
 首頁的合作流程區塊是四段文字加一條線。文字是靜的，線只有 1px 寬、一個視窗高，會隨著捲動自己畫出來。它是全站最小的動畫，也是限制最多的動畫，正因如此值得寫下來。
+
+
+## 這個效果做在哪裡
+
+在首頁（`/`）往下捲到合作流程區塊，就能看到這條 1px 線隨捲動畫出，由全站共用的 ScrollTrigger 驅動。想知道怎麼做？可以參考[靈感庫](/inspiration)。
 
 ## 先決定動詞
 
@@ -162,7 +173,7 @@ scrollTrigger: {
 
 這個區塊原本就有一個動畫：`<ol>` 標了 `data-motion="current"`，做最多 120px 的視差。線是第二個。規則是每個視窗最多兩個動畫元素，所以這裡剛好用完預算，要再加第三個效果就得先拿掉一個。[朱印那篇](/zh-TW/blog/同心圓到朱印) 從 shader 的角度講同一份預算。
 
-視差由 [`useMotion`](../../apps/web/lib/motion/useMotion.ts) 套用，它只保留最外層的宣告元素：
+視差由共用的 `useMotion` hook 套用，它只保留最外層的宣告元素：
 ```ts
 const outermost = (selector: string) =>
   gsap.utils.toArray<HTMLElement>(selector, el).filter((item) => {

@@ -11,12 +11,18 @@ cover: section-weighted-daylight-cover.webp
 ogImage: section-weighted-daylight-og.webp
 coverAlt: Five indigo section ticks 01 to 05 with a dotted sun arc and progressive diagonal shadows on washi, a vermilion AF seal at the lower right.
 publishedAt: 2026-12-28T10:00:00.000Z
+sourceProject: architecture-studio
+sourcePath: apps/demos/architecture-studio/src/scene/sun.ts
 status: published
 ---
 
 TL;DR: The daylight animation was driven by `scrollY / (scrollHeight - innerHeight)`, so growing one section on mobile stole motion from the last two. Equal-weight progress across `[data-daylight-anchor]` boundaries gives each of the five sections exactly 0.2 of the sun's path, on every viewport.
 
 The architecture studio demo has five `<section>` blocks. As you scroll through them, the sun climbs from 18° at dawn to 60° at noon and back to 18° at dusk, while a 28-floor tower casts a shadow across the ground. On desktop the motion looked right. On a 375px phone the last two sections looked frozen: the sky had already settled into late afternoon before the reader reached the fourth card.
+
+## Where this effect lives
+
+This bug and fix come from the [Architecture Studio](/works/architecture-studio) showcase — open [the full interactive demo](/demo/architecture-studio) and scroll through its five sections on both desktop and a narrow phone to feel the difference. This article records the mobile measurement and the trade-off behind that implementation; if you want to know how it's made, see [the section-weighted daylight note](/inspiration/section-weighted-daylight) and the [inspiration library](/inspiration).
 
 ## Why did the sun stop moving near the bottom of the page?
 
@@ -43,7 +49,7 @@ It means each section boundary owns a fixed slice of progress, regardless of how
 | Section 05 start | 3020 | 3000 | 0.8 |
 | End of document | 3800 | 7200 | 1.0 |
 
-Notice the last row: on mobile the final span is 4200px instead of 780px, yet it still receives the same 0.2 of progress. That is the whole point. The pure function behind this lives in `lib/motion/daylight-cluster.ts`:
+Notice the last row: on mobile the final span is 4200px instead of 780px, yet it still receives the same 0.2 of progress. That is the whole point. The shared pure progress function behind this is explained in [the section-weighted daylight note](/inspiration/section-weighted-daylight):
 
 ```ts
 export function sectionBand(scrollY: number, maxScroll: number, anchors: number[]) {
@@ -62,7 +68,7 @@ export function sectionBand(scrollY: number, maxScroll: number, anchors: number[
 
 ## How do we wire it without two sources of truth?
 
-`createProgressSource()` registers every `[data-daylight-anchor]` element on mount, recomputes their `offsetTop` values on resize and font load, and exposes one `getProgress()` used by the sun, tower yaw and shadow camera. Both scroll and the demo's vertical `DaylightBar` write into the same 0..1 value. There is no second copy of the sun equation in the component layer — the inspiration demos import the same pure functions from `daylight-cluster.ts`.
+`createProgressSource()` registers every `[data-daylight-anchor]` element on mount, recomputes their `offsetTop` values on resize and font load, and exposes one `getProgress()` used by the sun, tower yaw and shadow camera. Both scroll and the demo's vertical `DaylightBar` write into the same 0..1 value. There is no second copy of the sun equation in the component layer — the inspiration demos share the same pure progress source. If you want to know how it is made, start with [the inspiration library](/inspiration).
 
 ## When should you not use section-weighted progress?
 
@@ -77,6 +83,10 @@ The [Section-Weighted Daylight](/inspiration/section-weighted-daylight) inspirat
 TL;DR：日照動畫原本用 `scrollY / (scrollHeight - innerHeight)` 計算，所以拉高手機上的任何一段，都會偷走後面兩段的太陽位移。改成以 `[data-daylight-anchor]` 段落邊界等權重分配進度後，五個段落各自穩定拿到 0.2 的日照路徑，不論視窗多高。
 
 建築事務所 demo 有五個 `<section>`。往下捲時，太陽從 18° 升到正午 60° 再降回 18°，28 層大樓的影子跟著掃過地面。桌機看起來很順；換到 375px 手機，最後兩段像凍住了一樣：讀者還在捲第四張卡，天空卻已經進入傍晚。
+
+## 這個效果做在哪裡
+
+這顆 bug 與修正來自 [Architecture Studio 作品](/works/architecture-studio)——打開[完整可玩 Demo](/demo/architecture-studio)，在桌機與窄螢幕手機各捲一次五個段落，就能親自比較差異。本文記錄的是這份實作在手機實測時量到的問題與取捨；想知道怎麼做，可以參考[等權重日照靈感條目](/inspiration/等權重日照)與[靈感庫](/inspiration)。
 
 ## 為什麼太陽在頁面底部就不動了？
 
@@ -103,7 +113,7 @@ const elevation = 18 + 42 * Math.sin(Math.PI * p)
 | 第 05 段起點 | 3020 | 3000 | 0.8 |
 | 文件結尾 | 3800 | 7200 | 1.0 |
 
-看最後一列：手機的最後一段有 4200px，桌機只有 780px，但它們照樣各自拿到 0.2。這就是全部的重點。對應的純函式在 `lib/motion/daylight-cluster.ts`：
+看最後一列：手機的最後一段有 4200px，桌機只有 780px，但它們照樣各自拿到 0.2。這就是全部的重點。對應的純函式說明在[等權重日照靈感條目](/inspiration/等權重日照)：
 
 ```ts
 export function sectionBand(scrollY: number, maxScroll: number, anchors: number[]) {
@@ -122,7 +132,7 @@ export function sectionBand(scrollY: number, maxScroll: number, anchors: number[
 
 ## 怎麼接線才不會有兩個真相來源？
 
-`createProgressSource()` 在 mount 時收集所有 `[data-daylight-anchor]`，在 resize 與字型載入後重算 `offsetTop`，對外只暴露一個 `getProgress()` 給太陽、塔體微轉與陰影相機使用。頁面捲動與靈感庫舞台的垂直 `DaylightBar` 都寫進同一個 0..1 數值；元件層不再複寫一份太陽方程式，靈感庫直接共用 `daylight-cluster.ts` 的純函式。
+`createProgressSource()` 在 mount 時收集所有 `[data-daylight-anchor]`，在 resize 與字型載入後重算 `offsetTop`，對外只暴露一個 `getProgress()` 給太陽、塔體微轉與陰影相機使用。頁面捲動與靈感庫舞台的垂直 `DaylightBar` 都寫進同一個 0..1 數值；元件層不再複寫一份太陽方程式，靈感庫舞台共用同一份進度來源。想知道怎麼做，可以從[靈感庫](/inspiration)開始。
 
 ## 什麼時候不要用段落等權重？
 

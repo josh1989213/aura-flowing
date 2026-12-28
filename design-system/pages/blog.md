@@ -68,6 +68,9 @@
 │  Performance · 2026-12-01 · 8 min read               │  ← mono label
 │  用 GSAP ScrollTrigger 做效能友善的滾動動畫           │  ← Noto Serif 36–52px
 │  摘要…（18px, --sumi-secondary, max 40ch）           │
+│  ┌── 出處 callout（sourceProject／靈感庫文章） ───┐ │  ← OriginCallout
+│  │ 完整互動作品 / 可玩 Demo / 靈感庫文章            │ │
+│  └────────────────────────────────────────────┘    │
 │  ┌────────────────────────────────────────────┐    │
 │  │  封面圖 21:9                                 │    │
 │  └────────────────────────────────────────────┘    │
@@ -85,6 +88,18 @@
 │  ← 上一篇        下一篇 →                            │
 └────────────────────────────────────────────────────┘
 ```
+
+### 出處 callout（`<OriginCallout />`）
+
+`<header>` 之後、封面 `<figure>` 之前渲染 `apps/web/components/ui/OriginCallout.tsx`。
+依文章的 `sourceProject`（relationship → `projects`）組 `/works/<slug>`，並在
+`demoAction() === 'ready'` 時補 `/demo/<slug>`；另依 `apps/web/lib/origin.ts`
+顯示靈感庫文章連結（配對條目或 `/inspiration`）。`sourcePath` 是內部欄位，**絕不渲染**。
+
+- 1px `--border-on-light` 邊框、`--paper` 底色、`--indigo-800` 標籤與連結；
+  `border-radius: 0`、`box-shadow: none`，**零新增朱色**（UX-029）。
+- 所有字串走 `next-intl` `origin` namespace，不在元件內硬編碼（4.4）。
+- 正文另須有 `## Where this effect lives`／`## 這個效果做在哪裡`（`.cursor/rules/047`）。
 
 ### 正文排版（淺底閱讀的關鍵）
 

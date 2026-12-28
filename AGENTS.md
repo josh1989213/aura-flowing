@@ -188,9 +188,10 @@ aura-flowing/
 ### 4.4 內容與安全範圍
 
 - 前台**不出現**任何付款資訊（Wise 連結由使用者在聊天視窗手打）。
-- `/contact` **不設表單**，只有 WhatsApp 按鈕與 email 純文字連結。
+- 不設獨立聯絡頁，**不設表單**，WhatsApp 與 email 入口落在首頁 CTA 區（`#cta`），只有 WhatsApp 按鈕與 email 純文字連結。
 - 前台**不設**公開註冊入口，只有本人可登入後台。
 - 所有 UI 字串走 locale 欄位或 next-intl，**不可硬編碼**在元件裡。
+- 每篇文章（部落格與靈感庫）都必須交代效果實作在哪裡、給出可玩入口或導向靈感庫文章：英中固定 H2 `## Where this effect lives`／`## 這個效果做在哪裡`，且 frontmatter 必填 `sourceProject`（可玩作品 slug）或 `sourcePath`（內部真實來源檔）至少一項；**`sourcePath` 為內部欄位，禁止在前台 UI、文章正文、JSON-LD 或 metadata 揭露**，前台改由 `<OriginCallout />` 顯示作品／Demo 與靈感庫文章連結（`.cursor/rules/047`、`.cursor/rules/050`）。
 - 中文語系行高 1.85、行寬上限 40ch、斷行 `line-break: strict`。
 - 分隔線與版面語言用 1px 線，不用陰影。
 

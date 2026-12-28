@@ -11,10 +11,16 @@ cover: payload-on-workers-cover.webp
 ogImage: payload-on-workers-og.webp
 coverAlt: Scattered dark indigo ink blocks on washi paper, a vermilion AF seal at the lower right.
 publishedAt: 2026-12-16T10:00:00.000Z
+sourcePath: apps/web/payload.config.ts
 status: published
 ---
 
 Running Payload on Workers works, but three edges bite in production.
+
+
+## Where this effect lives
+
+There is no visual demo for this one: it is the platform configuration of this site itself, with the media collection's `skipSafeFetch` and a custom logger wired for Cloudflare Workers. Every page you read is served through that setup on Cloudflare Workers + D1 + R2. Want to know how it is made? Browse the [inspiration library](/inspiration).
 
 ## 1. The default logger writes to fs
 
@@ -35,6 +41,11 @@ Use the REST and Local APIs. GraphQL on Workers is not guaranteed to work, and n
 <!--:zh-TW-->
 
 Payload 跑在 Workers 上是可行的，但有三個邊角在正式環境會咬人。
+
+
+## 這個效果做在哪裡
+
+這篇沒有可玩的視覺展示——它是本站自己的平台設定，media collection 的 `skipSafeFetch` 與自訂 logger 都接在這裡。你正在讀的每一頁，都是透過這套 Cloudflare Workers + D1 + R2 設定提供的。想知道怎麼做？可以參考[靈感庫](/inspiration)。
 
 ## 1. 預設 logger 會寫 fs
 

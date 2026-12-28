@@ -353,5 +353,11 @@
     "body": "本站用一個小 cookie 記住您選的語系。若您接受，我們也會載入 Google Analytics 了解網站使用情況；只選必要 cookie 則完全不載入。",
     "accept": "接受",
     "necessary": "只用必要 cookie"
+  },
+  "origin": {
+    "label": "這個效果做在哪裡",
+    "projectLink": "完整互動作品",
+    "demoLink": "開啟可玩 Demo",
+    "inspirationLink": "想知道怎麼做？可以參考靈感庫的文章"
   }
 }

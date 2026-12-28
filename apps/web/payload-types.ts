@@ -213,6 +213,14 @@ export interface Post {
   category: number | Category;
   tags?: (number | Tag)[] | null;
   publishedAt: string;
+  /**
+   * 選填：文章分析或展示的可玩作品。前台會組出 /works/<slug> 與 /demo/<slug>。
+   */
+  sourceProject?: (number | null) | Project;
+  /**
+   * 選填：效果實作的單一真實來源檔案路徑（如 apps/web/components/hero/InkScene.tsx）。
+   */
+  sourcePath?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -364,6 +372,14 @@ export interface Inspiration {
    * 選填：手動指定相關筆記，未填時自動取同技術棧。
    */
   related?: (number | Inspiration)[] | null;
+  /**
+   * 選填：舞台效果所屬或濃縮自的可玩作品。前台會組出 /works/<slug> 與 /demo/<slug>。
+   */
+  sourceProject?: (number | null) | Project;
+  /**
+   * 選填：效果實作的單一真實來源檔案路徑（如 apps/web/lib/motion/daylight-cluster.ts）。
+   */
+  sourcePath?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -519,6 +535,8 @@ export interface PostsSelect<T extends boolean = true> {
   category?: T;
   tags?: T;
   publishedAt?: T;
+  sourceProject?: T;
+  sourcePath?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -575,6 +593,8 @@ export interface InspirationsSelect<T extends boolean = true> {
   stack?: T;
   publishedAt?: T;
   related?: T;
+  sourceProject?: T;
+  sourcePath?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;

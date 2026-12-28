@@ -30,6 +30,23 @@ function absolute(url: string | null | undefined, base: string): string | undefi
   return /^https?:\/\//.test(url) ? url : new URL(url, base).toString()
 }
 
+/** Link an article to the project it demonstrates (without replacing isPartOf). */
+function sourceProjectAbout(
+  value: Project | number | null | undefined,
+  locale: Locale,
+  base: string,
+): Record<string, string> | undefined {
+  const project = populated<Project>(value)
+  if (!project) return undefined
+  const url = `${base}${localePath(locale, `/works/${project.slug}`)}`
+  return {
+    '@type': 'CreativeWork',
+    '@id': `${url}#project`,
+    url,
+    name: project.title,
+  }
+}
+
 /**
  * Word count from a Lexical document without importing the renderer:
  * CJK characters count as one word each, runs of Latin script as one.
@@ -98,6 +115,9 @@ export function blogPostingJsonLd(post: Post, locale: Locale): JsonLd | null {
     inLanguage: locale,
     mainEntityOfPage: url,
     isPartOf: { '@type': 'WebSite', '@id': `${base}/#website`, name: SITE_NAME, url: base },
+    ...(sourceProjectAbout(post.sourceProject, locale, base)
+      ? { about: sourceProjectAbout(post.sourceProject, locale, base) }
+      : {}),
     ...(images.length > 0 ? { image: images } : {}),
     ...(category ? { articleSection: category.title } : {}),
     ...(tagTitles.length > 0 ? { keywords: tagTitles.join(', ') } : {}),
@@ -210,7 +230,12 @@ export function techArticleJsonLd(doc: Inspiration, locale: Locale): JsonLd | nu
     url,
     isPartOf: { '@type': 'WebSite', '@id': `${base}/#website`, name: SITE_NAME, url: base },
     ...(images.length > 0 ? { image: images } : {}),
-    ...(keywords.length > 0 ? { keywords: keywords.join(', '), about: keywords } : {}),
+    ...(keywords.length > 0 ? { keywords: keywords.join(', ') } : {}),
+    ...(sourceProjectAbout(doc.sourceProject, locale, base)
+      ? { about: sourceProjectAbout(doc.sourceProject, locale, base) }
+      : keywords.length > 0
+        ? { about: keywords }
+        : {}),
     ...(words > 0 ? { wordCount: words, timeRequired: `PT${Math.max(1, Math.round(words / 200))}M` } : {}),
     proficiencyLevel: 'Beginner',
     dependencies: 'A modern browser',

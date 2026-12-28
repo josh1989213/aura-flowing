@@ -15,12 +15,14 @@ import {
   resolveLocalizedSlug,
 } from '@/lib/queries'
 import { alternates, siteUrl } from '@/lib/seo'
+import { inspirationOriginHref } from '@/lib/origin'
 import { whatsappHref } from '@/lib/whatsapp'
 import type { Inspiration, Media, Tag as TagDoc } from '@/payload-types'
 
 import { RichText, extractHeadings } from '@/components/blog/RichText'
 import { DemoStage } from '@/components/inspiration/DemoStage'
 import { JsonLd } from '@/components/seo/JsonLd'
+import { OriginCallout } from '@/components/ui/OriginCallout'
 import { ReadingTime } from '@/components/ui/ReadingTime'
 import { Seal } from '@/components/ui/Seal'
 
@@ -166,6 +168,13 @@ export default async function InspirationArticlePage({
             {doc.excerpt}
           </p>
         </header>
+
+        <OriginCallout
+          locale={locale as Locale}
+          sourceProject={doc.sourceProject}
+          sourcePath={doc.sourcePath}
+          inspirationHref={inspirationOriginHref('inspirations', doc.slug, locale)}
+        />
 
         {cover?.url ? (
           <figure className="mt-12">

@@ -11,10 +11,16 @@ cover: ink-scene-threejs-cover.webp
 ogImage: ink-scene-threejs-og.webp
 coverAlt: A wide scatter of small indigo ink droplets on washi paper, a vermilion AF seal at the center right.
 publishedAt: 2026-12-17T10:00:00.000Z
+sourcePath: apps/web/components/hero/InkScene.tsx
 status: published
 ---
 
 An ink-wash look is mostly restraint: a few soft particles, low contrast, and motion that reacts to the pointer instead of looping on its own.
+
+
+## Where this effect lives
+
+The particle ink scene is the homepage hero (`/`), dynamically imported with `setPixelRatio` capped for mobile and a reduced-motion fallback to a static ink PNG. This article records the mobile pixel-ratio and blending decisions behind that component; if you want to know how it is made, see [the Ring to Ink inspiration entry](/inspiration/ring-to-ink) or the [inspiration library](/inspiration).
 
 ## The scene
 
@@ -38,6 +44,11 @@ Leaking a WebGL context across route changes will eventually crash the tab. The 
 <!--:zh-TW-->
 
 墨暈的質感大半來自克制：幾顆柔和的粒子、低對比，以及跟隨指標而不是自己循環的動態。
+
+
+## 這個效果做在哪裡
+
+這組粒子墨景就是首頁 Hero（`/`）：three.js 以動態 import 載入、行動端限制 `setPixelRatio`，並在 reduced-motion 時降級為靜態墨暈 PNG。本文記錄的是這個元件的行動端像素比與混合模式取捨；想知道怎麼做，可以參考[同心圓到墨靈感條目](/inspiration/同心圓到墨)或[靈感庫](/inspiration)。
 
 ## 場景
 

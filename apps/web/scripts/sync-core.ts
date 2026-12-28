@@ -253,6 +253,18 @@ export function createClient(base: string) {
     return upsert('categories', slugify(title), { title, slug: slugify(title) })
   }
 
+  /** Frontmatter `sourceProject` holds a project slug; an unknown slug is an authoring error. */
+  async function projectId(slug: string): Promise<number> {
+    const found = await jsonApi<{ docs: { id: number }[] }>(
+      `/api/projects?where[slug][equals]=${encodeURIComponent(slug)}&limit=1&depth=0`,
+    )
+    const id = found.docs[0]?.id
+    if (id === undefined) {
+      throw new Error(`sourceProject "${slug}" matches no document in projects`)
+    }
+    return id
+  }
+
   /** Minimal SVG placeholder as an image upload (no sharp in this process). */
   function placeholderSvg(label: string, tone: string): Buffer {
     return Buffer.from(
@@ -313,6 +325,7 @@ export function createClient(base: string) {
         : undefined
       const tags = await Promise.all(post.tags.map(tagId))
       const category = await categoryId(post.category)
+      const sourceProject = post.sourceProject ? await projectId(post.sourceProject) : undefined
       const id = await upsert('posts', post.slug, {
         title: post.title,
         slug: post.slug,
@@ -323,6 +336,8 @@ export function createClient(base: string) {
         category,
         tags,
         publishedAt: post.publishedAt,
+        ...(sourceProject !== undefined ? { sourceProject } : {}),
+        ...(post.sourcePath ? { sourcePath: post.sourcePath } : {}),
         _status: post.status,
       })
       if (post.zhTitle || post.body.zh) {
@@ -331,6 +346,8 @@ export function createClient(base: string) {
           ...(post.zhSlug ? { slug: post.zhSlug } : {}),
           ...(post.zhExcerpt ? { excerpt: post.zhExcerpt } : {}),
           ...(post.body.zh ? { content: markdownToLexical(post.body.zh) } : {}),
+          ...(sourceProject !== undefined ? { sourceProject } : {}),
+          ...(post.sourcePath ? { sourcePath: post.sourcePath } : {}),
         })
       }
     }
@@ -403,6 +420,7 @@ export function createClient(base: string) {
       const related = (await Promise.all(entry.related.map(upsertInspirationRef))).filter(
         (id): id is number => id !== null,
       )
+      const sourceProject = entry.sourceProject ? await projectId(entry.sourceProject) : undefined
       const id = await upsert('inspirations', entry.slug, {
         title: entry.title,
         slug: entry.slug,
@@ -413,6 +431,8 @@ export function createClient(base: string) {
         stack,
         ...(related.length > 0 ? { related } : {}),
         publishedAt: entry.publishedAt,
+        ...(sourceProject !== undefined ? { sourceProject } : {}),
+        ...(entry.sourcePath ? { sourcePath: entry.sourcePath } : {}),
         _status: entry.status,
       })
       if (entry.zhTitle || entry.body.zh) {
@@ -421,6 +441,8 @@ export function createClient(base: string) {
           ...(entry.zhSlug ? { slug: entry.zhSlug } : {}),
           ...(entry.zhExcerpt ? { excerpt: entry.zhExcerpt } : {}),
           ...(entry.body.zh ? { content: markdownToLexical(entry.body.zh) } : {}),
+          ...(sourceProject !== undefined ? { sourceProject } : {}),
+          ...(entry.sourcePath ? { sourcePath: entry.sourcePath } : {}),
         })
       }
     }

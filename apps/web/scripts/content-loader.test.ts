@@ -4,7 +4,7 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { loadInspirations, loadProjects, loadTags, splitBody } from './content-loader.ts'
+import { loadInspirations, loadPosts, loadProjects, loadTags, splitBody } from './content-loader.ts'
 
 describe('splitBody', () => {
   it('returns the whole body as English when there is no zh marker', () => {
@@ -66,6 +66,8 @@ describe('loadInspirations', () => {
         '  - three.js',
         '  - gsap',
         'related: [ink-ring-to-seal]',
+        'sourceProject: architecture-studio',
+        'sourcePath: apps/web/lib/motion/daylight-cluster.ts',
         'status: published',
         '---',
         '',
@@ -83,10 +85,45 @@ describe('loadInspirations', () => {
       zhTitle: '同心圓到墨',
       stack: ['three.js', 'gsap'],
       related: ['ink-ring-to-seal'],
+      sourceProject: 'architecture-studio',
+      sourcePath: 'apps/web/lib/motion/daylight-cluster.ts',
       status: 'published',
     })
     expect(entry.body.en).toBe('English body.')
     expect(entry.body.zh).toBe('中文正文。')
+  })
+})
+
+describe('loadPosts', () => {
+  it('reads sourceProject and sourcePath from frontmatter', () => {
+    const root = fixture({
+      'content/posts/daylight.md': [
+        '---',
+        'title: Section-weighted daylight',
+        'slug: section-weighted-daylight',
+        'sourceProject: architecture-studio',
+        'sourcePath: apps/demos/architecture-studio/src/scene/sun.ts',
+        'status: published',
+        '---',
+        '',
+        'Body.',
+      ].join('\n'),
+    })
+    const [entry] = loadPosts(root)
+    expect(entry).toMatchObject({
+      slug: 'section-weighted-daylight',
+      sourceProject: 'architecture-studio',
+      sourcePath: 'apps/demos/architecture-studio/src/scene/sun.ts',
+    })
+  })
+
+  it('leaves origin fields undefined when omitted', () => {
+    const root = fixture({
+      'content/posts/plain.md': ['---', 'title: Plain', 'slug: plain', '---', '', 'Body.'].join('\n'),
+    })
+    const [entry] = loadPosts(root)
+    expect(entry.sourceProject).toBeUndefined()
+    expect(entry.sourcePath).toBeUndefined()
   })
 })
 

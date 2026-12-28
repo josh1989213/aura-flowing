@@ -60,8 +60,14 @@ deploy / 正式站 seed 一律禁止 agent 執行（見 `.cursor/rules/052-relea
    $env:SEED_BASE_URL='https://aura-flowing.com'
    $env:SEED_ADMIN_EMAIL='josh1989213@aura-flowing.com'
    $env:SEED_ADMIN_PASSWORD='<向使用者索取，不存檔>'
+   $env:SYNC_SECTIONS='posts'
    pnpm --filter web seed
    ```
+   多篇文章（例如一次更新 6 篇集群文）時依 `SYNC_SECTIONS=posts`／
+   `inspirations` 分批，靈感庫再用 `SYNC_ONLY_INSPIRATION=<slug>` 逐篇推送，
+   並視需要加 `SYNC_THROTTLE_MS=1200`，避免正式站免費 Worker 的 10ms CPU
+   上限回 503。`sourceProject` 必須先存在於 `projects` collection，
+   否則 sync 會明確報錯、不靜默略過。
    seed 依 slug 更新，重跑安全。未帶 `SEED_EMAIL` / `SEED_WHATSAPP`
    時不會覆蓋正式站既有的聯絡資訊。
 5. **驗證正式站**：抓 `https://aura-flowing.com/blog/<slug>` 與

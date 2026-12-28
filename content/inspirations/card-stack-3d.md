@@ -10,10 +10,16 @@ cover: card-stack-3d-cover.webp
 ogImage: card-stack-3d-og.webp
 coverAlt: Five receding indigo card outlines on washi, the front card stamped with a large vermilion 02 seal, a tilted 01 card leaving above with an indigo arrow.
 publishedAt: 2026-12-23T10:00:00.000Z
+sourcePath: apps/web/components/home/PrincipleCardStack.tsx
 status: published
 ---
 
 A 3D card stack looks like a transform problem and turns out to be a budgeting problem. Five washi cards sit on a stage; as the stack advances, the top one peels away with a tilt and a forward push while the rest step up a slot. The math is short. The real question is who gets to drive `progress`: the page, a timed preview, or a control the reader can hold.
+
+
+## Where this effect lives
+
+This stage is the interactive 2D reduction of the five service-principle cards on the homepage (`/`). The full pinned scroll sequence lives on the homepage; this page gives you the vertical bar so you can peel and rewind by hand. For more making-of notes, browse the [inspiration library](/inspiration).
 
 ```demo
 mode: inline
@@ -148,6 +154,11 @@ The lesson is the same one the first card-stack article reached from another ang
 <!--:zh-TW-->
 
 3D 卡片堆疊看起來是 transform 問題，最後發現是預算問題。五張和紙色卡放在舞台上，隨著堆疊推進，最上面一張帶著傾角與前推被剝離，其餘往上遞補一格。數學很短；真正要決定的是誰有資格推進 `progress`：頁面捲動、定時預覽，還是一條訪客能握住的控制項。
+
+
+## 這個效果做在哪裡
+
+本頁舞台是首頁（`/`）五張服務理念卡的 2D 互動濃縮版。完整的釘住捲動序列在首頁，而這裡給你一條垂直 bar，可以自己抽卡、回卡。更多實作說明可參考[靈感庫](/inspiration)。
 
 ```demo
 mode: inline

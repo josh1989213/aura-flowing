@@ -38,9 +38,13 @@ description: 端到端靈感庫流程 — 選級距、命名效果、確認 demo
 
 1. frontmatter 依 `050` 第三節（`title`/`zhTitle`/`slug`/`zhSlug`/
    `excerpt`/`zhExcerpt`/`stack`/`cover`/`ogImage`/`coverAlt`/`publishedAt`/`status`）
+   並補 `sourceProject`（可玩作品 slug）或 `sourcePath`（**內部**真實來源檔，絕不公開）至少一項
 2. 英文在前，`<!--:zh-TW-->` 之後中文
 3. 正文放 ```` ```demo ```` block（`mode: inline`、`inlineKey`、
    `caption` 寫操作步驟、選填 `code`）
+4. 英中各補一節 `## Where this effect lives`／`## 這個效果做在哪裡`，
+   明寫本頁舞台與完整作品 Demo 的關係、可玩入口與靈感庫文章導引；**不得寫 repo 檔案路徑，亦不得塞進 `## FAQ` 之內**
+   （`faqFromContent` 以同層 H2 關閉 FAQ，見 `050` 三之一節）
 
 ## Step 3：生成封面
 
@@ -100,6 +104,7 @@ agent 交付本機驗證輸出與待送出檔案清單，**由使用者明確下
 - [ ] 放在 `content/inspirations/`，不是 `content/posts/`
 - [ ] 標題是效果名稱（英中對應）
 - [ ] frontmatter 必填欄位齊全
+- [ ] `sourceProject`／內部 `sourcePath` 至少填一項，英中「Where this effect lives／這個效果做在哪裡」齊全、在 FAQ 之外且無 repo 路徑外洩（050 三之一）
 - [ ] 有 `demo` block，`inlineKey` 三方一致
 - [ ] demo 可玩，算式有測試
 - [ ] 封面母題已在 `THEMES` 登記且朱印存在

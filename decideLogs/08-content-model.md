@@ -48,6 +48,8 @@
 | `category` | relationship → `categories` | ❌ | ✅ | 文章分類，單選 |
 | `tags` | relationship → `tags` | ❌ | ❌ | 文章標籤，多選 |
 | `publishedAt` | date | ❌ | ✅ | 發佈時間。列表與文章頁顯示 |
+| `sourceProject` | relationship → `projects` | ❌ | ❌ | 選填：文章所屬／分析的可玩作品。文章頁 callout 依此組 `/works/<slug>` 與 `/demo/<slug>`；JSON-LD 補 `about` |
+| `sourcePath` | text | ❌ | ❌ | 選填、**內部溯源欄位**：效果實作的單一真實來源檔案路徑（如 `apps/web/components/hero/InkScene.tsx`），非翻譯欄位。與 `sourceProject` 至少填一項；**絕不在前台 UI／正文／JSON-LD／metadata 揭露** |
 | `readingTime` | **computed（不儲存）** | ❌ | ❌ | 由 `content` 字數推導的閱讀分鐘數。不存資料，避免內容改了但時間沒更新 |
 
 > `readingTime` 不是資料庫欄位，是讀取時推導的衍生值。
@@ -71,6 +73,8 @@
 | `stack` | relationship → `tags` | ❌ | ❌ | 技術棧標籤，多選。沿用 `tags`，不另建 taxonomy |
 | `publishedAt` | date | ❌ | ✅ | 發佈時間。展牆排序與上下篇依據 |
 | `related` | relationship → `inspirations` | ❌ | ❌ | 選填：手動指定相關筆記；未填時自動取同技術棧 |
+| `sourceProject` | relationship → `projects` | ❌ | ❌ | 選填：舞台效果所屬／濃縮自的可玩作品。文章頁 callout 依此組 `/works/<slug>` 與 `/demo/<slug>`；JSON-LD 補 `about` |
+| `sourcePath` | text | ❌ | ❌ | 選填、**內部溯源欄位**：效果實作的單一真實來源檔案路徑（如 `apps/web/lib/motion/daylight-cluster.ts`），非翻譯欄位。與 `sourceProject` 至少填一項；**絕不在前台 UI／正文／JSON-LD／metadata 揭露** |
 
 **自訂 block（嵌在 `content` 內）**
 

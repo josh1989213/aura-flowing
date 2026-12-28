@@ -11,12 +11,18 @@ cover: principle-card-stack-cover.webp
 ogImage: principle-card-stack-og.webp
 coverAlt: Offset indigo card outlines stacked on washi paper, the top card ruled and a vermilion AF seal at the lower right.
 publishedAt: 2026-12-22T11:00:00.000Z
+sourcePath: apps/web/components/home/PrincipleCardStack.tsx
 status: published
 ---
 
 The 01 section on the home page has five characters - ink, indigo, flow, space, seep - and each one has a paragraph behind it. The brief was to turn all ten into a stack of cards that flips open as you scroll, so the section reads as one story instead of a wall of text.
 
 It took three passes. The first version had the structure right and was unreadable. The second was readable and looked empty. The third was readable, full, and too fast to read. What made the difference each time was measuring the rendered page instead of trusting what the code seemed to say.
+
+
+## Where this effect lives
+
+The card stack is the 01 service-principle section on the homepage (`/`). You can also peel the same five cards by hand on [the Card Stack 3D inspiration entry](/inspiration/card-stack-3d). This article records the three measurement passes that shaped the live component; if you want to know how it is made, start with that inspiration note or the [inspiration library](/inspiration).
 
 ## Why pin and scrub
 
@@ -85,6 +91,11 @@ Reduced motion skips all of it: `gsap.matchMedia` never creates the timeline, an
 首頁 01 區有五個字 - 墨、藍、流、間、滲 - 每個字後面都有一段話。要做到的是把這十樣東西變成一疊隨捲動翻開的卡牌，讓整區讀起來是一個故事，而不是一面文字牆。
 
 一共修了三次。第一版結構對了、但讀不了；第二版能讀了、但很空；第三版能讀、內容也滿了，卻快到讀不完。每次真正讓事情往前走的，都是去量測實際渲染出來的頁面，而不是相信程式碼看起來的樣子。
+
+
+## 這個效果做在哪裡
+
+卡牌堆疊是首頁（`/`）01 服務理念區塊。你也可以在[卡片堆疊 3D 靈感條目](/inspiration/卡片堆疊3D)手動抽這五張卡。本文記錄的是塑造這個上線元件的三次量測修正；想知道怎麼做，可以從該靈感條目或[靈感庫](/inspiration)開始。
 
 ## 為什麼用釘住加 scrub
 

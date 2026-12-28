@@ -10,10 +10,16 @@ cover: section-weighted-daylight-cover.webp
 ogImage: section-weighted-daylight-og.webp
 coverAlt: Five indigo section ticks 01 to 05 with a dotted sun arc and progressive diagonal shadows on washi, a vermilion AF seal at the lower right.
 publishedAt: 2026-12-28T10:15:00.000Z
+sourceProject: architecture-studio
+sourcePath: apps/web/lib/motion/daylight-cluster.ts
 status: published
 ---
 
 The same sun as the architecture studio demo, driven by section anchors instead of `scrollHeight`. Five equal-weight bands keep the last section alive even when mobile cards grow taller.
+
+## Where this effect lives
+
+This stage is a 2D concentration of the same `p` and the same constants used by the [Architecture Studio](/works/architecture-studio) showcase. The full 3D tower, real shadow projection and five scrolling sections are in [the playable demo](/demo/architecture-studio); the shared pure math is explained right here on this page and in the [inspiration library](/inspiration).
 
 ```demo
 mode: inline
@@ -36,7 +42,7 @@ The horizontal rules marked `01`–`05` are the `[data-daylight-anchor]` boundar
 
 The key line is the weight split. A taller section changes only its own local interpolation speed, never the share given to later sections:
 
-```ts filename=apps/web/lib/motion/daylight-cluster.ts
+```ts
 export function sectionBand(scrollY: number, maxScroll: number, anchors: number[]): SectionBand {
   const points = [...anchors, Math.max(maxScroll, 1)]
   const segments = points.length - 1
@@ -78,6 +84,10 @@ For the mobile measurement that exposed the bug, the resize/font-load anchor pas
 
 同一顆太陽，改由段落錨點驅動而不是 `scrollHeight`。五個等權重區間讓手機卡片變高時，最後一段依然有光在走。
 
+## 這個效果做在哪裡
+
+本頁舞台是 [Architecture Studio 作品](/works/architecture-studio) 同一條 `p` 與同一組常數的 2D 濃縮版；完整 3D 塔景、真實陰影投影與五段捲動在[可玩 Demo](/demo/architecture-studio)裡。兩邊共用的純算式就在本頁說明，也可從[靈感庫](/inspiration)延伸。
+
 ```demo
 mode: inline
 inlineKey: daylight-sections
@@ -99,7 +109,7 @@ code: |
 
 關鍵在那一行權重分配：某段拉高只改變它自己的區域內插速度，不會擠壓後面段落的份額：
 
-```ts filename=apps/web/lib/motion/daylight-cluster.ts
+```ts
 export function sectionBand(scrollY: number, maxScroll: number, anchors: number[]): SectionBand {
   const points = [...anchors, Math.max(maxScroll, 1)]
   const segments = points.length - 1

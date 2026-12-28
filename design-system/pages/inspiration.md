@@ -82,6 +82,9 @@
 │  GSAP · 2026-12-20 · 6 min read          ← mono label         │
 │  用 ScrollTrigger 做不 jank 的釘住段落    ← Noto Serif 36–52px │
 │  摘要…（--sumi-secondary, max 40ch）                          │
+│  ┌── 出處 callout（sourceProject／靈感庫文章） ──────┐    │  ← OriginCallout
+│  │ 完整互動作品 / 可玩 Demo / 靈感庫文章              │    │
+│  └────────────────────────────────────────────────────┘    │
 │  ┌──────────────────────────────────────────────────────┐  │
 │  │  封面 21:9                                            │  │
 │  └──────────────────────────────────────────────────────┘  │
@@ -104,6 +107,16 @@
 手機（`<lg`）單欄，順序改為 header → 封面 → 成果舞台 → 目錄 → 正文，
 讓讀者在讀長文前就能先玩到成果。舞台只掛載一次（由
 `stagesFromContent()` 取出，`RichText` 以 `renderStages={false}` 略過）。
+
+### 出處 callout（`<OriginCallout />`）
+
+`<header>` 之後、封面 `<figure>` 之前渲染 `apps/web/components/ui/OriginCallout.tsx`，
+與 `/blog/[slug]` 共用：1px `--border-on-light`、`--paper` 底色、`--indigo-800` 標籤、
+圓角 0、無 box-shadow、零新增朱色；字串走 `next-intl` `origin` namespace。
+`sourceProject` 存在時連 `/works/<slug>` 與（若 `demoAction() === 'ready'`）
+`/demo/<slug>`，另依 `apps/web/lib/origin.ts` 連靈感庫文章（配對條目或
+`/inspiration`）；`sourcePath` 是內部欄位，**絕不渲染**。正文另須有
+`## Where this effect lives`／`## 這個效果做在哪裡`，不得塞進 `## FAQ`、不得寫 repo 檔案路徑（`.cursor/rules/050`）。
 
 ### 成果舞台（DemoStage）
 

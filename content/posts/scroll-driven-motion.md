@@ -11,10 +11,16 @@ cover: scroll-driven-motion-cover.webp
 ogImage: scroll-driven-motion-og.webp
 coverAlt: Long horizontal indigo ink streaks on washi paper, a vermilion AF seal at the lower left.
 publishedAt: 2026-12-18T10:00:00.000Z
+sourcePath: apps/web/components/motion/MotionProvider.tsx
 status: published
 ---
 
 A scroll listener that reads layout on every event and writes `top`/`left` will always lose. The browser has to recalculate style and layout for every frame you touch, and the work happens on the main thread.
+
+
+## Where this effect lives
+
+This is the site-wide motion foundation, not a single demo: it registers GSAP + ScrollTrigger, caps concurrent animations at two per viewport, and disables motion under `prefers-reduced-motion`. You feel it on every scroll-driven section of the homepage (`/`) and on the service-principle cards. Want to know how it is made? Browse the [inspiration library](/inspiration).
 
 The fix is not a faster listener. It is to stop listening for cheap reads and let the animation library batch them.
 
@@ -33,6 +39,11 @@ ScrollTrigger already coalesces scroll events into a single update per frame, an
 <!--:zh-TW-->
 
 一個在每個事件裡讀 layout、再寫 `top`/`left` 的 scroll 監聽器一定會輸。您每碰一次，瀏覽器就得重算 style 與 layout，而且全在主執行緒上。
+
+
+## 這個效果做在哪裡
+
+這是全站共用的動效基礎，不是單一展示：它註冊 GSAP + ScrollTrigger、把每個視窗的動畫上限壓在兩個，並在 `prefers-reduced-motion` 下停用。首頁（`/`）每個隨捲動推進的區塊與服務理念卡牌都跑在它上面。想知道怎麼做？可以參考[靈感庫](/inspiration)。
 
 解法不是寫更快的監聽器，而是把便宜的讀取省下來，交給動效函式庫批次處理。
 

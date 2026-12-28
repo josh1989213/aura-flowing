@@ -11,10 +11,16 @@ cover: ink-ring-to-seal-cover.webp
 ogImage: ink-ring-to-seal-og.webp
 coverAlt: Dense concentric indigo ink rings on washi paper, a vermilion AF seal at the upper right.
 publishedAt: 2026-12-20T10:00:00.000Z
+sourcePath: apps/web/components/hero/InkScene.tsx
 status: published
 ---
 
 The ink on the homepage is not an image. It is not a video either. Every frame is computed by a fragment shader, one line of GLSL per pixel. Once you know that, the rings, the blot and the seal stop being three effects and turn out to be one.
+
+
+## Where this effect lives
+
+This distance field runs on the homepage hero (`/`), and the same three acts are interactive on [the Ring to Ink inspiration entry](/inspiration/ring-to-ink). This post records how the shader was built and why one distance field was enough; if you want to know how it is made, start with that inspiration note or the [inspiration library](/inspiration).
 
 ## Everything is a distance
 
@@ -112,6 +118,11 @@ Reduced motion takes the same branch, so there is one fallback path, not two. Th
 <!--:zh-TW-->
 
 首頁那團墨不是圖片，也不是影片。每一格都是 fragment shader 即時算出來的，每個像素一行 GLSL。知道這件事之後，圓環、墨團、朱印就不再是三個效果，而是同一個。
+
+
+## 這個效果做在哪裡
+
+這個距離場跑在首頁 Hero（`/`）；同樣三段演出也能在[同心圓到墨靈感條目](/inspiration/同心圓到墨)親自操作。本文記錄的是這支 shader 的設計與為什麼一個距離場就夠了；想知道怎麼做，可以從該靈感條目或[靈感庫](/inspiration)開始。
 
 ## 一切都是距離
 

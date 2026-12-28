@@ -83,5 +83,21 @@ export const Posts: CollectionConfig = {
         },
       },
     },
+    {
+      name: 'sourceProject',
+      type: 'relationship',
+      relationTo: 'projects',
+      admin: {
+        description: '選填：文章分析或展示的可玩作品。前台會組出 /works/<slug> 與 /demo/<slug>。',
+      },
+    },
+    {
+      name: 'sourcePath',
+      type: 'text',
+      admin: {
+        description:
+          '內部溯源欄位，僅供後台／content/ 查阅：效果實作的單一真實來源檔案路徑（如 apps/web/components/hero/InkScene.tsx）。禁止在前台 UI／正文／JSON-LD／metadata 揭露。',
+      },
+    },
   ],
 }
