@@ -7,7 +7,8 @@
     "contact": "Contact",
     "home": "AURA FLOWING home",
     "menu": "Menu",
-    "primary": "Primary"
+    "primary": "Primary",
+    "faq": "FAQ"
   },
   "locale": {
     "label": "Language",
@@ -160,6 +161,12 @@
     "related": "Related posts",
     "empty": "No articles yet."
   },
+  "origin": {
+    "label": "Where this effect lives",
+    "projectLink": "Full interactive work",
+    "demoLink": "Open the playable demo",
+    "inspirationLink": "Want to know how it's made? Browse the inspiration notes"
+  },
   "inspiration": {
     "title": "Inspiration",
     "lead": "Techniques I actually shipped: GSAP and three.js, the code, and the result running right there.",
@@ -180,38 +187,6 @@
     "hideCode": "Hide code",
     "reducedNotice": "Motion is reduced in your system settings, so this demo is paused. A static preview is shown instead.",
     "unavailable": "This demo could not be loaded. The code below still runs on its own."
-  },
-  "about": {
-    "label": "About",
-    "skills": "Skills",
-    "collaboration": "Ways to work together",
-    "whatsapp": "Start a conversation on WhatsApp",
-    "collaborationItems": {
-      "fullSite": {
-        "title": "Full site commission",
-        "note": "Design and build the whole site: pages, CMS, motion, deployment."
-      },
-      "motionModule": {
-        "title": "Motion module",
-        "note": "A single hero scene, scroll story or transition added to an existing site."
-      },
-      "consulting": {
-        "title": "Project consulting",
-        "note": "Review of an existing frontend: performance, structure, accessibility."
-      },
-      "retainer": {
-        "title": "Technical retainer",
-        "note": "Ongoing support for a product team that ships continuously."
-      }
-    }
-  },
-  "contact": {
-    "label": "Contact",
-    "title": "Let's make something that moves.",
-    "lead": "No forms here. Message me and we will talk it through.",
-    "whatsapp": "Message on WhatsApp",
-    "email": "Email",
-    "copy": "© {year} AURA FLOWING. All rights reserved."
   },
   "demo": {
     "back": "Back",
@@ -354,10 +329,219 @@
     "accept": "Accept",
     "necessary": "Necessary only"
   },
-  "origin": {
-    "label": "Where this effect lives",
-    "projectLink": "Full interactive work",
-    "demoLink": "Open the playable demo",
-    "inspirationLink": "Want to know how it's made? Browse the inspiration notes"
+  "faq": {
+    "title": "Frequently asked questions",
+    "eyebrow": "FAQ / AEO",
+    "lead": "Pricing logic, source code, technical boundaries and warranty, answered in one place.",
+    "tldrLabel": "In short",
+    "groupLabel": "Question groups",
+    "answerLabel": "Answer",
+    "processTitle": "How a project moves from brief to handoff",
+    "processSteps": [
+      {
+        "id": "01",
+        "title": "Discovery",
+        "body": "We agree on what the site must achieve, who it is for and what counts as done."
+      },
+      {
+        "id": "02",
+        "title": "Proposal & quotation",
+        "body": "I propose an approach, scope, timeline and written quotation with a validity period."
+      },
+      {
+        "id": "03",
+        "title": "Build & milestones",
+        "body": "Weekly progress updates; each milestone is signed off before the next begins."
+      },
+      {
+        "id": "04",
+        "title": "Handoff & warranty",
+        "body": "On final payment, all source code and ownership transfer to you, with a 2-month warranty."
+      }
+    ],
+    "notSuitableTitle": "When we are not a good fit",
+    "ctaTitle": "Still have a question?",
+    "ctaBody": "Send a message and tell me what you are trying to build. I will listen first and be honest about whether and how we can work together.",
+    "ctaButton": "Message on WhatsApp",
+    "relatedTitle": "Further reading",
+    "groups": {
+      "A": {
+        "label": "Pricing logic",
+        "items": [
+          {
+            "q": "How is a quote calculated?",
+            "a": "A quote is calculated from scope, interaction complexity, asset readiness and timeline, with no fixed starting price. I start with a discovery call to agree on what the site needs to achieve, who it is for and what counts as finished, then propose an approach and scope and put the agreed terms in a written quotation (matching the discovery to proposal flow in <termsLink>terms of service</termsLink>)."
+          },
+          {
+            "q": "Why is there no public price list?",
+            "a": "Because every project differs widely, publishing a single number would only push both sides to cut scope or pad the estimate before we even talk. I use a written scope-and-milestone quotation: first we agree on what will be delivered, then on price and timeline, and the quotation states its validity period."
+          },
+          {
+            "q": "What makes a quote go up or down?",
+            "a": "Scope that tends to raise the price includes multiple languages, 3D models and textures, a CMS backend, extra engineering to work around an existing SEO/AEO setup, integration with existing systems and compressed timelines. Lower-cost factors include reusing an existing design system, a single motion module, complete assets and a flexible schedule. Putting these on the table before pricing is cheaper than adding them later."
+          },
+          {
+            "q": "How do payment and delivery work?",
+            "a": "A deposit after signing secures the slot, weekly progress reports keep you informed and each milestone is signed off before the next begins. Payment can be arranged per milestone with delivery at each step, or as a single final payment on full acceptance before handoff — both are set in the contract. This site has no checkout and shows no payment information."
+          },
+          {
+            "q": "What happens when a change falls outside the original scope?",
+            "a": "New requests are assessed separately for scope, timeline and cost and presented in a new written quotation rather than silently absorbed into the original project. The original quotation carries a validity period; items confirmed within that period follow the agreed terms, so there is no ambiguity about whether something counts as an addition."
+          },
+          {
+            "q": "How long is a quotation valid, and what do I need before we start?",
+            "a": "The quotation states how long it stays valid; after that, scope and scheduling need to be reconfirmed. Before work begins I need your target audience, required pages, brand assets and main references, plus one person who can make decisions. Complete inputs make estimates and schedules accurate."
+          },
+          {
+            "q": "Can you build just one section or module?",
+            "a": "Yes. Alongside full-site commissions I can build a single hero scene, a scroll story or a frontend consultation on an existing project. A smaller scope means a simpler quote and schedule; we first agree which part needs attention, then choose the most economical way to work together."
+          }
+        ]
+      },
+      "B": {
+        "label": "Do I need to provide source code?",
+        "items": [
+          {
+            "q": "Do I need to give you my source code before you quote?",
+            "a": "No. An estimate only needs your requirements, goals, reference sites, brand assets and a current URL or screenshots. Repo and staging access is arranged after signing, only if the work has to integrate into an existing project — I never ask for source code or credentials before a quote."
+          },
+          {
+            "q": "Will I receive the source code at handoff?",
+            "a": "Yes. At handoff you receive the source code, configuration files and deployment settings. After acceptance and final payment, all deliverables — code, design assets and documentation — belong to you. If I would like to show the project in my portfolio, I ask for your consent first; details are governed by the contract."
+          },
+          {
+            "q": "Will my team be locked in if someone else takes over maintenance?",
+            "a": "No. I deliver structured, commented code with clear documentation so the next person can change copy, swap images and adjust most interactions without me. I do not lock you to a specific vendor or require a long-term contract. If you want transition help or consulting later, that is a separate conversation."
+          },
+          {
+            "q": "Do I need to provide hosting, a domain or cloud accounts?",
+            "a": "Going live requires a domain and control over its core settings, plus access to the deployment platform; I can advise and help deploy on Cloudflare, AWS, Azure, GCP or other major clouds. Access is limited to the minimum needed for this project and does not touch client systems unrelated to the work."
+          }
+        ]
+      },
+      "C": {
+        "label": "Why I do not take WordPress full-site builds",
+        "items": [
+          {
+            "q": "Why do you not take on WordPress full-site projects?",
+            "a": "It is not a deployment limitation — it is a question of core stack. AURA FLOWING focuses on interactive frontend and motion engineering using React, Next.js, GSAP and three.js; deployment works across Cloudflare, AWS, Azure, GCP and other mainstream serverless platforms without restriction. WordPress has to push interactive effects through template layers, plugins and server caching, and turning WordPress into a SaaS platform requires deep core changes whose debugging cost and risk sit outside my main practice, so I do not take on full-site WordPress development or conversion (including WordPress SaaS). Other full-stack or backend work is not excluded and can be evaluated and quoted separately."
+          },
+          {
+            "q": "I already have a WordPress or PHP site — can we still work together?",
+            "a": "Yes, by making the interactive page a standalone page mounted under a subpath or subdomain of your current site, without rewriting the whole thing. This suits campaign pages, product showcases or a single hero motion module; your existing WordPress content and admin stay as they are, and I handle the interactive frontend, with deployment platform open for discussion. Full-site WordPress rebuilds or WordPress SaaS work are not taken on and need a different team."
+          }
+        ]
+      },
+      "D": {
+        "label": "Common questions about GSAP + three.js",
+        "items": [
+          {
+            "q": "Will GSAP + three.js make the site slow or unusable on mobile?",
+            "a": "It does not, provided performance is budgeted from day one. Motion effort goes only where visitors actually feel it, avoiding too many simultaneous scenes on a phone; when a device requests reduced motion or has a smaller screen, a calm static version takes over. I measure speed and smoothness on real phones before handoff rather than promising by feel."
+          },
+          {
+            "q": "Will motion effects hurt SEO?",
+            "a": "No. Motion layers on top of your existing content without hiding or delaying text, links, or your existing indexing setup and content structure. I do not provide SEO/AEO strategy or ranking optimization for your site; I only make sure the interaction does not get in the way of search engines or AI assistants reading your content."
+          },
+          {
+            "q": "Do you always have to use three.js?",
+            "a": "Not necessarily. First I ask what problem the interaction needs to solve; if 2D GSAP, SVG or layout rhythm tells the story clearly, I do not add WebGL, because every 3D layer adds loading and maintenance cost. three.js is used only when it carries real brand narrative."
+          },
+          {
+            "q": "Can my designer or the next engineer read and edit the code?",
+            "a": "Yes. Scene and motion parameters are kept in configuration, and effects are named after the two motion verbs and documented so designers and engineers can follow them. Changing copy, images or pacing does not require touching shaders; the handoff is structured, commented code rather than magic numbers only the author can decode."
+          },
+          {
+            "q": "How do you handle accessibility?",
+            "a": "When a visitor enables reduced motion, the site shows a calm static version with no animation; all controls and interactions are keyboard operable, and text/background contrast is checked to stay clearly readable. Motion is an enhancement, never a barrier to reading the content."
+          },
+          {
+            "q": "Can you copy an effect from another website?",
+            "a": "I can draw on how a site feels and the rhythm of its motion, but I do not copy its brand, layout or code. I design and package the effect around the aesthetic and interaction you want so it belongs to your brand; a copied result rarely fits another brand's context and tends to lose its character."
+          },
+          {
+            "q": "Do I need to supply a 3D model or video assets?",
+            "a": "Not necessarily. Without assets I can start from procedural geometry, ink-wash scenes and typography to establish the interaction and story first; your brand assets, product images or video can be brought into the same scene later. Assets are not a prerequisite to start — they are input added in stages."
+          },
+          {
+            "q": "Isn't generating a website with AI faster and cheaper?",
+            "a": "I do use AI, and it makes work faster, but it cannot replace years of accumulated technical judgement, aesthetics and implementation experience. It can produce several good-looking versions in minutes without knowing what should be left blank, which interaction is worth building, where to stop, or what breaks on a real phone in a real client's hands. What I deliver is not another pretty template, but a site built on that accumulated craft that can actually ship and hold up over time."
+          },
+          {
+            "q": "Can I actually interact with the demo projects shown here?",
+            "a": "Yes — the demo projects on this site are not videos; every one can be operated directly in the browser. The <worksLink>Works page</worksLink> page describes the design direction for each industry; to try one, start with the <demoLink>architecture studio demo</demoLink> and feel the interaction with your mouse and scroll wheel."
+          },
+          {
+            "q": "Can you build a highly detailed 3D character with facial expressions?",
+            "a": "I should be clear up front: I build interactive websites, not 3D web games or animation studios. A highly detailed character model with facial animation is heavy to load and hard to run smoothly in a normal mobile browser; I will warn you about the loading, bounce-rate and performance risks beforehand, and if you still choose that direction you need to understand and accept those risks. Producing that level of 3D asset is a different specialty (for example a Pixar-level animation studio or Ubisoft-class team) and is quoted and collaborated on separately, outside this project's frontend scope."
+          }
+        ]
+      },
+      "E": {
+        "label": "Intellectual property",
+        "items": [
+          {
+            "q": "Who owns the work after delivery?",
+            "a": "Yours — the client. After acceptance and final payment, ownership and usage rights to the code, design assets, configuration and documentation created for this project transfer to you; you may edit, deploy or hand them to anyone to maintain. If I wish to feature the project in my portfolio, I ask for your consent first, and confidentiality requirements can be written into the contract."
+          },
+          {
+            "q": "Do you reuse other people's designs or code?",
+            "a": "I do not hand over other people's designs or code as deliverables. When referencing a site you like, I take only the motion vocabulary and rhythm and re-implement it for your brand; the delivered code is written for this project, with no unlicensed third-party assets or plugins and no questionable off-the-shelf template."
+          }
+        ]
+      },
+      "F": {
+        "label": "Warranty and revisions",
+        "items": [
+          {
+            "q": "How long is the warranty and what does it cover?",
+            "a": "A 2-month warranty starts on the final acceptance date. It covers fixing code errors, display issues and deviations from the agreed specification, plus necessary maintenance and compatibility updates so what we agreed keeps running smoothly after launch. The exact start date and scope are written into the contract."
+          },
+          {
+            "q": "What is excluded from the warranty, and how many revisions are included?",
+            "a": "The warranty excludes new design, copywriting changes and new features. It covers fixes, maintenance and updates within the original scope plus up to 5 minor adjustments. Changing design direction, rewriting copy or adding pages is quoted and scheduled separately rather than quietly absorbed into the warranty."
+          },
+          {
+            "q": "Which changes are quoted separately, and is work already started refundable?",
+            "a": "If a change alters the overall direction or contradicts the scope or design direction confirmed in the contract, I explain the impact first and then quote and schedule it separately rather than folding it into the warranty. Work already completed and started under the contract is non-refundable; the warranty exists to keep what we agreed in good shape, not for unlimited rework. Exact acceptance and refund terms follow the signed contract."
+          },
+          {
+            "q": "What happens after the warranty expires?",
+            "a": "After the warranty expires the site still belongs entirely to you and can be maintained by you or anyone you choose; it does not expire or become locked. If you want me to keep helping, we can discuss technical advisory or a new maintenance arrangement; not renewing does not affect the source code and usage rights you already have."
+          }
+        ]
+      }
+    },
+    "order": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F"
+    ],
+    "links": {
+      "termsLink": {
+        "label": "terms",
+        "href": "/terms"
+      },
+      "worksLink": {
+        "label": "works",
+        "href": "/works"
+      },
+      "demoLink": {
+        "label": "architecture studio demo",
+        "href": "/demo/architecture-studio"
+      }
+    },
+    "tldr": "Quotes are based on scope and complexity with no public rate card and no payment details on the site; you do not need to hand over source code for an estimate; full-site WordPress builds and WordPress SaaS conversions are not taken on, while deployment works on Cloudflare, AWS, Azure or GCP and standalone interactive pages can be attached to an existing site, and other full-stack work can be quoted separately; all deliverables belong to the client on handoff, with a 2-month warranty covering bug fixes, maintenance and updates (not new design or copywriting); GSAP + three.js performance and accessibility are budgeted before work starts; motion layers on top of existing content without hiding or delaying text, links, or crawlability for search engines and AI assistants. I do not provide SEO/AEO strategy, keyword work, or ranking optimization for your site, while keeping your existing content and structure untouched by the animation.",
+    "notSuitable": [
+      "You need a highly detailed 3D human character with real-time facial expressions (I build interactive websites, not 3D web games or animation studios; loading and performance risks will be disclosed up front and must be understood and accepted by the client; producing that level of 3D asset is quoted separately and handled by a specialist 3D team)",
+      "You want full-site WordPress development or conversion, such as turning WordPress into a SaaS platform (not taken on; other full-stack, backend or database work is not excluded and can be evaluated and quoted separately)",
+      "You only want an off-the-shelf template, with budget as the priority over distinctiveness",
+      "You need to launch immediately and cannot work with discovery, milestone sign-offs and a contract",
+      "You expect to see a finished product before deciding whether to pay",
+      "You expect the warranty to cover new design, copywriting changes or unlimited revisions (the warranty covers bug fixes, maintenance, updates and up to 5 minor adjustments; out-of-scope or contract-contradicting changes are quoted separately)"
+    ]
   }
 }
