@@ -140,14 +140,13 @@ Payload 對 `slug` 欄位啟用 `localized: true`，因此：
 | `/blog` 列表 | 動態 + CDN 快取 | 動態 + CDN 快取 | 後台一按發佈立即生效 |
 | `/blog/[slug]` | 動態 + CDN 快取 | 動態 + CDN 快取 | 同上 |
 | `/demo/[slug]` | 動態 + `noindex` | 動態 + `noindex` | 互動工具，不進索引 |
-| `/about` | SSG | SSG | 內容變動少 |
-| `/contact` | SSG | SSG | 靜態 |
+| `/faq` | SSG | SSG | 固定問答文案 |
+
 | 404 / error | 動態 | 動態 | 依當次請求的語系 |
 
 - SSG 頁面在建置時為**兩個語系各產出一份**靜態路徑
 - `Cache-Control: s-maxage=300, stale-while-revalidate`（沿用既有策略）
-- **SSG 頁面的內容更新要重新部署**：首頁、`/works`、`/works/[slug]`、`/about`、
-  `/contact` 在 build 時以 Payload Local API 讀取 D1，內容同步進 CMS 後必須
+- **SSG 頁面的內容更新要重新部署**：首頁、`/works`、`/works/[slug]`、`/faq` 在 build 時以 Payload Local API 讀取 D1，內容同步進 CMS 後必須
   重新建置並部署才會反映。`/blog`、`/blog/[slug]` 每次請求即時讀取，後台發佈
   立即生效。repo-first 內容流程見 `runs/decisions/2026-12-18-content-workflow.md`。
 - `/sitemap.xml` 同時列出兩個語系的 URL，每個 URL 帶對應的

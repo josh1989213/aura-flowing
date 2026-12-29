@@ -6,6 +6,18 @@ import { routing } from './i18n/routing'
 const intlMiddleware = createMiddleware(routing)
 
 /**
+ * 308 permanent redirects for retired standalone pages (2026-12-29).
+ * About now lives at the home page's #maker section, contact at #cta.
+ * Placed before intlMiddleware so both locale prefixes hit the same rules.
+ */
+const RETIRED_PAGE_REDIRECTS: Record<string, string> = {
+  '/about': '/#maker',
+  '/zh-TW/about': '/zh-TW#maker',
+  '/contact': '/#cta',
+  '/zh-TW/contact': '/zh-TW#cta',
+}
+
+/**
  * Locale middleware (decideLogs/07-i18n-routing.md).
  *
  * - `/en/*` is permanently redirected (308) to the unprefixed path, so both
@@ -21,6 +33,15 @@ const intlMiddleware = createMiddleware(routing)
  */
 export default function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
+
+  const retiredTarget = RETIRED_PAGE_REDIRECTS[pathname]
+  if (retiredTarget) {
+    const [targetPath, targetHash] = retiredTarget.split('#')
+    const url = request.nextUrl.clone()
+    url.pathname = targetPath
+    url.hash = targetHash ?? ''
+    return NextResponse.redirect(url, 308)
+  }
 
   if (pathname === '/en' || pathname.startsWith('/en/')) {
     const url = request.nextUrl.clone()

@@ -14,11 +14,11 @@ import { JsonLd } from '@/components/seo/JsonLd'
  * Locale segment layout.
  *
  * next-intl's middleware rewrites every request to an internal path that
- * carries the locale (/about -> /en/about), so [locale] is always present
+ * carries the locale (/faq -> /en/faq), so [locale] is always present
  * here. Invalid locales 404 instead of silently falling back.
  *
  * `setRequestLocale` opts the whole subtree into static rendering, which is
- * what lets the SSG pages (home, works, about, contact) pre-render for both
+ * what lets the SSG pages (home, works, faq) pre-render for both
  * locales at build time.
  *
  * Chrome is not part of this layout: the (site) group renders Nav and

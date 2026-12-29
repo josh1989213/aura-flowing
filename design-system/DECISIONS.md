@@ -48,6 +48,7 @@
 | [UX-029](#ux-029) | 靈感庫 demo 編號朱印（白名單第 7 處） | 已定案 | 2026-12-23 |
 | [UX-030](#ux-030) | 靈感庫標題＝效果名稱，舞台必須可玩 | 已定案 | 2026-12-24 |
 | [UX-031](#ux-031) | 五筆落款：2 秒肖像只播一次，不 scrub／不 loop | 已定案 | 2026-12-27 |
+| [UX-032](#ux-032) | FAQ 問答劇場與導覽錨點化 | 已定案 | 2026-12-29 |
 
 ---
 
@@ -369,8 +370,7 @@ Body = **Noto Sans JP**（300–500）；標籤／等寬 = **JetBrains Mono**（
 <a id="ux-016"></a>
 ## UX-016 聯絡頁不設表單
 
-**決策**：`/contact` **沒有表單**，只有 WhatsApp 按鈕與 email 純文字連結。
-付款相關資訊（Wise 連結）完全不出現在前台。
+**決策**：**不設聯絡頁，也不設表單**；WhatsApp 與 email 入口落在首頁 `#cta` 區。
 
 **理由**
 - 使用者明確指定：客戶只透過通訊軟體與 email 聯繫
@@ -378,7 +378,7 @@ Body = **Noto Sans JP**（300–500）；標籤／等寬 = **JetBrains Mono**（
 - WhatsApp 是東亞與台灣客戶的實際慣用溝通管道，轉換率比表單高
 - Wise 連結若寫在前台，等同公開收款資訊；由使用者在聊天視窗手打較安全
 
-**影響**：`pages/contact.md`。
+**影響**：首頁 `#cta` 區、`decideLogs/03-site-layout.md`（由 `/contact` 308 轉址而來）。
 
 ---
 
@@ -421,7 +421,7 @@ on `#1B3A6B` = 5.01（AA）都可安全使用。
 **理由**：使用者在文章中間切換語系，多半是為了對照閱讀同一篇內容；
 跳回首頁會讓人重新尋找，屬於不必要的摩擦。
 
-**影響**：`pages/contact.md` 語系切換器段、`decideLogs/03-site-layout.md`。
+**影響**：首頁 `#cta` 區（`/contact` 已移除並 308 轉址）、`decideLogs/03-site-layout.md`。
 
 ---
 
@@ -857,6 +857,39 @@ on `#1B3A6B` = 5.01（AA）都可安全使用。
 `apps/web/components/home/MakerSignature.tsx`、
 `apps/web/messages/{zh-TW,en}.json`、
 `content/media/maker-portrait.mp4` 與 `maker-portrait.webp`。
+
+---
+
+<a id="ux-032"></a>
+## UX-032 FAQ 問答劇場與導覽錨點化
+
+**決策**：移除 `/about`、`/contact` 獨立頁並以 308 永久轉址接住舊連結；
+導覽「關於」改指首頁 `#maker`、「聯絡」改指首頁 `#cta`，新增「常見問題」→ `/faq`。
+`/faq` 採靜態 SSG 的「AEO 問答劇場」：TL;DR＋A–F 六組共 28 題 H2/H3 完整問句、
+答案第一句即結論、全部文字由伺服器輸出在初始 HTML，配 `FAQPage` 與
+`BreadcrumbList` JSON-LD，以及兩項受控 GSAP 動效（`FaqAccordion` 的「滲」與
+`FaqProcessLine` 的「流」，不 pin、不設路由層 `loading.tsx`）。
+
+**理由**
+
+- 關於與聯絡的實質內容都已存在首頁，獨立頁只會造成多一次跳轉與權重分散。
+- 潛在客戶在委託前需要一個能自助釐清報價、原始碼、技術與保固界線的公開頁面；
+  問句標題與首句結論便于 humans 與 AI 問答引擎直接抽取。
+- 答案若收在摺疊或 Suspense 後，爬蟲可能讀不到；因此內容先於動效存在，
+  動效只做視覺層次的加分。
+
+**捨棄的選項**
+
+- 保留 `/about`、`/contact` 只加 FAQ → 維持重複頁面與多餘跳轉。
+- FAQ 放 Payload collection → 需動 collection／D1／seed，對固定商務說明成本過高。
+- 問答以 `display: none` 或 client-only 渲染 → 違反初始 HTML 可讀的 AEO 要求。
+
+**影響**：`design-system/pages/faq.md`、`decideLogs/03-site-layout.md`、
+`decideLogs/09-seo.md`、`apps/web/middleware.ts`、
+`apps/web/components/layout/Nav.tsx`、`apps/web/components/home/MakerSignature.tsx`、
+`apps/web/app/(frontend)/[locale]/(site)/page.tsx`、`apps/web/app/(frontend)/[locale]/(site)/faq/page.tsx`、
+`apps/web/components/faq/{FaqAccordion,FaqProcessLine}.tsx`、
+`apps/web/messages/{en,zh-TW}.json`、`specs/020-nav-consolidation-faq/`。
 
 ---
 

@@ -62,8 +62,9 @@ describe('Nav', () => {
       '/works',
       '/inspiration',
       '/blog',
-      '/about',
-      '/contact',
+      '/faq',
+      '/#maker',
+      '/#cta',
     ])
   })
 
@@ -74,11 +75,11 @@ describe('Nav', () => {
     expect(links[0]).toHaveAttribute('href', 'https://wa.me/886900000000')
   })
 
-  it('falls back to the contact page when no number is configured', () => {
+  it('falls back to the home CTA when no number is configured', () => {
     renderNav()
     expect(screen.getAllByRole('link', { name: 'WhatsApp' })[0]).toHaveAttribute(
       'href',
-      '/contact',
+      '/#cta',
     )
   })
 

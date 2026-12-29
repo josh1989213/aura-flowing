@@ -35,8 +35,9 @@ const NAV_ITEMS = [
   { key: 'work', href: '/works' },
   { key: 'inspiration', href: '/inspiration' },
   { key: 'blog', href: '/blog' },
-  { key: 'about', href: '/about' },
-  { key: 'contact', href: '/contact' },
+  { key: 'faq', href: '/faq' },
+  { key: 'about', href: '/#maker' },
+  { key: 'contact', href: '/#cta' },
 ] as const
 
 export function Nav({ whatsappHref }: { whatsappHref?: string }) {
@@ -181,7 +182,7 @@ export function Nav({ whatsappHref }: { whatsappHref?: string }) {
               WhatsApp
             </Button>
           ) : (
-            <Link href="/contact" className="hidden md:inline-flex">
+            <Link href="/#cta" className="hidden md:inline-flex">
               <Button variant="primary" surface="dark" tabIndex={-1}>
                 WhatsApp
               </Button>
@@ -266,7 +267,7 @@ export function Nav({ whatsappHref }: { whatsappHref?: string }) {
                   </a>
                 ) : (
                   <Link
-                    href="/contact"
+                    href="/#cta"
                     onClick={() => closeMenu(false)}
                     className="font-mono text-[0.8125rem] uppercase tracking-[0.08em] text-indigo-300"
                   >

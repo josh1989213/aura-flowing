@@ -211,7 +211,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       {/* 08 CTA: no background of its own, so the fixed ink layer shows
           through; the ink gathers around the seal above the WhatsApp button. */}
-      <section data-motion="permeate" className="px-4 py-24 md:px-12">
+      <section id="cta" data-motion="permeate" className="scroll-mt-16 px-4 py-24 md:px-12">
         <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-start gap-x-4 gap-y-8 md:grid-cols-12 md:gap-12">
           <h2 className="col-span-1 max-w-[20ch] font-serif text-[length:var(--type-h1)] leading-[1.05] tracking-[-0.02em] text-ink-100 md:col-span-7">
             {t('ctaTitle')}

@@ -21,8 +21,7 @@
 | [`blog.md`](./blog.md) | `/blog`、`/blog/[slug]`、`/blog/tag/[slug]`、`/blog/category/[slug]` | `/zh-TW/blog`、`/zh-TW/blog/[slug]`、`/zh-TW/blog/tag/[slug]`、`/zh-TW/blog/category/[slug]` | 潛在客戶 + 社群 | 分類篩選 + 置頂大卡 + 兩欄列表 / 文章正文 / 標籤與分類集合頁 | `Posts`、`Categories`、`Tags`、`Media` |
 | [`inspiration.md`](./inspiration.md) | `/inspiration`、`/inspiration/[slug]` | `/zh-TW/inspiration`、`/zh-TW/inspiration/[slug]` | 開發者 | 技術棧篩選 + 展牆網格（單例預覽）/ 工作坊文章頁（成果舞台 + 程式碼區塊） | `Inspirations`、`Tags`、`Media` |
 | [`demo.md`](./demo.md) | `/demo/[slug]` | `/zh-TW/demo/[slug]` | 潛在客戶 | 浮動工具列 + 全螢幕 iframe | `Projects` |
-| [`about.md`](./about.md) | `/about` | `/zh-TW/about` | 潛在客戶 | 自我介紹 / 技能定義列表 / 合作方式 | `Settings` |
-| [`contact.md`](./contact.md) | `/contact` | `/zh-TW/contact` | 潛在客戶 | 大標語 / WhatsApp CTA / email / 語系切換 | `Settings` |
+| [`faq.md`](./faq.md) | `/faq` | `/zh-TW/faq` | 潛在客戶 + 搜尋 / AI | TL;DR / A–F 組 29 題問答 / 不適合清單 | 靜態文案（`next-intl`） |
 | [`terms.md`](./terms.md) | `/terms` | `/zh-TW/terms` | 訪客 | 標題 / 最後更新日 / 條款各節 / 聯絡方式 | `Settings` |
 | [`privacy.md`](./privacy.md) | `/privacy` | `/zh-TW/privacy` | 訪客 | 標題 / 最後更新日 / 政策各節 / 聯絡方式 | `Settings` |
 | [`not-found.md`](./not-found.md) | `/not-found`、`/error` | `/zh-TW/not-found`、`/zh-TW/error` | 訪客 | 直排標籤 / 標題 / 返回連結 | 靜態 |
@@ -45,8 +44,7 @@
 | [`blog.md`](./blog.md) | 部落格列表與文章閱讀頁（唯一淺色閱讀區） | 已定案 |
 | [`inspiration.md`](./inspiration.md) | 靈感庫展牆與工作坊文章頁（可執行的技術筆記） | 已定案 |
 | [`demo.md`](./demo.md) | 互動體驗包裝頁（全螢幕 iframe） | 已定案 |
-| [`about.md`](./about.md) | 關於頁，技能定義列表 | 已定案 |
-| [`contact.md`](./contact.md) | 聯絡頁，只有 WhatsApp 與 email | 已定案 |
+| [`faq.md`](./faq.md) | 常見問題頁：29 題 AEO 問答劇場 | 已定案 |
 | [`terms.md`](./terms.md) | 服務條款，只在頁尾連結 | 已定案 |
 | [`privacy.md`](./privacy.md) | 隱私權政策，只在頁尾連結 | 已定案 |
 | [`not-found.md`](./not-found.md) | 404 / error / loading 三種狀態 | 已定案 |

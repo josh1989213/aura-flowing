@@ -49,7 +49,7 @@ robots 阻擋會讓 noindex 失效，URL 仍可能因為外鏈被索引。
   由 `components/seo/JsonLd.tsx` 渲染。
 - 網域不明時回傳 `null`，不輸出相對或範例 URL。
 - 目前型別：`WebSite`、`Person`（全域）、`BlogPosting`、`CreativeWork`、
-  `BreadcrumbList`。
+  `BreadcrumbList`、`FAQPage`、`HowTo`、`TechArticle`。
 
 ## 五、新增頁面檢查清單
 

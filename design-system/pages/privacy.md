@@ -32,7 +32,7 @@
 | Cookie 與同意 | `apps/web/lib/consent.ts`、`components/layout/ConsentBanner.tsx` |
 | 流量分析 | `components/analytics/GoogleTagManager.tsx`（同意後才載入） |
 | 託管 | Cloudflare Workers（`decideLogs/01-deployment.md`） |
-| 無表單 / 無帳號 | `/contact` 只有 WhatsApp 與 email（`decideLogs/03`） |
+| 無表單 / 無帳號 | 首頁 `#cta` 區只有 WhatsApp 與 email（`decideLogs/03`） |
 
 ## 動效注意
 

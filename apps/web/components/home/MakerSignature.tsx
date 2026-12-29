@@ -83,8 +83,9 @@ export function MakerSignature({ t }: { t: MakerSignatureCopy }) {
 
   return (
     <section
+      id="maker"
       data-motion="current"
-      className="border-t border-sumi-600 px-4 py-24 md:px-12"
+      className="scroll-mt-16 border-t border-sumi-600 px-4 py-24 md:px-12"
     >
       <div className="mx-auto max-w-[1440px]">
         <h2 className="flex items-baseline gap-4 font-serif text-[length:var(--type-h2)] leading-[1.15] text-ink-100">

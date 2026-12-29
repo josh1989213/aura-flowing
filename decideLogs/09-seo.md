@@ -79,6 +79,8 @@ robots 只決定「能不能抓」，能不能被引用取決於抓下來的內�
 | `/blog/[slug]` | `BlogPosting`、`BreadcrumbList` | `blogPostingJsonLd`、`breadcrumbJsonLd` |
 | `/works/[slug]` | `CreativeWork`、`BreadcrumbList` | `creativeWorkJsonLd`、`breadcrumbJsonLd` |
 | `/blog`、`/works`、`/blog/tag/[slug]`、`/blog/category/[slug]` | `CollectionPage`、`ItemList` | `collectionPageJsonLd`、`itemListJsonLd` |
+| `/faq` | `FAQPage`、`BreadcrumbList` | `faqJsonLd`、`breadcrumbJsonLd` |
+| `/inspiration/[slug]` | `TechArticle`、`HowTo`、`FAQPage`（有步驟／FAQ 段時） | `techArticleJsonLd`、`howToJsonLd`、`faqJsonLd` |
 
 `BlogPosting` 另帶 `keywords`（tags + 分類）、`articleSection`、`wordCount`、
 `isPartOf`（指 `#website`）與 cover + ogImage 兩張圖。
@@ -113,8 +115,7 @@ posts 的 tags、`apps/demos/*` 的四個 demo。
 | `/inspiration/section-weighted-daylight` | three.js scroll progress sections | 資訊 | 文章本體（對應 `apps/demos/architecture-studio/src/scene/progress.ts`） |
 | `/inspiration/tower-yaw-shadow-sweep` | three.js shadow ground projection formula | 資訊 | 文章本體（對應 `src/scene/sun.ts` 的 `shadowGroundPoint`） |
 | `/inspiration/dusk-visibility` | three.js dusk sky gradient threshold | 資訊 | 文章本體（對應 `src/scene/sun.ts` 的 `skyAt`） |
-| `/about` | freelance web developer taipei | 商業 | `content/settings.md` 地點 |
-| `/contact` | hire gsap three.js developer | 商業 | `aboutIntro` |
+| `/faq` | hire gsap three.js developer / interactive web developer pricing | 商業 | FAQ 本體（報價、原始碼、保固問答） |
 
 中文頁面各自對應中文查詢（例如 `/zh-TW/blog/payload-on-workers` →
 `Payload CMS Cloudflare Workers 錯誤`），不與英文共用同一列。
@@ -145,8 +146,7 @@ posts 的 tags、`apps/demos/*` 的四個 demo。
 | `/zh-TW/inspiration/section-weighted-daylight` | three.js 捲動進度 段落錨點 | 資訊 | 文章本體 |
 | `/zh-TW/inspiration/tower-yaw-shadow-sweep` | three.js 地面影子 投影公式 | 資訊 | 文章本體 |
 | `/zh-TW/inspiration/dusk-visibility` | three.js 暮色 天空 漸層 下限 | 資訊 | 文章本體 |
-| `/zh-TW/about` | 台北 自由接案 網頁開發 | 商業 | `content/settings.md` 地點 |
-| `/zh-TW/contact` | GSAP three.js 接案 開發 | 商業 | `zhAboutIntro` |
+| `/zh-TW/faq` | GSAP three.js 接案 報價 常見問題 | 商業 | FAQ 本體（報價、原始碼、保固問答） |
 
 ### 查表規則
 

@@ -36,8 +36,7 @@ collection 的欄位定義見 [`08-content-model.md`](./08-content-model.md)。
 | `/blog/category/[slug]` | `/zh-TW/blog/category/[slug]` | `blog.md` | `Posts`, `Categories`, `Media` | 社群 | 標題 / 文章列表 |
 | `/inspiration` | `/zh-TW/inspiration` | `inspiration.md` | `Inspirations`, `Tags`, `Media` | 開發者 | 標題 / 技術棧篩選 / 展牆網格（單例預覽） |
 | `/inspiration/[slug]` | `/zh-TW/inspiration/[slug]` | `inspiration.md` | `Inspirations`, `Tags`, `Media` | 開發者 | meta / 封面 21:9 / 目錄 / 正文（含成果舞台與程式碼區塊）/ 標籤 / WhatsApp CTA / 相關 / 上下篇 |
-| `/about` | `/zh-TW/about` | `about.md` | `Settings` | 潛在客戶 | 自我介紹 / 技能定義列表 / 合作方式 |
-| `/contact` | `/zh-TW/contact` | `contact.md` | `Settings` | 潛在客戶 | 大標語 / WhatsApp CTA / email / 語系切換 |
+| `/faq` | `/zh-TW/faq` | `faq.md` | — | 潛在客戶 + 搜尋 / AI | TL;DR / A–F 組 29 題問答 / 不適合清單 |
 | `/terms` | `/zh-TW/terms` | `terms.md` | `Settings` | 訪客 | 標題 / 最後更新日 / 條款各節 / 聯絡方式 |
 | `/privacy` | `/zh-TW/privacy` | `privacy.md` | `Settings` | 訪客 | 標題 / 最後更新日 / 政策各節 / 聯絡方式 |
 | `/not-found` | `/zh-TW/not-found` | `not-found.md` | — | 訪客 | 直排標籤 / 標題 / 返回連結 |
@@ -55,7 +54,7 @@ collection 的欄位定義見 [`08-content-model.md`](./08-content-model.md)。
 | `/feed.xml` | — | — | `Posts` | RSS 2.0，`?locale=zh-TW` 取中文版；未設網域時 404 |
 | `/og/[slug]` | — | — | — | OG 圖片（R2 產生，1200×630） |
 
-導覽列：`作品 / 部落格 / 關於 / 聯絡`，右側常駐 WhatsApp 行動裝置浮動按鈕。
+導覽列：`作品 / 靈感庫 / 部落格 / 常見問題 / 關於 / 聯絡`（關於 → 首頁 `#maker`、聯絡 → 首頁 `#cta`），右側常駐 WhatsApp 行動裝置浮動按鈕。
 
 ### 路由用語表：`/demo/` 與 `/demos/`
 
@@ -84,8 +83,7 @@ collection 的欄位定義見 [`08-content-model.md`](./08-content-model.md)。
 | `design-system/pages/works.md` | `/works`、`/works/[slug]` | `works.md` → 「內容來源」段 |
 | `design-system/pages/blog.md` | `/blog`、`/blog/[slug]` | `blog.md` → 「內容來源」段 |
 | `design-system/pages/demo.md` | `/demo/[slug]`、`/demos/[slug]/` | `demo.md` → 「內容來源」段 |
-| `design-system/pages/about.md` | `/about` | `about.md` → 「內容來源」段 |
-| `design-system/pages/contact.md` | `/contact` | `contact.md` → 「內容來源」段 |
+| `design-system/pages/faq.md` | `/faq` | `faq.md` → 「內容來源」段 |
 | `design-system/pages/terms.md` | `/terms` | `terms.md` → 「內容來源」段 |
 | `design-system/pages/privacy.md` | `/privacy` | `privacy.md` → 「內容來源」段 |
 | `design-system/pages/not-found.md` | `/not-found`、`/error` | `not-found.md` → 「內容來源」段 |
@@ -305,7 +303,7 @@ ScrollTrigger 交錯進場、卡片的 3D tilt、能力標籤的磁吸游標、�
 | 首頁 CTA | `你好，我看到你的 GSAP + three.js 作品集，想詢問前端動效合作` |
 | 作品頁 CTA | `你好，我對「粒子 morph 變形」這個展示專案有興趣，想問類似的需求` |
 | 文章文末 | `你好，我讀到你的〈用 ScrollTrigger 做效能友善動畫〉想討論類似實作` |
-| 聯絡頁 | `你好，我想詢問前端動效合作` |
+| 首頁 CTA（WhatsApp fallback） | `你好，我想詢問前端動效合作` |
 
 號碼格式：台灣國碼 `886` + 號碼，去除 `+`、`-`、空白。
 
@@ -315,7 +313,7 @@ ScrollTrigger 交錯進場、卡片的 3D tilt、能力標籤的磁吸游標、�
 
 | 區塊 | 策略 | 理由 |
 |---|---|---|
-| 首頁 / 作品 / 關於 / 聯絡 | 純 SSG（en 與 zh-TW 各一份） | 內容變動少，建置時產出 |
+| 首頁 / 作品 / 常見問題 | 純 SSG（en 與 zh-TW 各一份） | 內容變動少，建置時產出 |
 | 部落格列表 / 文章頁 | 動態渲染 + CDN 快取 | 後台一按「發佈」立即生效，不用等重新部署 |
 | 展示專案體驗頁 | 動態 + `noindex` | 不進搜尋索引 |
 | 404 / error | 動態 | 依當次請求的語系輸出 |
