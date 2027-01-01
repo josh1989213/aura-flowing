@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { resolve } from 'node:path'
 
 // Mock node:fs before importing local-payload so acquireSeedLock uses
 // controlled stubs. We keep real path resolution and constants.
@@ -13,9 +12,9 @@ vi.mock('node:fs', () => ({
 }))
 
 import * as fs from 'node:fs'
-import { acquireSeedLock, releaseSeedLock } from './local-payload.ts'
+import { acquireSeedLock, releaseSeedLock, SEED_LOCK_PATH } from './seed-lock.ts'
 
-const LOCK_PATH = resolve(process.cwd(), 'apps', 'web', '.wrangler', 'state', 'v3', '.seed.lock')
+const LOCK_PATH = SEED_LOCK_PATH
 
 describe('acquireSeedLock', () => {
   beforeEach(() => {
@@ -39,6 +38,9 @@ describe('acquireSeedLock', () => {
     vi.mocked(fs.readFileSync).mockReturnValue(
       JSON.stringify({ pid: 99999, startedAt: '2026-01-01T00:00:00Z' }),
     )
+    vi.mocked(fs.openSync).mockImplementation(() => {
+      throw Object.assign(new Error('EEXIST'), { code: 'EEXIST' })
+    })
     // Simulate alive pid: process.kill(pid, 0) not throwing.
     const killSpy = vi.spyOn(process, 'kill').mockImplementation(() => true)
     expect(() => acquireSeedLock()).toThrow(/already running/)
@@ -54,7 +56,11 @@ describe('acquireSeedLock', () => {
     const killSpy = vi.spyOn(process, 'kill').mockImplementation(() => {
       throw Object.assign(new Error('ESRCH'), { code: 'ESRCH' })
     })
-    vi.mocked(fs.openSync).mockReturnValue(7 as never)
+    vi.mocked(fs.openSync)
+      .mockImplementationOnce(() => {
+        throw Object.assign(new Error('EEXIST'), { code: 'EEXIST' })
+      })
+      .mockReturnValue(7 as never)
     acquireSeedLock()
     expect(fs.unlinkSync).toHaveBeenCalledWith(LOCK_PATH)
     expect(fs.openSync).toHaveBeenCalledWith(LOCK_PATH, 'wx')

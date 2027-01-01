@@ -48,4 +48,4 @@ file names over claims.
 - Production origin: https://aura-flowing.com
 - Content types: posts (blog), projects (works), media
 - Demo pages under /demo/[slug] are noindex; static demo builds under /demos/
-- No form on /contact, only a WhatsApp button and an email link
+- No contact or about page; nav anchors point to home #maker and #cta; FAQ lives at /faq

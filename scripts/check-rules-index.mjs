@@ -60,7 +60,7 @@ function ok(message) {
  * the declaration disappears, the path fails like any other missing path.
  */
 const RUNTIME_PATHS = new Map([
-  ['apps/web/.wrangler/state/v3/.seed.lock', 'apps/web/scripts/local-payload.ts'],
+  ['apps/web/.wrangler/state/v3/.seed.lock', 'apps/web/scripts/seed-lock.ts'],
 ]);
 
 /**
