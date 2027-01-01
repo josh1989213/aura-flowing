@@ -521,7 +521,20 @@ export default function App() {
             </button>
           ))}
         </div>
-        <a className="back-link" href="/">{dict.backToSite}</a>
+        <a
+          className="back-link"
+          href="/"
+          onClick={(event) => {
+            if (window.top && window.top !== window.self) {
+              try {
+                event.preventDefault()
+                window.top.location.assign('/')
+              } catch {
+                // Cross-origin: let the anchor's href="/" handle it.
+              }
+            }
+          }}
+        >{dict.backToSite}</a>
       </div>
 
       <div ref={backdropRef}>
