@@ -95,7 +95,7 @@ theme 的 `blots` / `rings` 只調墨團，適合「文章談的是墨」的題�
    （見 `.cursor/rules/047-blog-authoring.mdc`）
 3. 本機 seed 並目視卡片與文章頁
 4. 同步正式站（見 `.cursor/rules/046-content-publishing.mdc`）。
-   `media()` 以檔名去重，同名新圖不會自動覆蓋：要換圖必須先在後台刪除舊 media 再 seed
+   `media()` 以檔名查到既有記錄時會 PATCH 重新上傳 bytes；若需強制覆寫，執行 `SYNC_SECTIONS=media` 並確認 `/api/media/file/<filename>` 回傳新 bytes
 
 ## 參照
 

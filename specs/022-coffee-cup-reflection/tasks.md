@@ -215,3 +215,10 @@
 - [x] **T-127** 本機 seed 目視：`/works` 與 `/zh-TW/works` 新文案＋View demo 可點、hover 播放新 mp4 約 3 秒、reduced-motion 只 poster、`/api/media/file/coffee-roastery-preview.mp4` 200、`/demo/coffee-brand` 可玩；列交付清單，不 commit/push/deploy
 - [x] **T-128** 上線：使用者下達後限定範圍 commit+push（`838397f`）；依修訂後 052 授權閘門由 agent 代為執行正式站 seed（`SYNC_SECTIONS=projects,media`，憑證只走環境變數不存檔）；正式站 `/works`、`/zh-TW/works`、`/demo/coffee-brand`、mp4 與 `/demos/coffee-roastery/` 已驗 200 且為新文案
 
+## 第二十一輪：本機咖啡 demo 刷新＋作品卡封面圖重做（2027-01-01）
+
+- [x] **T-129** 重建 coffee-roastery 並複製到 `apps/web/public/demos/coffee-roastery`，移除本機舊畫面（gitignored 產物，不入 git；public bundle `index-tz2zmkV2.js` 與 dist 一致）
+- [x] **T-130** 從 `coffee-roastery-preview.mp4` 第 1 秒抽幀覆寫 `content/media/coffee-roastery-preview.webp`（1280×800 WebP q80，等比放大裁切避免拉伸，29.7 KB）並目視驗收
+- [x] **T-131** 驗證：typecheck exit 0、test 302/302、11 gates；本機 `/demos/coffee-roastery/index.html` 已為新 bundle、`/works` 與 `/zh-TW/works` 含新 webp/mp4；列交付清單
+- [ ] **T-132** 待使用者明確下達後限定範圍 commit+push，並代為執行正式站 media seed（`SYNC_SECTIONS=media`，憑證只走環境變數）更新 R2 封面，驗正式站 poster 與 mp4 第 1 秒一致
+
