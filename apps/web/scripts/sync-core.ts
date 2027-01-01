@@ -280,7 +280,12 @@ export function createClient(base: string) {
   }
 
   /** Upload a file from content/media, or an SVG placeholder when it is absent. */
-  async function media(filename: string | undefined, label: string, alt?: string): Promise<number> {
+  async function media(
+    filename: string | undefined,
+    label: string,
+    alt?: string,
+    options: { replace?: boolean } = {},
+  ): Promise<number> {
     const name = filename ?? `${slugify(label)}.svg`
     const found = await jsonApi<{ docs: { id: number }[] }>(
       `/api/media?where[filename][equals]=${encodeURIComponent(name)}&limit=1&depth=0`,
@@ -298,22 +303,58 @@ export function createClient(base: string) {
       new Blob([new Uint8Array(bytes)], { type: MIME[ext] ?? 'image/svg+xml' }),
       name,
     )
+    // Payload 3.96 strips `filename` from req.data, so this alone cannot stop
+    // getSafeFileName() from suffixing a PATCH upload; POST keeps it for parity
+    // with the local client and never collides when no doc with `name` exists.
+    form.append('filename', name)
     form.append('_payload', JSON.stringify({ alt: alt ?? `${label} cover` }))
 
-    // Re-upload existing media instead of skipping it: regenerating a cover
-    // changes both its bytes and its alt text, and a seed that silently keeps
-    // the old file makes the article look unchanged. PATCH replaces the file.
-    if (found.docs.length > 0) {
-      const id = found.docs[0].id
-      await jsonApi(`/api/media/${id}`, { method: 'PATCH', body: form })
-      return id
+    const assertFilename = (doc: { id: number; filename?: string }) => {
+      if (doc.filename && doc.filename !== name) {
+        throw new Error(
+          `Media filename drift: expected "${name}", received "${doc.filename}" (id ${doc.id})`,
+        )
+      }
+      return doc.id
     }
 
-    const created = await jsonApi<{ doc: { id: number } }>('/api/media', {
+    // Payload REST PATCH defaults overwriteExistingFiles = false, so sending a
+    // `file` part for an existing filename makes getSafeFileName() increment it
+    // (-1, -2, -3...) and deletes the old R2 object. That breaks hardcoded
+    // frontend URLs such as /api/media/file/maker-portrait.mp4.
+    //
+    // For normal (referenced) media, patch metadata only via JSON: no `file`
+    // part means Payload never calls getSafeFileName(), and numeric document
+    // IDs referenced by posts/projects/inspirations stay intact. Only the
+    // explicitly unreferenced maker portrait passes `replace: true`, where
+    // deleting the doc (cloud storage removes its R2 object) before POSTing
+    // refreshes bytes while keeping the exact filename.
+    if (found.docs.length > 0) {
+      const id = found.docs[0].id
+      if (options.replace) {
+        await jsonApi(`/api/media/${id}`, { method: 'DELETE' })
+        const created = await jsonApi<{ doc: { id: number; filename?: string } }>('/api/media', {
+          method: 'POST',
+          body: form,
+        })
+        return assertFilename(created.doc)
+      }
+      const patched = await jsonApi<{ doc: { id: number; filename?: string } }>(
+        `/api/media/${id}`,
+        {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ alt: alt ?? `${label} cover` }),
+        },
+      )
+      return assertFilename(patched.doc)
+    }
+
+    const created = await jsonApi<{ doc: { id: number; filename?: string } }>('/api/media', {
       method: 'POST',
       body: form,
     })
-    return created.doc.id
+    return assertFilename(created.doc)
   }
 
   async function syncPosts(): Promise<number> {
@@ -472,10 +513,19 @@ export function createClient(base: string) {
     const projects = sections.has('projects') ? await syncProjects() : 0
     const inspirations = sections.has('inspirations') ? await syncInspirations() : 0
     // Maker signature media (home.md 02) is not referenced by any collection
-    // field, so upload it explicitly when the media section is enabled.
+    // field, so upload it explicitly when the media section is enabled. Both
+    // URLs are hardcoded in MakerSignature.tsx, so their bytes must be
+    // replaceable without ever letting Payload suffix the filename.
     if (sections.has('media')) {
-      await media('maker-portrait.mp4', 'Maker portrait', 'Portrait of the maker flashing a peace sign')
-      await media('maker-portrait.webp', 'Maker portrait poster', 'Portrait of the maker flashing a peace sign')
+      await media('maker-portrait.mp4', 'Maker portrait', 'Portrait of the maker flashing a peace sign', {
+        replace: true,
+      })
+      await media(
+        'maker-portrait.webp',
+        'Maker portrait poster',
+        'Portrait of the maker flashing a peace sign',
+        { replace: true },
+      )
     }
     // Only after every doc is written: a tag still referenced would fail the
     // delete here, which is the signal that content/tags.md is out of date.
