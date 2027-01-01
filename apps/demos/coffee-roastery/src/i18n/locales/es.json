@@ -1,0 +1,36 @@
+{
+  "title": "Esquerra del Riu",
+  "backToSite": "← Volver a AURA FLOWING",
+  "langLabel": "Idioma",
+  "disclaimer": "Café ficticio · solo para demostración",
+  "affordanceHint": "Empuja a izquierda o derecha y mantén para girar la taza",
+  "axisLabels": {
+    "scenery": "LA VISTA",
+    "coffee": "EL CAFÉ",
+    "stopped": "EL TIEMPO SE DETIENE"
+  },
+  "segments": [
+    { "time": "15:30", "line": "La taza llega cuando el río se ilumina.", "guide": "Siéntate, pide un café y mira cómo el río se ilumina.", "axis": "coffee" },
+    { "time": "15:40", "line": "Mira primero el agua, sin prisa.", "guide": "Mira primero el agua, sin prisa; sigue bajando para acercarte.", "axis": "scenery" },
+    { "time": "15:50", "line": "Un puente tiembla dentro de la taza.", "guide": "Mira dentro de la taza: el puente está temblando. Sigue bajando.", "axis": "scenery" },
+    { "time": "16:00", "line": "Un sorbo lento y el aroma se abre.", "guide": "Sorbo lento y el aroma se abre; toca la taza para despertarlo.", "axis": "coffee" },
+    { "time": "16:10", "line": "Al otro lado, una fachada despierta tras otra.", "guide": "Al otro lado, las fachadas despiertan una a una.", "axis": "scenery" },
+    { "time": "16:20", "line": "La sombra roza el asa; nadie se apura.", "guide": "Aquí nadie tiene prisa. Arrastra la palanca abajo a la derecha para mecer la taza y mira cómo el puente la sigue.", "axis": "stopped" },
+    { "time": "16:30", "line": "La tarde no se acorta: se estira.", "guide": "La tarde se estira; sigue bajando y mira la otra orilla encenderse.", "axis": "stopped" },
+    { "time": "16:40", "line": "La taza se mece; el puente se mece con ella.", "guide": "Empuja la palanca hasta un lado y mantén: la taza gira despacio; suelta para volver al frente. Toca para despertar el aroma.", "axis": "scenery" },
+    { "time": "16:50", "line": "Solo queda un anillo de luz en el fondo.", "guide": "Casi terminado: baja hasta el final para ver dónde está el café y cómo reservar.", "axis": "stopped" },
+    { "time": "17:00", "line": "Una huella de leche, como una frase sin terminar.", "guide": "Una última huella de leche. Al final tienes dirección y reservas.", "axis": "stopped" }
+  ],
+  "visit": {
+    "title": "Esquerra del Riu",
+    "subtitle": "BARCELONA · ORILLA IZQUIERDA",
+    "place": "Paseo de la orilla de Barcelona · terraza frente al agua",
+    "addressLine": "Paseo de la Orilla Izquierda 7 (ficticio)",
+    "mapLabel": "Mapa de ubicación ficticio",
+    "mapAlt": "Mapa abstracto del río: una franja horizontal, un puente, calles y un pin de terraza, todo ficticio.",
+    "phoneLabel": "Reservas (ficticio)",
+    "phoneDisplay": "+34 93 555-0130",
+    "fictionalTag": "FICTICIO · SOLO DEMO",
+    "note": "Café ficticio creado para una demostración interactiva. Sin dirección ni teléfono reales."
+  }
+}

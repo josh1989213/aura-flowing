@@ -1,0 +1,8 @@
+/* src/components/CupStatic.tsx */
+/* reduced-motion 降級：不載入 three.js，顯示靜態杯與拉花 WebP。 */
+.cup-stage__static {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}

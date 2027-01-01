@@ -1,0 +1,36 @@
+{
+  "title": "Esquerra del Riu",
+  "backToSite": "← 返回 AURA FLOWING",
+  "langLabel": "語言",
+  "disclaimer": "虛構咖啡店，僅供互動效果展示。",
+  "affordanceHint": "搖晃杯子，推左或右到底停住轉動杯身",
+  "axisLabels": {
+    "scenery": "美景",
+    "coffee": "咖啡",
+    "stopped": "時間停止"
+  },
+  "segments": [
+    { "time": "15:30", "line": "咖啡端上桌時，河面正亮。", "guide": "坐下來，點杯咖啡，看著河面慢慢亮起來。", "axis": "coffee" },
+    { "time": "15:40", "line": "先看河，不急著喝。", "guide": "先看河水，不急著喝，往下捲靠得更近一點。", "axis": "scenery" },
+    { "time": "15:50", "line": "橋影落在杯裡，晃了一下。", "guide": "低頭看杯裡，橋影正在晃——往下捲，靠得更近一點。", "axis": "scenery" },
+    { "time": "16:00", "line": "慢慢喝一口，香氣才散開。", "guide": "慢慢喝一口，香氣才散得開；點一下杯子，喚出香氣。", "axis": "coffee" },
+    { "time": "16:10", "line": "對岸的樓，一棟一棟醒來。", "guide": "對岸的樓一棟棟醒來，美景和咖啡一起上桌。", "axis": "scenery" },
+    { "time": "16:20", "line": "影子掠過杯耳，誰都不必趕。", "guide": "在這裡沒人趕時間；拖右下角搖桿搖晃杯子，看橋影跟著動。", "axis": "stopped" },
+    { "time": "16:30", "line": "下午不是變短，而是被拉長。", "guide": "下午被拉長了，慢慢滑下去，看河岸亮起來。", "axis": "stopped" },
+    { "time": "16:40", "line": "杯子輕晃，橋影也跟著搖。", "guide": "左右推到底停住，杯子會慢慢轉；放開回到正面。輕點搖晃，香氣冒起來。", "axis": "scenery" },
+    { "time": "16:50", "line": "杯底只剩一圈淡淡的亮。", "guide": "差不多喝完了，滑到最底下看店在哪裡、怎麼訂位。", "axis": "stopped" },
+    { "time": "17:00", "line": "只剩一點奶痕，像沒說完的話。", "guide": "最後一圈奶痕，滑到最底下，有店的位置與訂位資訊。", "axis": "stopped" }
+  ],
+  "visit": {
+    "title": "Esquerra del Riu",
+    "subtitle": "巴塞隆納 · 河之左岸",
+    "place": "巴塞隆納河岸步道 · 面水露台座位",
+    "addressLine": "左岸步道 7 號（虛構）",
+    "mapLabel": "虛構位置地圖",
+    "mapAlt": "抽象河岸地圖：水平河帶、一座橋、街廓線與露台圖釘，全為虛構。",
+    "phoneLabel": "訂位（虛構）",
+    "phoneDisplay": "+34 93 555-0130",
+    "fictionalTag": "虛構 · 展示用",
+    "note": "虛構咖啡店，僅供互動效果展示。無真實地址或電話。"
+  }
+}

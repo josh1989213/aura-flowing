@@ -1,0 +1,36 @@
+{
+  "title": "Esquerra del Riu",
+  "backToSite": "← Back to AURA FLOWING",
+  "langLabel": "Language",
+  "disclaimer": "Fictional café · demo only",
+  "affordanceHint": "Push left or right and hold to turn the cup",
+  "axisLabels": {
+    "scenery": "THE VIEW",
+    "coffee": "THE COFFEE",
+    "stopped": "TIME STOPS"
+  },
+  "segments": [
+    { "time": "15:30", "line": "The cup arrives as the river catches light.", "guide": "Sit down, order a coffee, and watch the river brighten.", "axis": "coffee" },
+    { "time": "15:40", "line": "Look at the water before taking a sip.", "guide": "Look at the water first — scroll on to lean in closer.", "axis": "scenery" },
+    { "time": "15:50", "line": "A bridge trembles in the cup.", "guide": "Look into the cup: the bridge is trembling there. Scroll on.", "axis": "scenery" },
+    { "time": "16:00", "line": "One warm sip, and the afternoon slows.", "guide": "Take a slow sip and let the aroma open; tap the cup to wake it.", "axis": "coffee" },
+    { "time": "16:10", "line": "Across the water, one facade wakes at a time.", "guide": "Across the water the facades wake up, one by one.", "axis": "scenery" },
+    { "time": "16:20", "line": "The shadow passes the handle; no one is hurried.", "guide": "Nobody is in a hurry here. Drag the lower-right stick to sway the cup and watch the bridge follow.", "axis": "stopped" },
+    { "time": "16:30", "line": "Drink slowly; the afternoon stretches, not shortens.", "guide": "The afternoon stretches. Keep scrolling and watch the far bank light up.", "axis": "stopped" },
+    { "time": "16:40", "line": "The cup sways; the bridge sways with it.", "guide": "Push the stick fully left or right and hold — the cup turns slowly; let go to face front again. Tap to stir the aroma.", "axis": "scenery" },
+    { "time": "16:50", "line": "Only a ring of light remains at the bottom.", "guide": "Nearly finished — scroll to the bottom for where the café is and how to book.", "axis": "stopped" },
+    { "time": "17:00", "line": "A trace of milk, like a sentence left unfinished.", "guide": "One last trace of milk. At the very bottom: address and booking.", "axis": "stopped" }
+  ],
+  "visit": {
+    "title": "Esquerra del Riu",
+    "subtitle": "BARCELONA · LEFT BANK",
+    "place": "Barcelona riverside promenade · terrace facing the water",
+    "addressLine": "Left Bank Walk 7 (fictional)",
+    "mapLabel": "Fictional location map",
+    "mapAlt": "Abstract riverside map: a horizontal river band, one bridge, street lines and a terrace pin — all fictional.",
+    "phoneLabel": "Reservations (fictional)",
+    "phoneDisplay": "+34 93 555-0130",
+    "fictionalTag": "FICTIONAL · DEMO ONLY",
+    "note": "Fictional café created for an interactive effect demonstration. No real address or phone number."
+  }
+}

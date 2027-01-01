@@ -46,7 +46,7 @@
 ## Demo 實作（各自一份規格）
 
 - [ ] **T-023** `specs/003-architecture-studio/` 規格並實作
-- [ ] **T-024** `specs/004-coffee-roastery/` 規格並實作
+- [x] **T-024** `specs/004-coffee-roastery/` 規格並實作（以 `specs/002-demo-repertoire/coffee-roastery/uiux-spec.md` 與 `specs/021-coffee-riverside-demo/` 落地）
 - [ ] **T-025** `specs/005-saas-product/` 規格並實作
 - [ ] **T-026** `specs/006-skincare-brand/` 規格並實作
 - [ ] **T-027** 舊 demo 目錄刪除（若已存在）

@@ -1,0 +1,685 @@
+/* src/styles/tokens.css */
+/* coffee-roastery demo — 唯一設計系統來源（uiux-spec.md / U1 Nature Distilled） */
+/* 與本站 design-system/MASTER.md 完全隔離：不使用本站 token、字體、圓角或陰影。 */
+/* 1+2 混合方案：方案一米紙留白與 Motion 2 骨架 + 方案二完整到店資訊實心紙卡。 */
+
+@import url('https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Cabin:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap');
+
+:root {
+  --wood-900: #3B2618;
+  --cream-100: #F5F0E1;
+  --cream-warm: #FEF3C7;
+  --news-back: #E8DEC6;
+  --sand-300: #D4C4A8;
+  --terracotta: #C67B5C;
+  --clay: #B5651D;
+  --coffee-700: #78350F;
+  --coffee-800: #92400E;
+  --olive: #6B7B3C;
+  --dusk-ink: #4A5A6E;
+  --wood-line: rgba(59, 38, 24, 0.35);
+  --news-line: rgba(245, 240, 225, 0.28);
+  --on-stage: #F5F0E1;
+  --on-stage-dim: #D8C9AE;
+  --on-cup: #160B03;
+  --on-cup-halo: rgba(245, 240, 225, 0.92);
+  --stage-fallback: #4A3423;
+
+  --font-display: 'Amatic SC', 'Noto Sans TC', sans-serif;
+  --font-body: 'Cabin', 'Noto Sans TC', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --enter-duration: 650ms;
+  --exit-duration: 250ms;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html {
+  background: var(--stage-fallback);
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--on-stage);
+  background: var(--stage-fallback);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--on-stage);
+  outline-offset: 3px;
+}
+
+/* ---------- 標本式純色舞台 ---------- */
+.demo-root {
+  position: relative;
+  min-height: 100svh;
+  isolation: isolate;
+  background: var(--stage-bg, var(--stage-fallback));
+}
+
+/* 長滾動軌道：600–800svh 放慢時間流逝（§2.2） */
+.story-track {
+  position: relative;
+  height: 720svh;
+  pointer-events: none;
+}
+
+/* 無欄位浮層：全寬透明，只承載一段詩句定位與到店紙卡置中 */
+.story-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  width: 100%;
+  height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.story-overlay__inner {
+  position: absolute;
+  top: clamp(5.5rem, 14svh, 9rem);
+  width: min(30rem, 42vw);
+  max-width: 30rem;
+  /* 第十九輪：群組 opacity 已下放至 .story-char 逐字（命中字回滿 1）；此層不再乘算 */
+  transform: scale(var(--closeup-text-scale, 1));
+  transition: transform 250ms var(--ease-out);
+}
+
+.story-overlay__inner--left {
+  left: 4rem;
+  right: auto;
+  text-align: left;
+  transform-origin: top left;
+}
+
+.story-overlay__inner--right {
+  right: 4rem;
+  left: auto;
+  text-align: right;
+  transform-origin: top right;
+}
+
+.story-overlay__inner--right .story-time {
+  flex-direction: row-reverse;
+}
+
+.story-overlay__inner--center {
+  left: 50%;
+  right: auto;
+  text-align: center;
+  transform: translateX(-50%) scale(var(--closeup-text-scale, 1));
+  transform-origin: top center;
+}
+
+.story-overlay__inner--center .story-time {
+  justify-content: center;
+}
+
+.story-time {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  letter-spacing: 0.18em;
+  color: var(--on-stage-dim);
+  margin: 0 0 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.story-time::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--news-line);
+  /* 第十九輪：分隔線非 .story-char，補上逐字 opacity 後被群組移除的部分 */
+  opacity: var(--story-opacity, 1);
+  transition: opacity 250ms var(--ease-out);
+}
+
+.story-line {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 3.6vw, 3.4rem);
+  line-height: 1.15;
+  font-weight: 700;
+  margin: 0;
+  color: var(--on-stage);
+  transition: opacity var(--enter-duration) var(--ease-out),
+              transform var(--enter-duration) var(--ease-out),
+              color 250ms var(--ease-out);
+}
+
+.story-line--entering {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.story-line--leaving {
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity var(--exit-duration) var(--ease-out),
+              transform var(--exit-duration) var(--ease-out);
+}
+
+.story-guide {
+  margin: 0.9rem 0 0;
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--on-stage);
+  transition: opacity var(--enter-duration) var(--ease-out), transform var(--enter-duration) var(--ease-out), color 250ms var(--ease-out);
+}
+.story-guide--entering { opacity: 0; transform: translateY(8px); }
+.story-guide--leaving { opacity: 0; transform: translateY(-8px); transition: opacity var(--exit-duration) var(--ease-out), transform var(--exit-duration) var(--ease-out); }
+
+.story-axis {
+  margin-top: 1.4rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--news-line);
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  letter-spacing: 0.12em;
+  color: var(--on-stage-dim);
+  transition: color 250ms var(--ease-out);
+}
+
+.disclaimer {
+  margin-top: 1.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  color: var(--on-stage-dim);
+  transition: color 250ms var(--ease-out);
+}
+
+/* 第十七輪逐字壓杯換色；第十九輪：壓杯字加米白光暈隔離＋加粗＋opacity 回滿（液面三底色皆清晰） */
+.story-char {
+  opacity: var(--story-opacity, 1);
+  transition: color 250ms var(--ease-out), text-shadow 250ms var(--ease-out), opacity 250ms var(--ease-out);
+}
+
+.story-char--on-cup {
+  color: var(--on-cup);
+  font-weight: 700;
+  opacity: 1;
+  text-shadow:
+    0 0 2px var(--on-cup-halo),
+    0 0 5px var(--on-cup-halo),
+    0 0 9px var(--on-cup-halo),
+    1px 0 3px var(--on-cup-halo),
+    -1px 0 3px var(--on-cup-halo),
+    0 1px 3px var(--on-cup-halo),
+    0 -1px 3px var(--on-cup-halo);
+}
+
+/* ---------- 到店資訊：方案二實心紙卡，1px 線、零圓角零陰影 ---------- */
+.visit-card {
+  pointer-events: auto;
+  width: min(34rem, calc(100vw - 48px));
+  max-height: calc(100svh - 120px);
+  overflow-y: auto;
+  border: 1px solid var(--wood-900);
+  background: var(--cream-warm);
+  padding: 1.4rem 1.5rem;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity var(--enter-duration) var(--ease-out),
+              transform var(--enter-duration) var(--ease-out);
+}
+
+.visit-card--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.visit-card__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 2.8vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.05;
+  margin: 0 0 0.2rem;
+  color: var(--wood-900);
+}
+
+.visit-card__sub {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  color: var(--coffee-700);
+  margin: 0 0 1.1rem;
+}
+
+.visit-card__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.1rem;
+  align-items: start;
+}
+
+.visit-card__label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  color: var(--coffee-700);
+  margin-bottom: 0.35rem;
+}
+
+.visit-card__address {
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: var(--wood-900);
+  margin: 0;
+}
+
+.visit-map {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--wood-line);
+  background: var(--cream-100);
+}
+
+.visit-card__phone {
+  margin-top: 1.1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--wood-line);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.visit-card__phone-number {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--coffee-800);
+}
+
+.visit-card__fictional {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  color: var(--wood-900);
+  border: 1px solid var(--clay);
+  padding: 0.2rem 0.5rem;
+}
+
+.visit-card__note {
+  margin: 0.85rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  line-height: 1.6;
+  color: var(--coffee-700);
+}
+
+/* ---------- 河岸露台中遠景（第七輪）：z2 DOM SVG，夾在深底與杯 canvas 之間 ---------- */
+.riverbank-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: var(--backdrop-dim, 1);
+  overflow: hidden;
+}
+
+.riverbank-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* p 視差：外層 g 吃 CSS 變數 translateY；內層 ptr g 由 GSAP quickTo x/y 驅動（兩段 transform 不互蓋） */
+.riverbank-far {
+  transform: translateY(var(--parallax-far, 0px));
+}
+
+.riverbank-mid {
+  transform: translateY(var(--parallax-mid, 0px));
+}
+
+/* 窗燈（第十一輪恆亮）：與拉花 shader 鐘形解綁，兩端 0.30 淡亮恆亮、中段隨 --city-glow 至 0.92；
+   波浪期間 GSAP inline opacity 蓋過，結束必 clearProps 回到 CSS 公式（不卡暗） */
+/* 第十二輪：每窗獨立呼吸（filter brightness，週期/delay 由 seeded inline）× 捲動底盤 opacity。
+   動畫只碰 filter 不碰 opacity，故捲動亮度帶永不被覆蓋；約 1 成窗走開關燈長週期。 */
+@keyframes riverbankWinBreath {
+  from { filter: brightness(0.55); }
+  to { filter: brightness(1.15); }
+}
+
+@keyframes riverbankWinSwitch {
+  0%, 88% { filter: brightness(1.05); }
+  92% { filter: brightness(0.45); }
+  96%, 100% { filter: brightness(1.05); }
+}
+
+.riverbank-window {
+  opacity: calc(0.30 + var(--city-glow, 0) * 0.62);
+  animation: riverbankWinBreath 4s ease-in-out infinite alternate;
+}
+
+.riverbank-window--switcher {
+  animation-name: riverbankWinSwitch;
+  animation-direction: normal;
+}
+
+/* 窗燈倒影直條：同吃恆亮公式，量級低於窗燈本身（水面反光較散） */
+.riverbank-window-reflect {
+  opacity: calc(0.10 + var(--city-glow, 0) * 0.35);
+}
+
+/* 棲鳥 Hover 命中（第十一輪）：父層 backdrop pointer-events:none 下唯命中矩形接事件 */
+.riverbank-bird {
+  pointer-events: none;
+}
+
+.riverbank-bird-hit {
+  pointer-events: all;
+  cursor: pointer;
+}
+
+/* ---------- 固定 3D 杯舞台：全畫面置中，不再分欄或逐幀改寬高 ---------- */
+.cup-stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100svh;
+  z-index: 3;
+  pointer-events: none;
+  transition: opacity 220ms var(--ease-out);
+}
+
+.cup-stage--closeup {
+  z-index: 4;
+}
+
+.cup-stage__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cup-stage__placeholder {
+  pointer-events: none;
+  transition: opacity 220ms var(--ease-out);
+}
+
+.cup-stage__placeholder--hidden {
+  opacity: 0;
+}
+
+.cup-stage__webgl {
+  opacity: 0;
+  transform: scale(0.985);
+  transition: opacity 900ms var(--ease-out), transform 900ms var(--ease-out);
+}
+
+.cup-stage--ready .cup-stage__webgl {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.cup-affordance {
+  position: absolute;
+  right: clamp(1rem, 8vw, 7rem);
+  bottom: clamp(4.5rem, 12svh, 7rem);
+  width: 120px;
+  height: 120px;
+  min-width: 44px;
+  min-height: 44px;
+  z-index: 3;
+  pointer-events: auto;
+  touch-action: none;
+  display: grid;
+  place-items: center;
+}
+
+.cup-affordance__ring {
+  position: absolute;
+  width: 88px;
+  height: 88px;
+  border: 1px solid var(--on-stage-dim);
+  opacity: 0.55;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.cup-affordance__stick {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--on-stage-dim);
+  border-radius: 50%;
+  background: transparent;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.cup-affordance__pulse {
+  position: absolute;
+  width: 88px;
+  height: 88px;
+  border: 1px solid var(--on-stage-dim);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cup-affordance__label {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.04em;
+  color: var(--on-stage-dim);
+  pointer-events: none;
+}
+
+/* ---------- 固定浮層 UI：最上層控制，不受 story-overlay 的 pointer-events / z-index 影響 ---------- */
+.demo-controls {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* ---------- 頁面 H1 店名：左上角固定品牌標（GSAP 蒸氣凝字進場，結束定格） ---------- */
+.brand-mark {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 8;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 2.2vw, 1.9rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--on-stage);
+  pointer-events: none;
+}
+
+.brand-mark__char {
+  display: inline-block;
+}
+
+.lang-switch {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 7;
+  pointer-events: auto;
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--news-line);
+  background: transparent;
+}
+
+.lang-switch__btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--on-stage-dim);
+  border-right: 1px solid var(--news-line);
+  transition: background-color 150ms var(--ease-out);
+}
+
+.lang-switch__btn:last-child { border-right: 0; }
+.lang-switch__btn:hover { background: rgba(245, 240, 225, 0.14); }
+.lang-switch__btn[aria-current='true'] {
+  background: var(--on-stage);
+  color: #241407;
+}
+
+.back-link {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 7;
+  pointer-events: auto;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--news-line);
+  background: transparent;
+  color: var(--on-stage);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  transition: background-color 150ms var(--ease-out);
+}
+
+.back-link:hover { background: rgba(245, 240, 225, 0.14); }
+
+/* ---------- 響應式 ---------- */
+@media (max-width: 1023px) {
+  .story-overlay__inner {
+    width: min(26rem, 58vw);
+  }
+  .story-overlay__inner--left { left: 2rem; }
+  .story-overlay__inner--right { right: 2rem; }
+  /* 平板折衷：雙層保留，中景降至約 0.8，不壓詩句左欄 */
+  .riverbank-mid { opacity: 0.8; }
+}
+
+@media (max-width: 767px) {
+  /* 行動版單層：錨下、降透明，隱藏中景；渡輪霧帶 JS 已停，CSS 再隱作雙保險 */
+  .riverbank-backdrop { opacity: calc(var(--backdrop-dim, 1) * 0.55); }
+  .riverbank-svg { transform: translateY(14%); }
+  .riverbank-mid { display: none; }
+  /* 渡輪手機歸位（第十一輪）：僅霧帶隱藏，渡輪由 App JS 慢速橫越 */
+  .riverbank-mist { display: none; }
+}
+
+@media (max-width: 767px) {
+  .story-track { height: 640svh; }
+  .story-overlay__inner,
+  .story-overlay__inner--left,
+  .story-overlay__inner--right,
+  .story-overlay__inner--center {
+    top: clamp(4.75rem, 16svh, 9rem);
+    left: 50%;
+    right: auto;
+    width: min(82vw, 26rem);
+    max-width: 82vw;
+    text-align: center;
+    transform-origin: top center;
+  }
+  .story-overlay__inner--center {
+    transform: translateX(-50%) scale(var(--closeup-text-scale, 1));
+  }
+  .story-overlay__inner--left,
+  .story-overlay__inner--right {
+    transform: translateX(-50%) scale(var(--closeup-text-scale, 1));
+  }
+  .story-overlay__inner--right .story-time { flex-direction: row; }
+  .story-overlay__inner .story-time { justify-content: center; }
+  .story-line { font-size: 1.9rem; }
+  .story-guide { font-size: 1rem; }
+  .story-time { margin-bottom: 0.75rem; }
+  .visit-card {
+    width: calc(100vw - 32px);
+    max-height: calc(100svh - 120px);
+    padding: 1rem 1.1rem;
+  }
+  .visit-card__grid { grid-template-columns: 1fr; gap: 0.75rem; }
+  .visit-map { max-width: 22rem; }
+  .cup-stage {
+    inset: 0;
+    width: 100%;
+    height: 100svh;
+  }
+  .cup-affordance {
+    right: 1rem;
+    bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+    width: 120px;
+    height: 120px;
+  }
+  .cup-affordance__ring, .cup-affordance__pulse { width: 88px; height: 88px; }
+  .cup-affordance__stick { width: 44px; height: 44px; }
+  .back-link { font-size: 0.6rem; right: 0.5rem; bottom: 0.5rem; }
+  .lang-switch { top: 0.5rem; right: 0.5rem; }
+  .brand-mark { top: 0.5rem; left: 0.5rem; font-size: 1.35rem; }
+}
+
+/* ---------- reduced-motion：靜態降級 ---------- */
+.reduced-motion .riverbank-backdrop { display: none; }
+.reduced-motion .story-track { display: none; }
+.reduced-motion .cup-affordance__pulse { display: none !important; }
+
+.reduced-motion .story-overlay {
+  position: relative;
+  width: 100%;
+  height: auto;
+  padding: 4.5rem 1.5rem 1rem;
+  justify-content: flex-start;
+}
+
+.reduced-motion .cup-stage {
+  position: relative;
+  width: 100%;
+  height: 40svh;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
