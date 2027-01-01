@@ -13,8 +13,9 @@
 
 - **本機刷新（使用者選定）**：只執行 `node scripts/build-demos.mjs coffee-roastery` 更新 public 產物並硬重新整理瀏覽器；不改 dev 啟動流程，不重建全部 demo。
 - **封面抽幀（使用者選定）**：從 `content/media/coffee-roastery-preview.mp4` 第 1 秒抽單幀覆寫 `content/media/coffee-roastery-preview.webp`。為避免 1400×720（35:18）拉伸成 1280×800（16:10），以等比例放大裁切 `scale=1280:800:force_original_aspect_ratio=increase,crop=1280:800` 填滿 16:10 卡片；若構圖被裁掉主體，則保留原比例 1400×720 讓卡片 `object-cover` 裁切，與 hover 影片顯示一致。輸出 WebP q80，與既有 poster 格式一致。
-- **同步與授權（052 明確授權閘門）**：commit/push 與正式站 `SYNC_SECTIONS=media` seed 皆待使用者明確下達後由 agent 執行，憑證只走環境變數不入檔案／log。
-- **本機封面生效（額外必要動作）**：本機 D1/R2 的 `coffee-roastery-preview.webp` 是已存在舊檔；`pnpm --filter web seed` 的 `SYNC_SECTIONS=media` 只上傳 maker portrait，並不會重新上傳作品卡封面。需先停 dev servers 再以 Local API `client.media('coffee-roastery-preview.webp', ...)` PATCH，`SYNC_SECTIONS=projects` seed 才會把新的 media id 寫入 `projects.thumbnail` / `cardPoster` / `heroMedia`。`.cursor/rules/048` 當中「同名新圖不會自動覆蓋」的過期敘述已同步更正。
+- **同步與授權（052 明確授權閘門）**：commit/push 與正式站 seed 皆待使用者明確下達後由 agent 執行，憑證只走環境變數不入檔案／log。
+- **本機封面生效（額外必要動作）**：本機 D1/R2 的 `coffee-roastery-preview.webp` 是已存在舊檔；`pnpm --filter web seed` 的 `SYNC_SECTIONS=media` 只上傳 maker portrait，並不會重新上傳作品卡封面。需先停 dev servers 再以 Local API `client.media('coffee-roastery-preview.webp', ...)` PATCH，`SYNC_SECTIONS=projects` seed 才會把新的 media id 寫入 `projects.thumbnail` / `cardPoster` / `heroMedia`。
+- **正式站 REST PATCH 陷阱（第二十一輪實測）**：正式站 `SYNC_SECTIONS=media` 的 REST `PATCH /api/media/:id` 不會覆寫 R2 bytes，反而另存 `coffee-roastery-preview-1.webp`（R2 原檔仍 12,234 bytes）。最終以 `POST /api/media` 上傳新 bytes（id 260，30,424 bytes），再 `PATCH /api/projects/3` 把 `thumbnail` / `cardPoster` / `heroMedia` 指向新 id，並刪除 PATCH 產生的 `-1` 殘檔；`/api/media/file/coffee-roastery-preview.webp` 已與本機檔案逐位元組一致。`.cursor/rules/048` 已補上此差異。
 
 ## 影響
 

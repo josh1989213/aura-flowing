@@ -220,5 +220,5 @@
 - [x] **T-129** 重建 coffee-roastery 並複製到 `apps/web/public/demos/coffee-roastery`，移除本機舊畫面（gitignored 產物，不入 git；public bundle `index-tz2zmkV2.js` 與 dist 一致）
 - [x] **T-130** 從 `coffee-roastery-preview.mp4` 第 1 秒抽幀覆寫 `content/media/coffee-roastery-preview.webp`（1280×800 WebP q80，等比放大裁切避免拉伸，29.7 KB）並目視驗收
 - [x] **T-131** 驗證：typecheck exit 0、test 302/302、11 gates；本機 `/demos/coffee-roastery/index.html` 已為新 bundle、`/works` 與 `/zh-TW/works` 含新 webp/mp4；列交付清單
-- [ ] **T-132** 待使用者明確下達後限定範圍 commit+push，並代為執行正式站 media seed（`SYNC_SECTIONS=media`，憑證只走環境變數）更新 R2 封面，驗正式站 poster 與 mp4 第 1 秒一致
+- [x] **T-132** 上線：使用者明確下達後限定範圍 commit+push（`4946c9b`）；正式站 media seed 後實測 REST PATCH 未覆寫 R2 bytes，改以 `POST /api/media` 上傳新封面（id 260、30,424 bytes）並 `PATCH /api/projects/3` 重連 `thumbnail`/`cardPoster`/`heroMedia`，清除 `-1` 殘檔；正式站 `/api/media/file/coffee-roastery-preview.webp` 與本機逐位元組一致，`/works`、`/zh-TW/works`、mp4 與 `/demos/coffee-roastery/` 全 200
 
