@@ -47,6 +47,10 @@
 - **FR-010**：其他 demo 的卡片點擊必須導向 `/demo/[slug]`。
 - **FR-011**：沒有 `cardVideo` 的專案必須退回顯示 poster，不得出現破損的影片元素。
 - **FR-012**：每個 demo 必須是單頁長捲動，且含 2–3 個招牌互動。
+  **SaaS 固定視窗操作台例外（`ai-outbound-workspace`）**：該 demo 為固定 `100dvh` 的
+  節點畫布操作台，以畫布 pan/zoom 平移取代頁面捲動，仍含 ≥3 個招牌互動
+  （節點拖曳＋三旋鈕參數、GSAP Run 與人工核准閘門＋3D 立體決策翻卡、Three.js Command 拓撲鏡頭）；
+  其餘四個 demo 維持單頁長捲動，不適用本例外。
 - **FR-013**：每個 demo 在 `prefers-reduced-motion` 下必須降級為靜態，
   且不載入 three.js。
 - **FR-014**：舊的四個技術型 demo 不得再出現在網格、篩選或內容模型中。
