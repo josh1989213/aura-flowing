@@ -92,7 +92,7 @@ description: SEO 稽核與修復流程 — 檢查 robots / sitemap / canonical /
 
 ## Step 6：由使用者下達 commit + push 觸發部署後驗證
 
-**commit / push 須由使用者明確下達，agent 確認後代為執行限定範圍；deploy 一律禁止 agent 執行**（`.cursor/rules/052-release-authority.mdc`）。
+**commit / push / 正式站 seed / 遠端部署皆須由使用者明確下達，agent 確認後代為執行限定範圍**（`.cursor/rules/052-release-authority.mdc`）。
 Workers Builds 完成後重新抓正式站，並在 Search Console 重新提交 sitemap。
 
 用 GA MCP 的即時報表確認同意後的追蹤確實有送出（例如開一個無痕視窗、按同意、

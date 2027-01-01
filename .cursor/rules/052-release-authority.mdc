@@ -1,43 +1,36 @@
 ---
-description: 送出授權紅線 — git commit / git push 須由使用者明確下達後由 agent 代為執行（僅限點名檔案）；wrangler deploy 等遠端部署一律禁止 agent 執行，正式上線走使用者 push → Workers Builds。涉及 commit、push、deploy、wrangler deploy、上線、發佈、Workers Builds 時必讀。
+description: 送出授權紅線 — 所有對外寫入（git commit / git push、正式站 seed、遠端部署）皆須使用者明確下達後由 agent 代為執行，僅限當次點名範圍；未經授權不得自行送出。涉及 commit、push、deploy、wrangler deploy、seed、上線、發佈、Workers Builds 時必讀。
 alwaysApply: true
 ---
 
 # 送出授權（MANDATORY）
 
-> 觸發：「commit」、「push」、「deploy」、「wrangler deploy」、「上線」、
-> 「發佈」、「Workers Builds」、「check-prod-parity」。
+> 觸發：「commit」、「push」、「deploy」、「wrangler deploy」、「seed」、
+> 「上線」、「發佈」、「Workers Builds」、「check-prod-parity」。
 > 本檔為 alwaysApply 紅線，優先於任何 skill 的流程步驟。
 
-## 一、鐵律
+## 一、鐵律：授權閘門（不是永久禁止）
 
-**授權邊界：**
+**所有對外寫入都受同一條閘門管制：使用者明確下達 → agent 確認後代為執行。**
 
-- `git commit` / `git push`：**必須先由使用者明確下達**，agent 才可在確認本機狀態與驗證輸出無誤後代為執行。未經使用者明確下達，agent 不得自行 commit 或 push；執行範圍僅限使用者點名或與該次任務明確相關的檔案，不得帶入其他對話的 WIP。
-- `npx wrangler deploy` / `npx wrangler versions upload` / `npx wrangler versions deploy` / `opennextjs-cloudflare deploy` / `pnpm --filter web deploy` / 任何透過 MCP / API 觸發遠端部署或寫入正式站 D1 / R2：**一律禁止 agent 執行**。
+| 動作 | 未經使用者明確下達 | 使用者明確下達後 |
+|---|---|---|
+- `git commit` / `git push`：**必須先由使用者明確下達**，agent 才可在確認本機狀態與驗證輸出無誤後代為執行限定範圍 `git add` + `git commit` + `git push`；未經授權不得自行執行，僅限使用者點名或與該次任務明確相關的檔案，不得帶入其他對話的 WIP。
+| 正式站 seed（`SEED_BASE_URL=... pnpm --filter web seed` / `sync:content`，寫入正式 D1 / R2） | agent 不得執行 | agent 代為執行，憑證只以環境變數帶入，禁止寫入檔案、commit 或 log |
+| 遠端部署（`npx wrangler deploy` / `npx wrangler versions upload` / `npx wrangler versions deploy` / `opennextjs-cloudflare deploy` / `pnpm --filter web deploy` / 任何 MCP / API 遠端部署） | agent 不得執行 | agent 僅在使用者明確點名時執行；一般上線仍走 push → Workers Builds，不需本機 deploy |
 
-禁用清單（agent 不得執行）：
+範圍紀律：僅限使用者點名或與該次任務明確相關的檔案／集合，不得帶入其他對話的 WIP；範圍不明確時先向使用者確認，不得自行猜測。
 
-- `npx wrangler deploy`、`npx wrangler versions upload`、`npx wrangler versions deploy`
-- `opennextjs-cloudflare deploy`、`pnpm --filter web deploy`
-- 任何透過 MCP / API 觸發遠端部署、寫入正式站 D1 / R2 的操作
-
-使用者說「commit & push」「幫我 commit & push」時，agent 先完成本機驗證、
-列出待送出檔案清單，確認狀態沒問題後**代為執行 `git add`（僅點名範圍）+
-`git commit` + `git push`**；若範圍不明確，先向使用者確認，不得自行猜測或
-把其他對話的改動一并帶入。使用者說「幫我上線」「部署一下」時，agent 仍只
-準備交付物，**明確回覆「請由你 push → Workers Builds 自動部署」**。
+**授權判準**：「檢查過後沒問題，幫我 commit & push / seed / deploy」即為明確授權；agent 仍須先完成本機驗證、列出待送出清單，再代為執行。模糊語句（「上線看看」「順便推一下」）不算明確授權，先確認。
 
 ## 二、agent 的職責邊界
 
 1. 本機實作與本機驗證（typecheck / lint / test / gates）
 2. 列出「待使用者確認的檔案清單」（`git status --short`）與驗證輸出截錄
-3. 使用者明確授權後，代為執行限定範圍的 `git commit` / `git push`
-4. 不碰任何遠端部署動作（deploy / versions upload / versions deploy / MCP 寫正式站）
+3. 使用者明確授權後，代為執行限定範圍的對外寫入（commit / push / 正式站 seed / 明確點名的 deploy）
+4. 未經授權，不碰任何對外寫入；**「正式站還沒出現變化」不是 agent 自行補 push / seed / deploy 的理由**
 
-**「正式站還沒出現變化」是正常的中間狀態**，不是 agent 該自行補 deploy 的理由。
-
-## 三、正式上線路徑（唯一）
+## 三、正式上線路徑（預設）
 
 ```
 agent 完成本機實作與驗證 → 列出待送出清單
@@ -47,11 +40,12 @@ agent 完成本機實作與驗證 → 列出待送出清單
  build_command: pnpm build:worker (prebuild:worker 先建 demos)
  deploy_command: npx wrangler deploy
  → 正式站上線
+ → 使用者下達 seed → agent 代為執行正式站 seed 並驗證頁面
 ```
 
 Workers Builds 已綁定 repo，CI 是乾淨 checkout（沒有 dev server listener），
-**不需要本機 `build:worker` 或 `wrangler deploy`**。詳見 `decideLogs/01-deployment.md`
-第 7 條與 `runs/DEV/12-2026/17-dev.md`。
+**不需要本機 `build:worker` 或 `wrangler deploy`**。遠端部署僅在使用者明確點名時才由 agent 執行。
+詳見 `decideLogs/01-deployment.md` 第 7 條與 `runs/DEV/12-2026/17-dev.md`。
 
 ## 四、本機 production build 的例外
 
@@ -63,16 +57,16 @@ Workers Builds 已綁定 repo，CI 是乾淨 checkout（沒有 dev server listen
 
 且**必須先停 dev servers**（見 `.cursor/rules/045-local-dev.mdc` 三之一節與
 `scripts/build-guard.mjs` 的 listener 守衛），連 `check-prod-parity.mjs` 也不得
-觸發任何 deploy。
+在未授權下觸發任何 deploy。
 
 ## 五、禁止
 
 | ❌ 禁止 | ✅ 改成 |
 |---|---|
-| 未經使用者下達就自行 commit / push | 等使用者明確下達，再代為執行限定範圍 |
+| 未經使用者明確下達就自行 commit / push / seed / deploy | 等使用者明確下達，再代為執行限定範圍 |
 | skill 寫「Step 4：commit」並由 agent 主動執行 | 「交付給使用者確認；明確授權後才代為 commit / push」 |
-| 在規則或 skill 直接給 agent `npx wrangler deploy` 指令 | 說明「由使用者 push → Workers Builds 自動部署」 |
-| 看到正式站沒變化就自行 deploy | 回報「尚未 push」，交回檔案清單與驗證輸出 |
+| 把正式站帳密寫入檔案、commit 或 log | 只以環境變數帶入，用完即忘 |
+| 看到正式站沒變化就自行送出或部署 | 回報「尚未 push / seed」，交回檔案清單與驗證輸出 |
 | commit / push 時帶入其他對話的 WIP | 只暫存與本次任務點名／相關的檔案 |
 
 ## 參照
@@ -80,5 +74,6 @@ Workers Builds 已綁定 repo，CI 是乾淨 checkout（沒有 dev server listen
 - `AGENTS.md` 第 4.5 節、7.4–7.5 節
 - `.cursor/rules/042-verification.mdc` — 完工前驗證
 - `.cursor/rules/045-local-dev.mdc` — `.next` 隔離與 listener 守衛
+- `.cursor/rules/046-content-publishing.mdc` — 文章發佈與正式站 seed
 - `.cursor/skills/aura-self-improvement/SKILL.md` — 教訓落地
 - `scripts/check-release-authority.mjs` — 授權紅線與接線一致性 gate

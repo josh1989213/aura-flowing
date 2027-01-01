@@ -127,12 +127,12 @@ Self-improvement: runs/feedback/20261227-<topic>.md
 - 引用 `AGENTS.md` 或 rules 中不存在的檔案路徑
 - feedback 寫得太長（AI 痕跡風險）、寫進 emoji
 - 規範層的檔案不進 commit（agent 提醒其必須進 commit，經使用者授權後一併代為送出）
-- agent 未經使用者明確下達就 commit / push，或執行 `wrangler deploy`（052）
+- agent 未經使用者明確下達就 commit / push / seed / deploy（052）
 
 ## 授權界線
 
-commit / push 須由使用者明確下達，agent 確認狀態無誤後代為執行限定範圍；
-deploy 一律禁止 agent 執行。agent 止於寫 feedback、同步規範、更新索引並跑
+commit / push / 正式站 seed / 遠端部署須由使用者明確下達，agent 確認狀態無誤後代為執行限定範圍；
+未經授權不得自行對外寫入。agent 止於寫 feedback、同步規範、更新索引並跑
 `check-rules-index.mjs`。詳見 `.cursor/rules/052-release-authority.mdc`。
 
 ## 參照

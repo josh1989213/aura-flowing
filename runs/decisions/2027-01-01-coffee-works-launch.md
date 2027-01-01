@@ -15,7 +15,7 @@
 
 - **影片落點（使用者裁定）**：`0101.mp4` 轉為 `content/media/coffee-roastery-preview.mp4` 取代現行 `coffee-roastery-preview.webm`（全 repo 唯一引用僅 `coffee-brand.md` 的 `cardVideo`，改指後刪除 webm）。不另加 scale/crop：已知良好預覽同為 1400×720，卡片以 `object-cover` 裁切；體積超標才調高 CRF。poster `cover: coffee-roastery-preview.webp` 維持不動。
 - **文案範圍（使用者裁定）**：只改作品卡 `content/projects/coffee-brand.md`（summary/zhSummary、designConcept/zhDesignConcept、tech、interactions/zhInteractions、正文英中兩段），朝景色/優雅/緩慢主軸並帶入咖啡杯、流動咖啡、棲鳥、輪船、建築光影；demo 內三語 locale 詩句不動。不動 `demoSlug`/`demoKind`/`slug`/`zhSlug`/`cover`/`status`。
-- **上線邊界（052/045/046）**：本機 seed＋目視由 agent 執行；commit/push 須使用者明確下達後 agent 代為限定範圍執行；正式站 seed（寫入正式 D1/R2）一律禁止 agent 執行，由使用者以環境變數（帳密不存檔）執行 `SEED_BASE_URL=https://aura-flowing.com`＋`SYNC_SECTIONS=projects,media`。程式無改動，故內容上線不需重新部署，只需正式站 seed。
+- **上線邊界（052/045/046 授權閘門）**：本機 seed＋目視由 agent 執行；commit/push 與正式站 seed 皆須使用者明確下達後由 agent 代為限定範圍執行（憑證只走環境變數、帳密不存檔）：`SEED_BASE_URL=https://aura-flowing.com`＋`SYNC_SECTIONS=projects,media`。程式無改動，故內容上線不需重新部署，只需正式站 seed。
 
 ## 影響
 

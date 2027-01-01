@@ -4,9 +4,9 @@
  *
  * Checks that:
  *   1. .cursor/rules/052-release-authority.mdc exists, is indexed in AGENTS.md,
- *      and declares the correct boundary:
- *      - git commit / git push: user-authorized, agent executes scoped commit/push
- *      - wrangler deploy / remote deploy: forbidden for the agent
+ *      and declares the explicit-authorization gate:
+ *      - git commit / git push, production seed, remote deploy: user-authorized,
+ *        agent executes scoped actions only after explicit instruction
  *   2. No rule, skill, or AGENTS.md instructs the agent to commit/push
  *      WITHOUT explicit user authorization, or to run a remote deploy.
  *   3. production build scripts in root and apps/web package.json are wired to
@@ -51,7 +51,7 @@ function read(rel) {
   return readFileSync(full, 'utf8');
 }
 
-// 1. 052 exists, is indexed, and declares the authorized-commit / forbidden-deploy boundary.
+// 1. 052 exists, is indexed, and declares the explicit-authorization gate.
 const rule052 = read(RULE_052);
 const agents = read(AGENTS);
 if (rule052 !== null && agents !== null) {
@@ -63,10 +63,15 @@ if (rule052 !== null && agents !== null) {
   else
     fail(`${RULE_052} missing user-authorized scoped commit/push statement`);
 
-  if (rule052.includes('一律禁止 agent 執行'))
-    ok('052 forbids agent remote deploy');
+  if (rule052.includes('未經使用者明確下達') && rule052.includes('正式站 seed'))
+    ok('052 gates production seed behind explicit authorization');
   else
-    fail(`${RULE_052} missing agent deploy prohibition`);
+    fail(`${RULE_052} missing explicit-authorization gate for production seed`);
+
+  if (rule052.includes('未經授權，不碰任何對外寫入') && rule052.includes('僅在使用者明確點名時'))
+    ok('052 gates remote deploy behind explicit authorization');
+  else
+    fail(`${RULE_052} missing explicit-authorization gate for remote deploy`);
 }
 
 // 2. Scan rules, skills, AGENTS.md for agent-directed release commands without authorization.

@@ -1,12 +1,12 @@
 ---
-description: 完工前驗證鐵律 — 任何宣稱完成、修復、通過的任務，必須先跑驗證指令並看到輸出。含驗證指令清單、改檔前檢查、commit message 格式要求；commit / push 須由使用者明確下達後由 agent 代為執行，deploy 一律禁止。
+description: 完工前驗證鐵律 — 任何宣稱完成、修復、通過的任務，必須先跑驗證指令並看到輸出。含驗證指令清單、改檔前檢查、commit message 格式要求；commit / push / 正式站 seed / 遠端部署皆須使用者明確下達後由 agent 代為執行。
 alwaysApply: true
 ---
 
 # 完工前驗證（MANDATORY）
 
 > 觸發：「完成了」「修好了」「跑過了」「準備交付給使用者 commit / push 前」
-> 不觸發 agent 自行 deploy；commit / push 的送出授權見 `.cursor/rules/052-release-authority.mdc`。
+> 不觸發 agent 自行對外寫入；commit / push / 正式站 seed / 遠端部署的授權閘門見 `.cursor/rules/052-release-authority.mdc`。
 
 ## 一、鐵律
 
@@ -143,7 +143,7 @@ Refs: specs/001-seal-component/spec.md
 - ❌ 沒跑驗證就交付給使用者確認、或沒經使用者下達就 commit / push
 - ❌ 用 `Write` 覆蓋既有檔案
 - ❌ commit 訊息沒列驗證輸出
-- ❌ agent 未經使用者明確下達就 commit / push，或任何情況下自行執行 `wrangler deploy`（052 紅線）
+- ❌ agent 未經使用者明確下達就 commit / push / seed / deploy（052 紅線）
 - ❌ 改了 rules / skills / `AGENTS.md` 但沒跑 `check:rules`
 - ❌ 驗證輸出含非 ASCII 內容時，未確認編碼無損就貼回紀錄
 - ❌ 宣告了門檻常數卻沒用負向探針驗證它真的會擋

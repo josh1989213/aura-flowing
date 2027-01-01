@@ -197,9 +197,9 @@ aura-flowing/
 
 ### 4.5 送出授權
 
-- **`git commit` / `git push` 須由使用者明確下達，確認狀態無誤後由 agent 代為執行限定範圍的 commit / push；不得帶入其他對話的 WIP。**
-  正式上線走「commit + push → Workers Builds 自動建置部署」，**agent 一律不得執行 `npx wrangler deploy` 或任何透過 MCP / API 的遠端部署**，詳見 `.cursor/rules/052-release-authority.mdc`。
-- agent 職責：本機實作與驗證、列出待送出檔案清單與驗證輸出截錄；使用者明確授權後代為執行限定範圍的 commit / push，但不碰 deploy。
+- **`git commit` / `git push`、正式站 seed（寫入正式 D1 / R2）、遠端部署，全受同一授權閘門管制：須由使用者明確下達，確認狀態無誤後由 agent 代為執行限定範圍；未經明確下達不得自行執行，不得帶入其他對話的 WIP。**
+  正式上線預設走「commit + push → Workers Builds 自動建置部署 → 使用者下達 seed 後 agent 代為同步正式站」；僅在使用者明確點名時才由 agent 直接執行 `npx wrangler deploy` 或遠端部署。正式站憑證只以環境變數帶入，禁止寫入檔案或 commit，詳見 `.cursor/rules/052-release-authority.mdc`。
+- agent 職責：本機實作與驗證、列出待送出檔案清單與驗證輸出截錄；使用者明確授權後代為執行限定範圍的 commit / push / 正式站 seed / 明確點名的 deploy。
 - 本機 production build 僅在重現 CI 失敗／預演 Workers runtime／使用者要求 parity gate
   時執行，且必須先停 dev servers（受 `scripts/build-guard.mjs` 守衛）。
 
@@ -392,7 +392,7 @@ Refs: specs/00N-<slug>/spec.md
 | `.cursor/rules/049-seo.mdc` | robots / sitemap / seo / jsonld、寫文章 | robots 與 noindex 關係、canonical、JSON-LD、關鍵詞單一負責人 |
 | `.cursor/rules/050-inspiration-authoring.mdc` | `content/inspirations/*.md`、`components/inspiration/**` | 靈感庫條目：標題永遠是效果名稱、必須有可玩 demo、demo key 三方一致、禁止寫進 `content/posts/` |
 | `.cursor/rules/051-work-hover-video.mdc` | `ProjectCardMedia`、`ProjectCard`、`content/media/*`、`content/projects/*.md` | 作品集卡片 hover 影片：ffmpeg 轉檔配方（H.264 / yuv420p / faststart / -an / -t 3 / -crf 30）、`content/media/` 存放與 `cardVideo` / `legacySlugs` 關聯、404 排查 |
-| `.cursor/rules/052-release-authority.mdc` | alwaysApply | 送出授權紅線：使用者明確下達後 agent 代為限定範圍 commit / push；deploy 一律禁止，正式上線走 push → Workers Builds；本機 production build 例外與守衛 |
+| `.cursor/rules/052-release-authority.mdc` | alwaysApply | 送出授權紅線：commit / push、正式站 seed、遠端部署皆須使用者明確下達後由 agent 代為限定範圍執行；預設上線走 push → Workers Builds → 授權 seed；本機 production build 例外與守衛 |
 
 **Skills（依 description 由 Agent 判斷，載入時會給出具體步驟）**
 

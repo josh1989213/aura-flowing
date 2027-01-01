@@ -110,8 +110,8 @@ Remove-Item -Recurse -Force apps\web\.next
 拒絕。CI（Workers Builds）是乾淨 checkout，無 listener，會直接通過。
 `pnpm check:build-guard` 驗證接線未被人為移除。
 
-正式站 seed（`SEED_BASE_URL=https://aura-flowing.com`）走 REST，不受本機限制，
-但**禁止 agent 自行執行，必須由使用者下達**（見 `.cursor/rules/052-release-authority.mdc`）。
+正式站 seed（`SEED_BASE_URL=https://aura-flowing.com`）走 REST，不受本機限制；
+**須由使用者明確下達後，agent 方可代為執行**（憑證只走環境變數、不入檔案，見 `.cursor/rules/052-release-authority.mdc`）。
 
 ## 四、Wrangler 認證
 

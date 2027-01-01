@@ -29,12 +29,12 @@ globs:
 寫 content/posts/<slug>.md
  → 本機 seed 並打開頁面目視
  → 使用者下達 commit + push → agent 代為執行限定範圍 commit + push → Workers Builds 自動部署（若程式有改動）
- → 由使用者下達正式站 seed
+ → 使用者明確下達 seed → agent 代為執行正式站 seed（憑證只走環境變數、帳密不存檔）
  → 驗證正式站頁面 200 且內容正確
 ```
 
-**送出授權**：commit / push 須由使用者明確下達後由 agent 代為執行限定範圍；
-deploy / 正式站 seed 一律禁止 agent 執行（見 `.cursor/rules/052-release-authority.mdc`）。
+**送出授權**：commit / push、正式站 seed、遠端部署皆須由使用者明確下達後由 agent
+代為執行限定範圍；未經授權不得自行執行（見 `.cursor/rules/052-release-authority.mdc`）。
 
 ## 二、步驟
 
@@ -55,7 +55,7 @@ deploy / 正式站 seed 一律禁止 agent 執行（見 `.cursor/rules/052-relea
    agent 不改程式直接 `build:worker` 或 `npx wrangler deploy`。
    使用者確認程式改動並下達 commit + push 後，agent 代為執行，Workers Builds 自動
    完成建置與部署。只改文章內容（`content/`）不需要重新部署。
-4. **正式站 seed（由使用者下達）**：
+4. **正式站 seed（由使用者下達，agent 代為執行）**：
    ```powershell
    $env:SEED_BASE_URL='https://aura-flowing.com'
    $env:SEED_ADMIN_EMAIL='josh1989213@aura-flowing.com'
@@ -93,7 +93,7 @@ localized 陣列列（skills、processSteps）的 id 在 zh-TW 會加 `-zh` 後�
 | dev server 開著時跑本機 seed | 先 `-Stop` → seed → `-Restart`（045） |
 | 把正式站密碼寫進檔案、commit 或 DEV log | 只用環境變數帶入，用完即忘 |
 | 未部署就期待正式站顯示新的程式行為 | 由使用者 push 觸發 Workers Builds，再發佈內容 |
-| agent 未經授權就 commit / push，或執行 deploy / 正式站 seed | commit / push 須由使用者下達（052）；deploy / 正式站 seed 禁止 agent 執行 |
+| agent 未經授權就 commit / push / deploy / 正式站 seed | 均須由使用者明確下達，agent 確認後代為限定範圍執行（052） |
 | 假設本機看到的就等於正式站看到的 | 兩邊 D1 不同，各驗一次 |
 
 ## 四、憑證
