@@ -213,5 +213,5 @@
 - [x] **T-125** 作品卡文案：只改 `content/projects/coffee-brand.md` 英中欄位與正文兩段，朝咖啡館景色/優雅/緩慢敘事，帶入咖啡杯、流動咖啡、棲鳥、輪船、建築光影，移除脫節的報紙/菜單敘述；demo 三語詩句不動
 - [x] **T-126** 驗證：typecheck/test/build + 11 gates
 - [x] **T-127** 本機 seed 目視：`/works` 與 `/zh-TW/works` 新文案＋View demo 可點、hover 播放新 mp4 約 3 秒、reduced-motion 只 poster、`/api/media/file/coffee-roastery-preview.mp4` 200、`/demo/coffee-brand` 可玩；列交付清單，不 commit/push/deploy
-- [ ] **T-128** 上線：使用者下達後限定範圍 commit+push；正式站 seed 由使用者以環境變數執行（`SYNC_SECTIONS=projects,media`，密碼不存檔），再驗正式站 `/works`、`/demo/coffee-brand`、mp4 與 `/demos/coffee-roastery/` 皆 200
+- [x] **T-128** 上線：使用者下達後限定範圍 commit+push（`838397f`）；依修訂後 052 授權閘門由 agent 代為執行正式站 seed（`SYNC_SECTIONS=projects,media`，憑證只走環境變數不存檔）；正式站 `/works`、`/zh-TW/works`、`/demo/coffee-brand`、mp4 與 `/demos/coffee-roastery/` 已驗 200 且為新文案
 
