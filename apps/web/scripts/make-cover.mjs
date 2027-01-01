@@ -224,6 +224,22 @@ const THEMES = {
     seal: 'bottom-right',
     wash: 0.15,
   },
+  // Two coffee covers: the cup seen in cross-section (lathe profile + tilted
+  // crema surface) for the making-of post, and a joystick-to-slosh diagram
+  // for the inspiration entry. Both share the `coffee` branch.
+  'coffee-cup-threejs': {
+    motif: 'coffee',
+    tilt: 0.11,
+    seal: 'top-right',
+    wash: 0.2,
+  },
+  'joystick-cup-slosh': {
+    motif: 'coffee',
+    tilt: -0.13,
+    showJoystick: true,
+    seal: 'bottom-right',
+    wash: 0.16,
+  },
 }
 
 const THEME_NAMES = Object.keys(THEMES)
@@ -715,6 +731,120 @@ function duskBandLayers(theme) {
   </g>`
 }
 
+/**
+ * The coffee motif: the cup itself in elevation, drawn as an ink cross-section.
+ *
+ * The outer and inner profiles are the same silhouette family as the demo's
+ * LatheGeometry, with a tilted liquid line + concentric ripple rings inside.
+ * The handle is a single continuous curve to the right. When `showJoystick`
+ * is set, a small 360-degree stick control appears lower left with an indigo
+ * vector pointing into the cup — the subject of the inspiration entry.
+ */
+function coffeeLayers(theme, rand) {
+  const cx = SAFE_X0 + SAFE_W * 0.42
+  const cy = H * 0.52
+  const tilt = theme.tilt ?? 0.1
+  const cupTop = cy - H * 0.23
+  const cupBottom = cy + H * 0.24
+  const topRx = H * 0.24
+  const botRx = H * 0.17
+  const wall = 10
+
+  const outerPath = `M ${(cx - topRx).toFixed(1)} ${cupTop.toFixed(1)}
+    C ${(cx - topRx * 0.94).toFixed(1)} ${(cy + H * 0.04).toFixed(1)},
+      ${(cx - botRx * 1.1).toFixed(1)} ${(cupBottom - H * 0.05).toFixed(1)},
+      ${(cx - botRx).toFixed(1)} ${cupBottom.toFixed(1)}
+    L ${(cx + botRx).toFixed(1)} ${cupBottom.toFixed(1)}
+    C ${(cx + botRx * 1.1).toFixed(1)} ${(cupBottom - H * 0.05).toFixed(1)},
+      ${(cx + topRx * 0.94).toFixed(1)} ${(cy + H * 0.04).toFixed(1)},
+      ${(cx + topRx).toFixed(1)} ${cupTop.toFixed(1)}`
+  const innerPath = `M ${(cx - topRx + wall).toFixed(1)} ${(cupTop + 8).toFixed(1)}
+    C ${(cx - topRx * 0.9 + wall).toFixed(1)} ${(cy + H * 0.04).toFixed(1)},
+      ${(cx - botRx * 1.05 + wall).toFixed(1)} ${(cupBottom - H * 0.06).toFixed(1)},
+      ${(cx - botRx + wall).toFixed(1)} ${(cupBottom - 8).toFixed(1)}
+    L ${(cx + botRx - wall).toFixed(1)} ${(cupBottom - 8).toFixed(1)}
+    C ${(cx + botRx * 1.05 - wall).toFixed(1)} ${(cupBottom - H * 0.06).toFixed(1)},
+      ${(cx + topRx * 0.9 - wall).toFixed(1)} ${(cy + H * 0.04).toFixed(1)},
+      ${(cx + topRx - wall).toFixed(1)} ${(cupTop + 8).toFixed(1)}`
+
+  // The liquid surface is an ellipse tilted by `tilt` radians; ripples echo
+  // the low-frequency travelling + standing waves of liquidSurfaceYVec2.
+  const surfaceY = cupTop + H * 0.09
+  const surfaceRx = topRx - wall - 4
+  const surfaceRy = H * 0.037
+  const ripples = Array.from({ length: 4 }, (_, i) => {
+    const s = 0.82 - i * 0.2
+    return `<ellipse cx="0" cy="0" rx="${(surfaceRx * s).toFixed(1)}" ry="${(surfaceRy * s).toFixed(1)}"
+      fill="none" stroke="${TOKEN.washi}" stroke-width="${i === 0 ? 3 : 1.6}"
+      opacity="${(0.65 - i * 0.12).toFixed(2)}" filter="url(#raggedFine)"/>`
+  }).join('\n      ')
+
+  const handlePath = `M ${(cx + topRx - 16).toFixed(1)} ${(cupTop + H * 0.075).toFixed(1)}
+    C ${(cx + topRx + H * 0.22).toFixed(1)} ${(cupTop + H * 0.05).toFixed(1)},
+      ${(cx + topRx + H * 0.24).toFixed(1)} ${(cy + H * 0.15).toFixed(1)},
+      ${(cx + topRx - 26).toFixed(1)} ${(cy + H * 0.16).toFixed(1)}`
+
+  // Steam: three rising indigo hairlines, no orange wash.
+  const steam = [-0.4, 0, 0.4]
+    .map((q, i) => {
+      const sx = cx + topRx * q
+      const sy = cupTop - H * 0.03
+      const bend = (rand() - 0.5) * 46
+      return `<path d="M ${sx.toFixed(1)} ${sy.toFixed(1)}
+        Q ${(sx + bend).toFixed(1)} ${(sy - H * 0.08).toFixed(1)},
+          ${(sx - bend * 0.6).toFixed(1)} ${(sy - H * 0.16).toFixed(1)}"
+        fill="none" stroke="${TOKEN.indigo300}" stroke-width="3"
+        opacity="${(0.55 - i * 0.08).toFixed(2)}" filter="url(#raggedFine)"/>`
+    })
+    .join('\n    ')
+
+  const joystick = theme.showJoystick
+    ? (() => {
+        const jx = SAFE_X0 + SAFE_W * 0.14
+        const jy = H * 0.72
+        const jr = H * 0.12
+        const knobX = jx + jr * 0.62
+        const knobY = jy - jr * 0.28
+        return `<g filter="url(#raggedFine)">
+      <circle cx="${jx.toFixed(1)}" cy="${jy.toFixed(1)}" r="${jr.toFixed(1)}"
+        fill="none" stroke="${TOKEN.indigo800}" stroke-width="2" opacity="0.65"/>
+      <line x1="${jx.toFixed(1)}" y1="${jy.toFixed(1)}" x2="${knobX.toFixed(1)}" y2="${knobY.toFixed(1)}"
+        stroke="${TOKEN.indigo900}" stroke-width="5" opacity="0.85"/>
+      <circle cx="${knobX.toFixed(1)}" cy="${knobY.toFixed(1)}" r="22"
+        fill="${TOKEN.indigo900}" opacity="0.9"/>
+      <path d="M ${(knobX + 36).toFixed(1)} ${(knobY - 18).toFixed(1)}
+        Q ${(cx - topRx - 80).toFixed(1)} ${(surfaceY - 60).toFixed(1)},
+          ${(cx - topRx + 40).toFixed(1)} ${(surfaceY + 6).toFixed(1)}"
+        fill="none" stroke="${TOKEN.indigo800}" stroke-width="3"
+        stroke-dasharray="14 12" opacity="0.6" marker-end="url(#deckArrow)"/>
+    </g>`
+      })()
+    : ''
+
+  return `  <g transform="rotate(${(tilt * 180 / Math.PI).toFixed(2)} ${cx.toFixed(1)} ${cy.toFixed(1)})">
+    ${steam}
+    <path d="${outerPath} Z" fill="${TOKEN.washi}" fill-opacity="0.35"
+      stroke="${TOKEN.sumi}" stroke-width="7" opacity="0.9" filter="url(#raggedFine)"/>
+    <path d="${innerPath}" fill="none" stroke="${TOKEN.indigo800}" stroke-width="3"
+      opacity="0.65" filter="url(#raggedFine)"/>
+    <path d="${handlePath}" fill="none" stroke="${TOKEN.sumi}" stroke-width="10"
+      opacity="0.9" filter="url(#raggedFine)"/>
+    <ellipse cx="${cx.toFixed(1)}" cy="${cupTop.toFixed(1)}" rx="${topRx.toFixed(1)}" ry="${surfaceRy.toFixed(1)}"
+      fill="none" stroke="${TOKEN.sumi}" stroke-width="4" opacity="0.85" filter="url(#raggedFine)"/>
+    <g transform="rotate(${(tilt * 180 / Math.PI * 1.4).toFixed(2)} ${cx.toFixed(1)} ${surfaceY.toFixed(1)})">
+      <ellipse cx="${cx.toFixed(1)}" cy="${surfaceY.toFixed(1)}" rx="${surfaceRx.toFixed(1)}" ry="${surfaceRy.toFixed(1)}"
+        fill="${TOKEN.indigo900}" opacity="0.88"/>
+      <g transform="translate(${cx.toFixed(1)} ${surfaceY.toFixed(1)})">
+        ${ripples}
+      </g>
+    </g>
+    <line x1="${(cx - botRx - 70).toFixed(1)}" y1="${(cupBottom + 34).toFixed(1)}"
+      x2="${(cx + botRx + 70).toFixed(1)}" y2="${(cupBottom + 34).toFixed(1)}"
+      stroke="${TOKEN.indigo800}" stroke-width="3" opacity="0.6"/>
+  </g>
+  ${joystick}`
+}
+
 export function coverSvg({ slug, seed = 0, theme: themeOverride }) {
   const rand = prng(hash(slug) ^ (seed * 2654435761))
   const theme = themeOverride
@@ -848,6 +978,19 @@ export function coverSvg({ slug, seed = 0, theme: themeOverride }) {
     ${sealEdgeDef}`
     subject = duskBandLayers(theme)
     washOpacity = theme.wash ?? 0.15
+  } else if (motif === 'coffee') {
+    defs = `${washDef}
+    <filter id="raggedFine" filterUnits="objectBoundingBox" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="${seed + 7}" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <marker id="deckArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="${TOKEN.indigo800}" opacity="0.6"/>
+    </marker>
+    ${grainDef}
+    ${sealEdgeDef}`
+    subject = coffeeLayers(theme, rand)
+    washOpacity = theme.wash ?? 0.2
   } else {
     defs = `<radialGradient id="ink" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="${TOKEN.sumi}" stop-opacity="0.95"/>

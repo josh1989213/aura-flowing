@@ -32,6 +32,9 @@ const duskVisibility = dynamic(
   () => import('./demos/DaylightDemos').then((m) => m.DuskVisibility),
   { ssr: false },
 )
+const coffeeCup = dynamic(() => import('./demos/CoffeeCup').then((m) => m.CoffeeCup), {
+  ssr: false,
+})
 
 const REGISTRY = {
   'hover-ink': hoverInk,
@@ -41,6 +44,7 @@ const REGISTRY = {
   'daylight-sections': daylightSections,
   'tower-shadow': towerShadow,
   'dusk-visibility': duskVisibility,
+  'coffee-cup-slosh': coffeeCup,
 } satisfies Record<DemoKey, ComponentType<DemoProps>>
 
 export const DEMO_KEY_SET: ReadonlySet<string> = new Set(DEMO_KEYS)

@@ -226,6 +226,7 @@ export const DEMO_KEYS = [
   'daylight-sections',
   'tower-shadow',
   'dusk-visibility',
+  'coffee-cup-slosh',
 ] as const
 export type DemoKey = (typeof DEMO_KEYS)[number]
 

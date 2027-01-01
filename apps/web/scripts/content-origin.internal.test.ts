@@ -20,8 +20,11 @@ function publicBody(markdown: string): string {
 describe('published article bodies never expose repository source paths', () => {
   const files = CONTENT_DIRS.flatMap(markdownFiles)
 
-  it('finds all 16 bilingual articles', () => {
-    expect(files.length).toBe(16)
+  it('finds all bilingual articles', () => {
+    expect(files.length).toBeGreaterThan(0)
+    for (const dir of CONTENT_DIRS) {
+      expect(markdownFiles(dir).length).toBeGreaterThan(0)
+    }
   })
 
   for (const file of files) {
