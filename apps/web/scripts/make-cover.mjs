@@ -240,6 +240,21 @@ const THEMES = {
     seal: 'bottom-right',
     wash: 0.16,
   },
+  // Two dual-damping covers: one scroll target, two response curves arriving
+  // at different times. The motif draws a step input plus fast/slow damping
+  // traces and section ticks; the two slugs differ in seal corner and tilt.
+  'dual-damping-scroll-progress': {
+    motif: 'dual-damping',
+    tilt: 0.09,
+    seal: 'top-right',
+    wash: 0.18,
+  },
+  'dual-damping-progress': {
+    motif: 'dual-damping',
+    tilt: -0.06,
+    seal: 'bottom-right',
+    wash: 0.14,
+  },
 }
 
 const THEME_NAMES = Object.keys(THEMES)
@@ -845,6 +860,71 @@ function coffeeLayers(theme, rand) {
   ${joystick}`
 }
 
+/**
+ * The dual-damping motif: one stepped scroll target and two damped response
+ * curves (fast mid 0.07, slow far 0.035) arriving at different times, over
+ * five section ticks. The composition visualizes the lag itself.
+ */
+function dualDampingLayers(theme) {
+  const x0 = SAFE_X0 + SAFE_W * 0.1
+  const span = SAFE_W * 0.74
+  const baseY = H * 0.76
+  const amp = H * 0.44
+  const tilt = theme.tilt ?? 0.08
+
+  // Five equal section ticks along the baseline.
+  let ticks = ''
+  for (let i = 0; i <= 4; i++) {
+    const x = x0 + (span * i) / 4
+    ticks += `
+    <line x1="${x.toFixed(1)}" y1="${(baseY - amp * 1.12).toFixed(1)}"
+      x2="${x.toFixed(1)}" y2="${(baseY + 26).toFixed(1)}"
+      stroke="${TOKEN.indigo300}" stroke-width="2" opacity="${i === 0 || i === 4 ? '0.55' : '0.28'}"/>
+    <text x="${(x - 12).toFixed(1)}" y="${(baseY + 56).toFixed(1)}"
+      fill="${TOKEN.indigo800}" font-family="monospace" font-size="24" opacity="0.7">0${i * 25}</text>`
+  }
+
+  // Dashed target step: where the scroll wants both layers to be.
+  const targetX = x0 + span * (0.62 + tilt)
+  const targetStep = `
+    <line x1="${x0.toFixed(1)}" y1="${baseY.toFixed(1)}"
+      x2="${targetX.toFixed(1)}" y2="${baseY.toFixed(1)}"
+      stroke="${TOKEN.sumi}" stroke-width="4" opacity="0.7"/>
+    <line x1="${targetX.toFixed(1)}" y1="${baseY.toFixed(1)}"
+      x2="${targetX.toFixed(1)}" y2="${(baseY - amp).toFixed(1)}"
+      stroke="${TOKEN.sumi}" stroke-width="4" stroke-dasharray="12 12" opacity="0.85"/>
+    <line x1="${targetX.toFixed(1)}" y1="${(baseY - amp).toFixed(1)}"
+      x2="${(x0 + span).toFixed(1)}" y2="${(baseY - amp).toFixed(1)}"
+      stroke="${TOKEN.sumi}" stroke-width="4" stroke-dasharray="12 12" opacity="0.85"/>`
+
+  // Two exponential responses starting at the step: mid 0.07, far 0.035.
+  const curve = (damping, color, width, opacity) => {
+    const pts = []
+    const steps = 56
+    for (let i = 0; i <= steps; i++) {
+      const q = i / steps
+      const dx = (targetX - x0) * q
+      const response = 1 - Math.exp(-damping * 80 * q)
+      const x = x0 + dx
+      const y = baseY - amp * response
+      pts.push(`${x.toFixed(1)},${y.toFixed(1)}`)
+    }
+    return `<polyline points="${pts.join(' ')}" fill="none" stroke="${color}"
+      stroke-width="${width}" opacity="${opacity}" stroke-linecap="square"/>`
+  }
+
+  return `
+  <g filter="url(#raggedFine)">
+    ${ticks}
+    <line x1="${x0.toFixed(1)}" y1="${baseY.toFixed(1)}"
+      x2="${(x0 + span).toFixed(1)}" y2="${baseY.toFixed(1)}"
+      stroke="${TOKEN.indigo900}" stroke-width="3" opacity="0.6"/>
+    ${targetStep}
+    ${curve(0.035, TOKEN.indigo800, 9, '0.65')}
+    ${curve(0.07, TOKEN.indigo300, 12, '0.95')}
+  </g>`
+}
+
 export function coverSvg({ slug, seed = 0, theme: themeOverride }) {
   const rand = prng(hash(slug) ^ (seed * 2654435761))
   const theme = themeOverride
@@ -991,6 +1071,16 @@ export function coverSvg({ slug, seed = 0, theme: themeOverride }) {
     ${sealEdgeDef}`
     subject = coffeeLayers(theme, rand)
     washOpacity = theme.wash ?? 0.2
+  } else if (motif === 'dual-damping') {
+    defs = `${washDef}
+    <filter id="raggedFine" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" seed="${seed + 7}" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    ${grainDef}
+    ${sealEdgeDef}`
+    subject = dualDampingLayers(theme)
+    washOpacity = theme.wash ?? 0.16
   } else {
     defs = `<radialGradient id="ink" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="${TOKEN.sumi}" stop-opacity="0.95"/>

@@ -112,11 +112,13 @@ posts 的 tags、`apps/demos/*` 的四個 demo。
 | `/blog/tower-yaw-shadow-sweep` | three.js rotating building shadow | 資訊 | 文章本體（對應 `src/scene/sun.ts` 的 `shadowGroundPoint`） |
 | `/blog/dusk-tower-visibility` | three.js dusk lighting contrast | 資訊 | 文章本體（對應 `src/scene/sun.ts` 的 `skyAt`） |
 | `/blog/coffee-cup-threejs` | three.js coffee cup lathe geometry | 資訊 | 文章本體（對應 `apps/demos/coffee-roastery/src/scene/CoffeeCupScene.tsx`） |
+| `/blog/dual-damping-scroll-progress` | scroll progress dual damping three.js | 資訊 | 文章本體（對應 `apps/demos/coffee-roastery/src/App.tsx`） |
 | `/inspiration/card-stack-3d` | gsap scrolltrigger pin duration | 資訊 | 文章本體 |
 | `/inspiration/section-weighted-daylight` | three.js scroll progress sections | 資訊 | 文章本體（對應 `apps/demos/architecture-studio/src/scene/progress.ts`） |
 | `/inspiration/tower-yaw-shadow-sweep` | three.js shadow ground projection formula | 資訊 | 文章本體（對應 `src/scene/sun.ts` 的 `shadowGroundPoint`） |
 | `/inspiration/dusk-visibility` | three.js dusk sky gradient threshold | 資訊 | 文章本體（對應 `src/scene/sun.ts` 的 `skyAt`） |
 | `/inspiration/joystick-cup-slosh` | three.js coffee cup liquid slosh joystick | 資訊 | 文章本體（對應 `apps/demos/coffee-roastery/src/scene/cupPhysics.ts`） |
+| `/inspiration/dual-damping-progress` | dual damping scroll parallax canvas demo | 資訊 | 文章本體（對應 `apps/web/lib/motion/dual-damping-progress.ts`） |
 | `/faq` | hire gsap three.js developer / interactive web developer pricing | 商業 | FAQ 本體（報價、原始碼、保固問答） |
 
 中文頁面各自對應中文查詢（例如 `/zh-TW/blog/payload-on-workers` →
@@ -145,11 +147,13 @@ posts 的 tags、`apps/demos/*` 的四個 demo。
 | `/zh-TW/blog/tower-yaw-shadow-sweep` | three.js 大樓旋轉 影子同步 | 資訊 | 文章本體 |
 | `/zh-TW/blog/dusk-tower-visibility` | three.js 日落 大樓 可見性 | 資訊 | 文章本體 |
 | `/zh-TW/blog/coffee-cup-threejs` | three.js 咖啡杯 建模 液面 | 資訊 | 文章本體（對應 `apps/demos/coffee-roastery/src/scene/CoffeeCupScene.tsx`） |
+| `/zh-TW/blog/dual-damping-scroll-progress` | three.js 捲動進度 雙阻尼 視差 | 資訊 | 文章本體（對應 `apps/demos/coffee-roastery/src/App.tsx`） |
 | `/zh-TW/inspiration/card-stack-3d` | GSAP 釘住捲動 距離 | 資訊 | 文章本體 |
 | `/zh-TW/inspiration/section-weighted-daylight` | three.js 捲動進度 段落錨點 | 資訊 | 文章本體 |
 | `/zh-TW/inspiration/tower-yaw-shadow-sweep` | three.js 地面影子 投影公式 | 資訊 | 文章本體 |
 | `/zh-TW/inspiration/dusk-visibility` | three.js 暮色 天空 漸層 下限 | 資訊 | 文章本體 |
 | `/zh-TW/inspiration/joystick-cup-slosh` | three.js 咖啡杯 液面晃動 搖桿 | 資訊 | 文章本體（對應 `apps/demos/coffee-roastery/src/scene/cupPhysics.ts`） |
+| `/zh-TW/inspiration/dual-damping-progress` | 雙阻尼 捲動視差 互動範例 | 資訊 | 文章本體（對應 `apps/web/lib/motion/dual-damping-progress.ts`） |
 | `/zh-TW/faq` | GSAP three.js 接案 報價 常見問題 | 商業 | FAQ 本體（報價、原始碼、保固問答） |
 
 ### 查表規則

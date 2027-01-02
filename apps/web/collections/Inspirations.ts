@@ -39,6 +39,7 @@ export const demoStageBlock: Block = {
         { label: 'Tower Yaw × Shadow Sweep（塔體微轉與影子）', value: 'tower-shadow' },
         { label: 'Dusk Visibility（暮色可見性）', value: 'dusk-visibility' },
         { label: 'Coffee Cup Slosh（搖桿傾杯與液面晃動）', value: 'coffee-cup-slosh' },
+        { label: 'Dual-Damping Scroll Progress（快慢雙阻尼進度）', value: 'dual-damping-progress' },
       ],
     },
     {
