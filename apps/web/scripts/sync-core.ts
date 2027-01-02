@@ -284,7 +284,7 @@ export function createClient(base: string) {
     filename: string | undefined,
     label: string,
     alt?: string,
-    options: { replace?: boolean } = {},
+    options: { replace?: boolean; overwrite?: boolean } = {},
   ): Promise<number> {
     const name = filename ?? `${slugify(label)}.svg`
     const found = await jsonApi<{ docs: { id: number }[] }>(
@@ -325,13 +325,15 @@ export function createClient(base: string) {
     //
     // For normal (referenced) media, patch metadata only via JSON: no `file`
     // part means Payload never calls getSafeFileName(), and numeric document
-    // IDs referenced by posts/projects/inspirations stay intact. Only the
-    // explicitly unreferenced maker portrait passes `replace: true`, where
-    // deleting the doc (cloud storage removes its R2 object) before POSTing
-    // refreshes bytes while keeping the exact filename.
+    // IDs referenced by posts/projects/inspirations stay intact. For media
+    // whose bytes genuinely change (e.g. a replaced card preview), callers
+    // pass `overwrite: true` to DELETE the doc (cloud storage removes its R2
+    // object) then POST fresh bytes under the exact same filename — keeping the
+    // filename stable without relying on Payload's unsupported REST overwrite
+    // flag. Only the explicitly unreferenced maker portrait uses `replace`.
     if (found.docs.length > 0) {
       const id = found.docs[0].id
-      if (options.replace) {
+      if (options.replace || options.overwrite) {
         await jsonApi(`/api/media/${id}`, { method: 'DELETE' })
         const created = await jsonApi<{ doc: { id: number; filename?: string } }>('/api/media', {
           method: 'POST',
@@ -398,9 +400,17 @@ export function createClient(base: string) {
   async function syncProjects(): Promise<number> {
     const projects = loadProjects(ROOT)
     for (const project of projects) {
-      const cover = await media(project.cover, project.title)
+      // The SaaS card preview and its 1s WebP poster are regenerated from the
+      // client's capture; force REST bytes to match content/media before the
+      // project relationship is patched.
+      const saasBytes = project.slug === 'saas-dashboard'
+      const cover = await media(project.cover, project.title, undefined, {
+        overwrite: saasBytes,
+      })
       const cardVideo = project.cardVideo
-        ? await media(project.cardVideo, project.title, `${project.title} preview`)
+        ? await media(project.cardVideo, project.title, `${project.title} preview`, {
+            overwrite: saasBytes,
+          })
         : undefined
       const techTags = await Promise.all(project.tags.map(tagId))
       const id = await upsert(
